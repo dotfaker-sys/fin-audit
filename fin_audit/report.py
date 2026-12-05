@@ -1,0 +1,290 @@
+# -*- coding: utf-8 -*-
+"""report.py — v1.0.0 行动清单 07：确定性审计报告 + SHA-256 账目与自检。
+
+## 证词纪律：为什么这里不写「不可篡改」
+
+蓝图原文的目标栏写过「不可篡改审计报告」，本版**撤回该措辞**（记入 rev5 / R5）。
+按 protocol.md 注5补2：存档**防改不防编**；非伪造性是协议属性，由**第四站复跑**承担，
+不由 SHA-256 单独提供。哈希能做的是**篡改检测**：把输入与工件的指纹记进账目，
+任何人重算即可发现字节漂移。因此本模块产出的是
+「带 SHA-256 账目、可独立复算的审计报告」，**不宣称不可篡改、不宣称不可伪造**。
+
+## 自指边界
+
+报告**不记录自身的哈希**（与 MANIFEST 同族）：自指会导致改报告即改哈希的死循环。
+`hashes` 只覆盖 (a) 输入契约文件与 config、(b) 只读封板工件；
+`report.json` / `report.md` 自身的指纹由外部 MANIFEST / 打包脚本承担。
+
+## 两个「环境」不许混
+
+* `environment.runtime_versions`：Python / NumPy / Pandas / SciPy / purgedcv / arch /
+  rliable 的**运行环境**版本指纹。跨机器必然不同，故报告字节确定性**只在同环境成立**
+  （与注5补3「跨环境一律第四站行为对拍，不拿全文件哈希跨环境签」一致）。
+* `environment.env_commit_hash`：D1 回传字段，**只从离线数据契约的 env_manifest 读**，
+  读不到记 `UNKNOWN`。绝不取本机版本控制 HEAD —— 指纹必须来自交付本体（⑦ 号账同族）。
+  合成夹具里的 `FIXTURE_ONLY_...` 明确标为夹具标识，不是真实提交哈希。
+
+## 门状态是边界声明，不是验收结论
+
+`GATE_STATES` 把 F / D / D1 三扇门硬钉在 NOT_OPEN / BLOCKED / PENDING。
+**CLI 一键跑通只裁内部一致性，绝不把工具链完工写成符合性通过。**
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib
+import json
+import platform
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ._paths import repo_root, sealed_root
+from . import d_gate as dg
+
+__all__ = ["GATE_STATES", "VERDICT", "HashCheck", "sha256_file", "input_hashes",
+           "artifact_hashes", "runtime_fingerprint", "verify_hashes",
+           "build_report", "render_json", "render_markdown",
+           "REPORT_SCHEMA", "SELF_HASH_SCOPE_NOTE"]
+
+REPORT_SCHEMA = "fin_audit_report/v1"
+GATE_STATES = {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
+VERDICT = ("内部一致性流水线跑通；符合性未裁。"
+           "F 门（公式对一手原文）与 D 门（数据对现实）只有外部世界能回答。")
+
+SELF_HASH_SCOPE_NOTE = (
+    "报告不记录自身哈希（避免自指）；账目只覆盖输入契约文件、config 与只读封板工件。"
+    "report.json / report.md 的指纹由外部 MANIFEST 或打包脚本终检承担。"
+    "SHA-256 提供篡改检测，不提供不可伪造性；非伪造性由第四站复跑承担。"
+)
+
+_NOTE_ENV = ("运行环境版本指纹 ≠ D1 回传的 env_commit_hash；后者来自离线数据契约，"
+             "读不到记 UNKNOWN，不取本机版本控制 HEAD。跨环境版本必然不同，"
+             "故报告字节确定性只在同环境成立；跨环境一律走第四站行为对拍。")
+
+
+# ---------------------------------------------------------------- 哈希
+def sha256_file(p: str | Path) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def input_hashes(data_dir: str | Path, config_path: str | Path) -> dict[str, str]:
+    """逻辑键 → 指纹。键不含绝对路径，保证报告跨 CWD 可复算。"""
+    d = Path(data_dir)
+    out: dict[str, str] = {}
+    for f in dg.PREREG.required_files:
+        p = d / f
+        if not p.is_file():
+            raise FileNotFoundError(f"输入契约缺文件: {p}")
+        out[f"inputs/{f}"] = sha256_file(p)
+    out["inputs/verify_config.json"] = sha256_file(config_path)
+    return dict(sorted(out.items()))
+
+
+def artifact_hashes() -> dict[str, str]:
+    """只读封板工件的指纹（键相对 sealed_root）。"""
+    root = sealed_root()
+    out = {}
+    for p in sorted(root.rglob("*.py")):
+        rel = p.relative_to(root).as_posix()
+        out[f"sealed/{rel}"] = sha256_file(p)
+    return dict(sorted(out.items()))
+
+
+def _resolve(logical_key: str, data_dir: Path, config_path: Path) -> Path:
+    if logical_key == "inputs/verify_config.json":
+        return Path(config_path)
+    if logical_key.startswith("inputs/"):
+        return data_dir / logical_key[len("inputs/"):]
+    if logical_key.startswith("sealed/"):
+        return sealed_root() / logical_key[len("sealed/"):]
+    raise ValueError(f"未知哈希账目键: {logical_key!r}")
+
+
+@dataclass(frozen=True)
+class HashCheck:
+    ok: bool
+    checked: int
+    mismatches: tuple[str, ...]
+    note: str = SELF_HASH_SCOPE_NOTE
+
+    def as_dict(self) -> dict:
+        return dict(ok=self.ok, checked=self.checked,
+                    mismatches=list(self.mismatches), note=self.note)
+
+
+def verify_hashes(record: dict, *, data_dir: str | Path,
+                  config_path: str | Path) -> HashCheck:
+    """重算账目里的每个文件，返回 0 偏差自检结果。
+
+    这是**可独立复算**的检测器：任何人拿到报告 + 输入目录都能重跑。
+    """
+    d = Path(data_dir)
+    merged = {**record.get("inputs", {}), **record.get("artifacts", {})}
+    mism: list[str] = []
+    for k, expected in sorted(merged.items()):
+        p = _resolve(k, d, Path(config_path))
+        if not p.is_file():
+            mism.append(f"{k}: 文件缺失")
+            continue
+        got = sha256_file(p)
+        if got != expected:
+            mism.append(f"{k}: {got[:16]} != {expected[:16]}")
+    return HashCheck(ok=not mism, checked=len(merged), mismatches=tuple(mism))
+
+
+# ---------------------------------------------------------------- 环境指纹
+def _ver(name: str) -> str:
+    """先取模块 __version__，无则用已安装发行包元数据（rliable 无 __version__）。"""
+    try:
+        v = getattr(importlib.import_module(name), "__version__", None)
+        if v:
+            return str(v)
+    except Exception:
+        pass
+    try:
+        from importlib.metadata import version, PackageNotFoundError
+        return str(version(name))
+    except Exception:
+        return "UNKNOWN"
+
+
+def runtime_fingerprint(env_commit_hash: str = "UNKNOWN",
+                        env_commit_hash_source: str = "env_manifest.json") -> dict:
+    return dict(
+        python=platform.python_version(),
+        numpy=_ver("numpy"), pandas=_ver("pandas"), scipy=_ver("scipy"),
+        purgedcv=_ver("purgedcv"), arch=_ver("arch"), rliable=_ver("rliable"),
+        env_commit_hash=env_commit_hash,
+        env_commit_hash_source=env_commit_hash_source,
+        note=_NOTE_ENV,
+    )
+
+
+# ---------------------------------------------------------------- 报告装配
+def _jsonable(x: Any) -> Any:
+    if isinstance(x, (str, int, float, bool)) or x is None:
+        return x
+    if isinstance(x, Path):
+        return x.as_posix()
+    if isinstance(x, dict):
+        return {str(k): _jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple, set)):
+        return [_jsonable(v) for v in x]
+    if hasattr(x, "as_dict"):
+        return _jsonable(x.as_dict())
+    from dataclasses import is_dataclass, asdict
+    if is_dataclass(x):
+        return _jsonable(asdict(x))
+    return repr(x)
+
+
+def build_report(*, data_dir: str | Path, config_path: str | Path,
+                 config: dict, stages: list[dict],
+                 hashes: dict, hash_check: HashCheck,
+                 run_id: str, provenance: dict,
+                 env_commit_hash: str = "UNKNOWN") -> dict:
+    """装配报告。**不含 wall-clock** —— 确定性的唯一来源纪律。"""
+    assert set(GATE_STATES.values()) == {"NOT_OPEN", "BLOCKED", "PENDING"}
+    return dict(
+        schema=REPORT_SCHEMA,
+        run_id=run_id,
+        verdict=VERDICT,
+        determinism=dict(
+            wall_clock_in_report=False,
+            policy="不含运行时间戳；run_id 由 config 字节 + 输入指纹派生；"
+                   "RNG 全部种子化；同环境同输入 → report.json 逐字节一致",
+            scope="跨环境因 runtime_versions 必然不同，按注5补3 走第四站行为对拍",
+        ),
+        provenance=dict(provenance),
+        gates=dict(**GATE_STATES, note=(
+            "工具链完工 ≠ 验收完成。F 门需一手文献逐符号销案；D 门需含退市股真实行情；"
+            "D1 六项待回传。三扇门状态由 report.py 常量硬钉，不许被流水线结果改成 OPEN。")),
+        stages=list(stages),
+        environment=runtime_fingerprint(env_commit_hash),
+        hashes=dict(hashes, scope_note=SELF_HASH_SCOPE_NOTE),
+        hash_check=hash_check.as_dict(),
+        boundaries=[
+            "不宣称防篡改保证、不宣称不可伪造：SHA-256 只提供可独立复算的篡改检测，"
+            "非伪造性由第四站复跑承担",
+            "CLI 跑通只裁内部一致性，不代表公式保真度或真实金融有效性",
+            "合成夹具读数不作真实金融结论；数据对现实归 D 门行动清单 05（仍 BLOCKED）",
+            "H1 全 H₀ 实验已强证伪，方法创新叙事已收口；e-BH 只是已发表规则的实现",
+            "无真实行情、无模型训练、无交易/模型 API、无 GPU、无前端、无可投稿结论",
+        ],
+    )
+
+
+def render_json(report: dict) -> str:
+    return json.dumps(_jsonable(report), sort_keys=True, ensure_ascii=False,
+                      indent=2, separators=(",", ": ")) + "\n"
+
+
+def _md_table(rows: list[tuple[str, str]]) -> str:
+    return "\n".join(["| 项 | 值 |", "|---|---|"] +
+                     [f"| {a} | {b} |" for a, b in rows])
+
+
+def render_markdown(report: dict) -> str:
+    """可读报告。**形状参照级**：哈希值由机器在运行时填入，本文档模板不预置任何指纹串。"""
+    g = report["gates"]
+    lines = [
+        "# fin-audit verify — 审计报告",
+        "",
+        f"**schema**：`{report['schema']}`　**run_id**：`{report['run_id']}`",
+        "",
+        f"> **结论**：{report['verdict']}",
+        "",
+        "## 0. 数据来源与门状态（先读这一段）",
+        "",
+        _md_table([
+            ("data_kind", str(report["provenance"].get("data_kind", "?"))),
+            ("fixture", str(report["provenance"].get("fixture", "?"))),
+            ("F 门 / 公式对一手原文", g["F"]),
+            ("D 门 / 数据对现实", g["D"]),
+            ("D1 六项回传", g["D1"]),
+        ]),
+        "",
+        g["note"],
+        "",
+        "## 1. 流水线各站",
+        "",
+        "| 站 | 状态 | 摘要 |",
+        "|---|---|---|",
+    ]
+    for s in report["stages"]:
+        detail = s.get("summary", "")
+        lines.append(f"| `{s['name']}` | {s['status']} | {detail} |")
+    lines += ["", "## 2. 统计读数（描述性 / 决策双通道物理隔离）", ""]
+    ch = next((s for s in report["stages"] if s["name"] == "statistics"), None)
+    if ch and "channels" in ch:
+        lines += ["**描述性通道**（DSR/PSR/PBO/SPA — 只陈述证据强度，不作拒绝）", "",
+                  "```json",
+                  json.dumps(_jsonable(ch["channels"]["descriptive"]),
+                             ensure_ascii=False, indent=2, sort_keys=True),
+                  "```", "",
+                  "**决策通道**（e-BH 拒绝集 — 与描述性读数不可相加、不可互替）", "",
+                  "```json",
+                  json.dumps(_jsonable(ch["channels"]["decision"]),
+                             ensure_ascii=False, indent=2, sort_keys=True),
+                  "```", ""]
+    lines += ["## 3. 环境指纹", "",
+              _md_table([(k, str(v)) for k, v in report["environment"].items()
+                         if k != "note"]),
+              "", report["environment"]["note"], "",
+              "## 4. SHA-256 账目与自检", ""]
+    h = report["hashes"]
+    hc = report["hash_check"]
+    lines += [f"- 输入契约文件：**{len(h.get('inputs', {}))}** 个",
+              f"- 只读封板工件：**{len(h.get('artifacts', {}))}** 个 `.py`",
+              f"- 自检：**checked={hc['checked']}，mismatches={len(hc['mismatches'])}，"
+              f"ok={hc['ok']}**",
+              ""]
+    if hc["mismatches"]:
+        lines += ["**偏差明细**：", ""] + [f"- `{m}`" for m in hc["mismatches"]] + [""]
+    lines += [h["scope_note"], "", "## 5. 边界声明", ""]
+    lines += [f"- {b}" for b in report["boundaries"]]
+    lines += ["", "---", "",
+              "*本报告为机器产物；哈希账目可独立复算。打包不是盖章，工具链完工不是验收完成。*",
+              ""]
+    return "\n".join(lines)

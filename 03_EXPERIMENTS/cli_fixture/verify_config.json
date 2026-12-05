@@ -1,0 +1,18 @@
+{
+  "data_dir": "03_EXPERIMENTS/panel_fixture",
+  "alpha": 0.05,
+  "reps": 500,
+  "seed": 20261204,
+  "t0": 20,
+  "t1": 30,
+  "e": 2,
+  "evalues": [
+    100.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "pbo_s": 4,
+  "n_naive": 4,
+  "cscv_rows": 20
+}

@@ -1,0 +1,46 @@
+fin-audit — 金融回测统计有效性评估工具
+Copyright 2026 fin-audit contributors
+
+This product includes software developed by third parties. Their licenses
+and attribution are listed below. This NOTICE is provided for informational
+purposes only and does not modify the Apache-2.0 license governing this
+repository's original code.
+
+Third-party components (runtime dependencies declared in pyproject.toml):
+
+  purgedcv 1.0.4
+    License: MIT
+    Used for: purge / embargo / CPCV / PBO / DSR reference implementations
+    Upstream: https://pypi.org/project/purgedcv/
+
+  arch 7.2.0 (tested compatible version)
+    License: University of Illinois / NCSA (BSD-3-Clause style)
+    Used for: SPA / Reality Check bootstrap reference implementation
+    Upstream: https://github.com/bashtage/arch
+
+  rliable 1.2.0
+    License: Apache-2.0
+    Copyright 2021 Google LLC
+    Used for: IQM / stratified bootstrap confidence intervals / performance profile
+    Upstream: https://github.com/google-research/rliable
+
+  numpy / pandas / scipy
+    Licenses: BSD-3-Clause family (see each distribution for full text)
+
+Bundled reference material:
+
+  03_EXPERIMENTS/d_gate/finrl_meta_readme_raw.md is a verbatim local copy of
+  the FinRL-Meta project README, retained solely as first-hand provenance for
+  data-source capability claims. FinRL-Meta is distributed under the MIT
+  License; copyright remains with its original authors. It is documentation,
+  not code redistributed by this package. The verbatim copy's LICENSE section
+  contains only a trademark disclaimer; the full MIT license text is available
+  at https://github.com/AI4Finance-Foundation/FinRL-Meta/blob/master/LICENSE .
+  No FinRL code, logo, or trademark is reused by this repository.
+
+Documentation boundaries:
+
+  This repository does NOT redistribute any copyrighted paper full text, PDF,
+  or scanned pages. Only URLs, SHA-256 digests, and short author-written notes
+  are retained. See F_GATE_SOURCES_v1/ and F_GATE_SYMBOL_DIFF_v2.md in the
+  workspace; those items are deliberately NOT part of this repository.

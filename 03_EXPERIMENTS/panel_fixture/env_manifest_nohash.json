@@ -1,0 +1,10 @@
+{
+  "fixture": true,
+  "declared_fields": {
+    "eval_time.unit": "business_day",
+    "interval": "closed",
+    "leak.count": "obs",
+    "embargo.unit": "bar_index_conflict"
+  },
+  "source_note": "合成夹具；env_commit_hash 为夹具标识，不是任何真实环境提交哈希"
+}

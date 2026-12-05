@@ -1,0 +1,266 @@
+# -*- coding: utf-8 -*-
+"""cli.py — v1.0.0 行动清单 07：`fin-audit verify` 一键验收流水线。
+
+串行五站（全部只裁**内部一致性**）：
+
+    D 门数据契约校验 → D4 封板件/变异自检 → 面板与切分对拍
+      → 统计读数（描述性 / 决策双通道隔离） → rliable 多种子聚合
+      → 带 SHA-256 账目的确定性审计报告
+
+## 先于运行声明的边界
+
+* **一键跑通 ≠ 验收完成**。报告 `gates` 段把 F / D / D1 硬钉在
+  NOT_OPEN / BLOCKED / PENDING；CLI 不因工具链完工就把它们改成 OPEN。
+* 端到端样例只用**合成夹具**（`03_EXPERIMENTS/panel_fixture`），
+  provenance 明确标 `fixture=True`，不作真实金融结论。
+* 不宣称不可篡改。SHA-256 账目只提供**可独立复算的篡改检测**；
+  非伪造性由第四站复跑承担（protocol.md 注5补2）。
+* 报告不含 wall-clock，RNG 全种子化；同环境同输入 → `report.json` 逐字节一致。
+
+退出码：0 = 内部一致性流水线跑通；2 = config/契约结构错误；3 = 哈希自检有偏差。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import warnings
+from pathlib import Path
+
+import numpy as np
+
+from . import aggregate as ag
+from . import d_gate as dg
+from . import ebh
+from . import metrics as mt
+from . import panel as pn
+from . import report as rp
+from ._paths import repo_root, sealed_root
+from .guards import run_batteries, run_sealed, sealed_hashes_unchanged
+
+__all__ = ["main", "run_verify"]
+
+STAGE_ORDER = ("d_gate", "d4_sealed", "panel_split", "statistics", "aggregation")
+
+
+def _resolve_data_dir(raw: str) -> Path:
+    p = Path(raw)
+    cands = [p] if p.is_absolute() else [repo_root() / p, Path.cwd() / p]
+    for c in cands:
+        if c.is_dir():
+            return c.resolve()
+    raise FileNotFoundError(
+        f"data_dir 未找到: {raw!r}（试过 {[str(c) for c in cands]}）；"
+        "可写绝对路径，或写相对包根的路径")
+
+
+def _load_config(path: str | Path) -> tuple[dict, bytes]:
+    p = Path(path)
+    if not p.is_file():
+        raise FileNotFoundError(f"config 不存在: {p}")
+    raw = p.read_bytes()
+    cfg = json.loads(raw.decode("utf-8"))
+    if not isinstance(cfg, dict):
+        raise ValueError("config 顶层必须是 JSON 对象")
+    for k in ("data_dir",):
+        if k not in cfg:
+            raise ValueError(f"config 缺必需字段 {k!r}")
+    return cfg, raw
+
+
+def _matrix_from_contract(data_dir: Path) -> tuple[np.ndarray, list[str], dict]:
+    """从离线契约构造贯通夹具矩阵；截断口径显式写进报告，不静默。"""
+    p = pn.Panel.from_dir(data_dir, fixture=True)
+    active = list(p.active())
+    cols, ids = [], []
+    for a in active:
+        cols.append(np.asarray(a.returns, dtype=float))
+        ids.append(a.asset_id)
+    m = min(len(c) for c in cols)
+    R = np.stack([c[:m] for c in cols])       # (n_active, m)
+    info = dict(
+        n_active=len(active), common_bars=m,
+        policy="每个 active 资产按自身起点取前 m 根，截到共同最短长度；"
+               "仅用于贯通统计接口，不等长部分不补零、不插值、不外推",
+        asset_ids=ids,
+        discarded=list(p.kill_ledger.ids()),
+    )
+    return R, ids, info
+
+
+def _stage(name: str, status: str, summary: str, **extra) -> dict:
+    return dict(name=name, status=status, summary=summary, **extra)
+
+
+def run_verify(config_path: str | Path, out_dir: str | Path) -> dict:
+    """执行完整流水线，返回报告 dict 并落盘 report.json / report.md。"""
+    cfg, cfg_raw = _load_config(config_path)
+    data_dir = _resolve_data_dir(str(cfg["data_dir"]))
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    alpha = float(cfg.get("alpha", 0.05))
+    reps = int(cfg.get("reps", 500))
+    seed = int(cfg.get("seed", 20261204))
+    S = int(cfg.get("pbo_s", 4))
+    n_naive = int(cfg.get("n_naive", 4))
+    cscv_rows = int(cfg.get("cscv_rows", 20))
+    t0, t1, e = (int(cfg.get("t0", 20)), int(cfg.get("t1", 30)), int(cfg.get("e", 2)))
+    evalues = list(cfg.get("evalues", [100.0, 1.0, 1.0, 1.0]))
+
+    stages: list[dict] = []
+
+    # ---------------- 站 1：D 门数据契约 ----------------
+    cr = dg.validate_protocol_contract(data_dir, strict=False)
+    stages.append(_stage(
+        "d_gate", "PASS" if cr.ok else "EXCEPTION",
+        f"冻结字段机器解析 {len(cr.frozen_fields)} 项；例外 {len(cr.exceptions)}；"
+        f"结构性 notice {len(cr.notices)}；fixture={cr.fixture}",
+        frozen_fields=cr.frozen_fields,
+        exceptions=[x.as_schema() for x in cr.exceptions],
+        notices=[dict(kind=n.kind, blocking=n.blocking, detail=n.detail)
+                 for n in cr.notices],
+        note=cr.note))
+
+    # ---------------- 站 2：D4 封板件 / 变异自检 ----------------
+    procs = run_batteries()
+    smoke = run_sealed("smoke/eval_smoke_v11.py")
+    ok_seal, seal_bad = sealed_hashes_unchanged()
+    battery_ok = all(x.returncode == 0 for _, x in procs)
+    smoke_ok = smoke.returncode == 0 and "ALL GREEN" in smoke.stdout
+    stages.append(_stage(
+        "d4_sealed", "PASS" if (battery_ok and smoke_ok and ok_seal) else "EXCEPTION",
+        f"门禁/两代电池 rc={[x.returncode for _, x in procs]}；"
+        f"冒烟 ALL GREEN={smoke_ok}；封板件 17 个 .py 字节不变={ok_seal}",
+        details=dict(batteries={n: x.returncode for n, x in procs},
+                     smoke_rc=smoke.returncode,
+                     sealed_unchanged=ok_seal, sealed_diffs=seal_bad),
+        note="封板件一律 cwd=其目录的独立子进程调用，绝不原地 import"))
+
+    # ---------------- 站 3：面板与切分 ----------------
+    pan = pn.Panel.from_dir(data_dir, fixture=True)
+    cov = pan.coverage_table()
+    cmp_id = str(cov.iloc[0]["asset_id"]) if len(cov) else ""
+    cmp = pan.compare_with_sealed(cmp_id, t0, t1, e) if cmp_id else {}
+    split = pan.audit_asset(cmp_id, t0, t1, e) if cmp_id else {}
+    stages.append(_stage(
+        "panel_split", "PASS" if cmp.get("all_equal") else "EXCEPTION",
+        f"资产 {len(cov)} 个；废弃 {len(pan.discarded())}；"
+        f"{cmp_id} 与封板件 13 字段逐元素相等={cmp.get('all_equal')}",
+        coverage=cov.to_dict(orient="records"),
+        discarded=list(pan.kill_ledger.ids()),
+        ledger_rows=list(pan.kill_ledger.rows()),
+        sealed_comparison=cmp,
+        split=dict(T=split.get("T"), kf0=len(split.get("kf0", [])),
+                   kfE=len(split.get("kfE", [])), emb=split.get("emb"),
+                   interval=split.get("interval"),
+                   embargo_anchor=split.get("embargo_anchor")),
+        note="相等只在该严格对齐夹具成立，不推广为公式验真"))
+
+    # ---------------- 站 4：统计读数（双通道物理隔离） ----------------
+    R, ids, minfo = _matrix_from_contract(data_dir)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        dsr = mt.dsr_report(R, n_naive=n_naive, cscv_rows=cscv_rows)
+        spa = mt.spa_report(R, reps=200, seed=np.random.default_rng([seed, 200]))
+        pbo = mt.pbo_report(R, S=S)
+    third_party_warnings = sorted({f"{w.category.__name__}: {w.message}" for w in caught})
+
+    eb = ebh.ebh_reject(evalues, alpha=alpha)
+    channels = ebh.separate_channels(
+        dict(psr=dsr.psr, dsr_p_value=dsr.dsr_p_value,
+             n_naive=dsr.n_naive, n_effective=dsr.n_effective,
+             cscv_rows=dsr.cscv_rows,
+             spa_lower=spa.lower, spa_consistent=spa.consistent, spa_upper=spa.upper,
+             pbo=pbo.pbo, pbo_sealed=pbo.sealed_pbo,
+             pbo_remainder=pbo.remainder,
+             ddof_consistent=mt.ddof_declaration().consistent),
+        eb)
+    stages.append(_stage(
+        "statistics", "PASS",
+        f"描述性通道 {len(channels.descriptive)} 字段；决策通道 k*={eb.k_star} "
+        f"（阈值 {eb.threshold}）；两通道物理隔离",
+        channels=dict(descriptive=channels.descriptive, decision=channels.decision),
+        matrix_info=minfo,
+        third_party_warnings=third_party_warnings,
+        note="全部读数来自合成夹具；F1–F6 逐符号销案仍按排期，不作公式保真度证据"))
+
+    # ---------------- 站 5：rliable 多种子聚合 ----------------
+    score_dict = {"contract_assets": R.T}     # (num_runs=T, num_tasks=n_assets)
+    agg = ag.aggregate_scores(score_dict, reps=reps, seed=seed)
+    stages.append(_stage(
+        "aggregation", "PASS",
+        f"IQM={ {k: round(v, 6) for k, v in agg.point.items()} }；"
+        f"分层 CI + Performance Profile（tau {len(agg.profile_tau)} 点）",
+        report=agg.as_dict(),
+        note=agg.note + " 聚合输入为离线契约收益矩阵转置，仅用于贯通 rliable 接口，"
+                        "不解读为策略表现。"))
+
+    # ---------------- 哈希账目与自检 ----------------
+    hashes = dict(inputs=rp.input_hashes(data_dir, config_path),
+                  artifacts=rp.artifact_hashes())
+    check = rp.verify_hashes(hashes, data_dir=data_dir, config_path=config_path)
+
+    man = json.loads((data_dir / "env_manifest.json").read_text(encoding="utf-8"))
+    env_hash = man.get("env_commit_hash") or dg.PREREG.unknown_token
+    if not isinstance(env_hash, str) or not env_hash.strip():
+        env_hash = dg.PREREG.unknown_token
+
+    material = cfg_raw + b"".join(h.encode() for h in sorted(hashes["inputs"].values()))
+    run_id = hashlib.sha256(material).hexdigest()[:16]
+    provenance = dict(
+        data_kind="synthetic_fixture", fixture=True,
+        data_dir_logical=str(cfg["data_dir"]),
+        source="03_EXPERIMENTS/panel_fixture（由 build_fixture.py 确定性生成）",
+        env_commit_hash_is_fixture_marker=bool(man.get("fixture", False)),
+        note="合成夹具，不冒充真实行情；env_commit_hash 为夹具标识而非真实提交哈希；"
+             "行动清单 05（真实含退市股行情 / D1 六项）仍 BLOCKED",
+    )
+    rep = rp.build_report(
+        data_dir=data_dir, config_path=config_path, config=cfg, stages=stages,
+        hashes=hashes, hash_check=check, run_id=run_id, provenance=provenance,
+        env_commit_hash=env_hash)
+
+    (out / "report.json").write_text(rp.render_json(rep), encoding="utf-8")
+    (out / "report.md").write_text(rp.render_markdown(rep), encoding="utf-8")
+    return rep
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="fin-audit",
+        description="金融回测统计有效性评估工具 — 一键验收（只裁内部一致性）",
+        epilog=("边界：CLI 跑通 ≠ 公式保真度或真实金融有效性；"
+                "F 门需一手文献、D 门需含退市股真实行情、D1 六项待回传。"
+                "不宣称防篡改保证 / 不可伪造，SHA-256 只提供可独立复算的篡改检测。"))
+    sub = ap.add_subparsers(dest="command", required=True)
+    v = sub.add_parser("verify", help="串行跑完五站并产出审计报告")
+    v.add_argument("--config", required=True, help="预注册配置 JSON（必填）")
+    v.add_argument("--out", default=str(Path.cwd() / "fin_audit_report"),
+                   help="报告输出目录（默认 ./fin_audit_report）")
+    args = ap.parse_args(argv)
+
+    try:
+        rep = run_verify(args.config, args.out)
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as ex:
+        print(f"fin-audit: 结构错误: {ex}", file=sys.stderr)
+        return 2
+
+    hc, gc = rep["hash_check"], rep["gates"]
+    print(f"fin-audit verify: run_id={rep['run_id']}")
+    print(f"  stages   = {len(rep['stages'])} / {len(STAGE_ORDER)}")
+    print(f"  hash     = checked {hc['checked']}, mismatches {len(hc['mismatches'])}, "
+          f"ok={hc['ok']}")
+    print(f"  gates    = F:{gc['F']} D:{gc['D']} D1:{gc['D1']}")
+    print(f"  verdict  = {rep['verdict']}")
+    print(f"  output   = {args.out}/report.json , report.md")
+    if not hc["ok"]:
+        for m in hc["mismatches"]:
+            print(f"  MISMATCH {m}", file=sys.stderr)
+        return 3
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,31 @@
+# Local toolchains and caches
+.portable-python/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+credentials*
+*.token
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated audit output
+fa_out/
+report.json
+report.md

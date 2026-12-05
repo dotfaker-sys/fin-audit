@@ -1,0 +1,26 @@
+{
+  "alpha": 0.05,
+  "Delta_min": 0.03,
+  "eta": 0.02,
+  "delta": 0.05,
+  "power_target": 0.9,
+  "p0": 0.08,
+  "p_design": 0.1,
+  "cp_lower_tail": 0.025,
+  "cp_upper_tail": 0.975,
+  "N": 2153,
+  "k_min": 198,
+  "power_at_p_design": 0.9006415385574238,
+  "power_at_p0": 0.024117381387582792,
+  "G": 8,
+  "T_max": 20,
+  "rho": 0.5,
+  "lambda_": 0.5,
+  "master_seed": 20261204,
+  "primary_object": "实验B_seBH_决策停止",
+  "verdict_rule": {
+    "support": "L > p0",
+    "falsify": "U <= alpha",
+    "else_": "UNCERTAIN"
+  }
+}

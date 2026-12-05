@@ -1,0 +1,49 @@
+SMOKE LEDGER | numpy 2.5.5 | MASTER=20261203 | SEEDS={'S1': 10, 'S2_band': 11, 'S2_null_head': 12, 'S2_dsr_cal': 13, 'S2_rc_cal': 14, 'S2_pbo_check': 15, 'S3_pos': 21, 'S4_norm': 31, 'S4_fat': 32, 'S5_null': 41, 'S5_pos': 42, 'S6': 51, 'S7': 71, 'C1': 61, 'C2': 62, 'C4': 64}
+SMOKE LEDGER | T_MAT=240 J_MAT=10 T_AR=600 RHO=0.85 B_BOOT=400
+S1 ledger: 条目=12 | dsr_N=12 | cscv_rows=10 | sets_equal=False
+  可比性脚注: DSR(N=12)与CSCV(10行)建立在不同 trial set, 两 N 并列报, 可比性受限
+[PASS] S1_dual_view 
+[PASS] S2_dsr_cal 20次中p<0.05=0(容差≤5)
+S2 PBO 判定带(S=4, 400重抽样×组合枚举, 中心90%): [0.167, 0.833]
+[PASS] S2_pbo_cal 40次新鲜落带=37(容差≥30)
+[PASS] S2_rcspa_cal RC=0/20, SPA=3/20(容差≤5)
+S2 阴性单次读数(只记录不判定): DSR p=0.362 | PBO=0.667 | RC p=0.013 | SPA p=0.015
+S3 阳性: DSR p=0.0111 | PBO=0.000(带下沿0.167, 技能存续) | RC p=0.0025 | SPA p=0.0000
+[PASS] S3_pos 
+S4 norm_N1: SR=-0.078 SR0=0.000 g3=0.18 g4=3.41 Gap1=0.000 Gap2=-0.009
+S4 norm_N10: SR=0.085 SR0=0.137 g3=-0.10 g4=2.40 Gap1=2.106 Gap2=-0.003
+S4 fat_N1: SR=0.609 SR0=0.000 g3=-0.97 g4=8.50 Gap1=0.000 Gap2=2.420
+S4 fat_N10: SR=0.609 SR0=0.326 g3=-0.97 g4=8.50 Gap1=3.335 Gap2=1.124
+[PASS] S4_sr0_N1_is0 
+[PASS] S4_gap1_N1_zero 
+[PASS] S4_gap1_N10_pos 
+[PASS] S4_gap2_axis 
+[PASS] S4_dsr_eq_psr_N1 
+S5 零假设(20矩阵): mean PBO(S=4)=0.583 | mean PBO(S=16)=0.503
+[PASS] S5_null_center 
+S5 阳性: PBO(S=4)=0.000 | PBO(S=16)=0.0021 | 组合数 6→12870
+[PASS] S5_combo_counts 
+[PASS] S5_pos_consistency 
+S6 ledger | null | ℓ= 1 | RC p=0.0000 | SPA p=0.0000
+S6 ledger | null | ℓ= 2 | RC p=0.0000 | SPA p=0.0000
+S6 ledger | null | ℓ= 5 | RC p=0.0100 | SPA p=0.0100
+S6 ledger | null | ℓ=10 | RC p=0.0650 | SPA p=0.0575
+S6 ledger | null | ℓ=20 | RC p=0.0975 | SPA p=0.0875
+S6 ledger | pos | ℓ= 1 | RC p=0.0000 | SPA p=0.0000
+S6 ledger | pos | ℓ= 2 | RC p=0.0000 | SPA p=0.0000
+S6 ledger | pos | ℓ= 5 | RC p=0.0000 | SPA p=0.0000
+S6 ledger | pos | ℓ=10 | RC p=0.0150 | SPA p=0.0100
+S6 ledger | pos | ℓ=20 | RC p=0.0300 | SPA p=0.0325
+[PASS] S6_null_iid_deviation 
+[PASS] S6_block_stability 
+[PASS] S6_pos_all_reject 
+S7 C1(DSR喂N=1): drift=0.15 champSR=0.172 | DSR p 0.264→0.004 | 翻转=['DSR'] | 其余逐位不变=True
+[PASS] S7_C1 
+S7 C2 前置: M2a(角色互换) PBO 0.000→0.000 | 决策不变=True(空转金丝雀, 记档不采)
+S7 C2(PBO rank方向): PBO 0.000→1.000 | 翻转=['PBO']
+[PASS] S7_C2 
+S7 C3(RC-SPA符号): RC 0.0275→0.170 | SPA 0.0075→0.070 | 翻转=['RC', 'SPA'] | DSR/PBO不变=True
+[PASS] S7_C3 
+S7 C4(bootstrap iid): RC 0.568→0.0025 | SPA 0.343→0.0000 | DSR/PBO不变=True
+[PASS] S7_C4 
+eval_smoke v1: ALL GREEN (20/20)

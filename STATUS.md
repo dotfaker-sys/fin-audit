@@ -1,0 +1,59 @@
+# 状态总表（2026-12-04）
+
+> 只写机器或双方复核过的状态；不把「写了」写成「过了」。
+
+| 项 | 状态 | 依据 |
+|---|---|---|
+| **行动清单 07：一键验收 CLI + 确定性审计报告** | ✅ 本轮完成 | `cli.py`（`fin-audit verify` 五站串行）、`report.py`（22 项 SHA-256 账目 + 自检 0 偏差 + 自指边界）、`tests/test_cli_report.py` 15 条；同环境同输入 `report.json`/`report.md` 逐字节一致 |
+| **正式升版 v1.0.0 / 工程线收口** | ✅ 本轮完成 | 阶段 A(14 passed) → A′(3 处预期红) → B(升版 + **四快照指纹重签** + rev5 三处证词收窄) → C(全量全绿)；`[project.scripts] fin-audit` 已注册 |
+| **R5 措辞收窄** | ✅ 撤回「不可篡改审计报告」 | 按注5补2 改为「带 SHA-256 账目、可独立复算的检测层」；哈希只提供篡改检测，非伪造性归第四站复跑；报告 `gates` 硬钉 NOT_OPEN/BLOCKED/PENDING |
+| **两扇门（四个里程碑走完后）** | ⛔ **一扇都没开** | F 门 F1–F6 逐符号待一手原文；D 门 05 真实行情 BLOCKED；D1 六项 PENDING。工具链完工只裁内部一致性 |
+| **行动清单 06：rliable 多种子聚合 + e-BH 决策通道** | ✅ 本轮完成 | `aggregate.py`（IQM + 分层 CI + Performance Profile、双 API 种子化实测）、`ebh.py`（step-up 拒绝集 + 双通道物理隔离）、`tests/test_aggregate_ebh.py` 16 条 |
+| **正式升版 v0.4.0** | ✅ 本轮完成 | 阶段 A(16 passed) → A′(2 处预期红) → B(升版 + **三快照指纹重签**) → C(全量全绿)；蓝图出 `rev4`；`rev1/rev2/rev3` 均不回改 |
+| **行动清单 07（v1.0.0 CLI / 报告）** | ✅ 已完成 | `cli.py` / `report.py` 在位；`fin-audit` 命令已注册 |
+| **行动清单 04：多资产面板 + 离线数据契约** | ✅ 本轮完成 | `panel.py`（不等长轴 / 双口径覆盖率 / append-only kill_ledger）、`d_gate.py`（**冻结值从 protocol.md 解析，零字面量守卫** + 自动 exception schema v2）、`prereg.py`、合成夹具 5 资产、`tests/test_panel_dgate.py` 12 条 |
+| **正式升版 v0.3.0** | ✅ 本轮完成 | 阶段 A(12 passed) → A′(预期红) → B(升版+双快照指纹重签) → C(全量全绿)；蓝图出 `rev3`；`rev1` `425c2345` 与 `rev2` `3a5c8e5e` 均不回改 |
+| **行动清单 05（真实含退市股行情 / D1 六项）** | ⛔ **BLOCKED** | 免费 API 403、无机构数据权限；合成夹具不冒充真数据，`test_action_05_blocked_not_dressed_as_done` 铸成断言 |
+| 行动清单 06 / 07 | ✅ 全部完成（v0.4.0 / v1.0.0） | `aggregate / ebh / cli / report` 四模块全在位，模块白名单精确闭合为 12 个 .py |
+| **行动清单 03：metrics.py + 实现口径对齐** | ✅ 本轮完成 | 双字段 / 三值并列 / ddof 声明 / SPA 三档 / PBO 余数告警 / CPCV；`tests/test_metrics_alignment.py` 19 条；差异声明表 `implementation_alignment.md` |
+| **正式升版 v0.2.0** | ✅ 本轮完成 | 阶段 A(19 passed) → A′(预期红) → B(升版+重签) → C(全量全绿)；`pyproject` `0.1.0 → 0.2.0`；蓝图出 `rev2`，`rev1` 指纹 `425c2345` 不回改 |
+| **⑧ 号账（送达代际）入册** | ✅ 本轮完成 | 四条流程约束；`DELIVERY_NOTE_v3.md` 收入 `04_DELIVERY_HISTORY/`；本包改名 `FINAL_DELIVERY_v4.zip` |
+| **F 门一手原文销案** | ⏳ 仍未开 | 本轮只产出「实现差异声明表」，逐符号对一手原文仍按排期 |
+| 行动清单 04 / v0.3.0 | ✅ 已完成 | 见本表顶部；05 真实行情仍 BLOCKED |
+| **蓝图 rev1：8 处证词/口径修订** | ✅ 本轮完成 | `fin_audit_blueprint_rev1.html`（原 `805cb1f1` → `425c2345`）；8 处铸成 `tests/test_blueprint_claims.py` |
+| **行动清单 01：pytest 门禁** | ✅ 本轮完成 | `guards.py` 子进程封装 + 4 个测试文件；**24 passed**；封板件 0 改动 |
+| **行动清单 02：splitter 快路径** | ✅ 本轮完成 | O(T log T) + 两契约参数 + 非交易日显式策略；100 随机轴逐元素等价；F-A 差集被参数化分解并精确复现 purgedcv |
+| 行动清单 03：metrics.py / F 门实现对齐 | ✅ 已完成（v0.2.0） | 见上；F1–F6 逐符号销案仍待一手原文，不提前开门 |
+| v0.4.0 / v1.0.0 | ⏳ 未动 | 4 个计划模块全 ABSENT；CLI / 报告均未开工 |
+| **版本号** | `1.0.0` | 07 已完成并跑通全量门禁后升版；四个工程里程碑全部走完 |
+| **阶段一止血：路径解耦 + 依赖声明** | ✅ **本轮完成** | 5 个实验脚本三种 CWD 全绿；stdout 与存档逐字节一致且与上一版 stdout 零变化；封板件 17 个 .py 对拍 **0 改动** |
+| 阶段一 B：F2 正名 / O(T²) 优化 | ✅ 已走适配层完成 | `metrics.py` 拆双字段、`splitter.py` O(T log T)；封板件零改动 |
+| D4 事实层 / 门禁工件 / CI 作业工件 | ✅ 双签封板 | `01_SEALED_PROTOCOL/seal/` 复跑全绿 |
+| 两代冒烟件（v1 20/20、v1.1 21/21） | ✅ 双签 | `smoke/eval_smoke_v11.py` |
+| 协议线（注1→注5补3、五站、七笔账） | ✅ 双签闭线 | `protocol.md` |
+| stdout 字节轴 | ✅ 环境指纹归一精确命中 | 注5补3 |
+| 源字节轴 | ✅ 语义级结案（R4 全等）+ ⑦ 入账 | `T1≡T2` |
+| 覆盖度审计 v1.1 → v1.6 | ⚠️ **整份暂不签字**，H1 = UNCERTAIN | 七轮审查逐项裁定 |
+| ① DSR 的 N 方向 / ② H2 降级 / ④ 2610 收窄 / ⑤ 覆盖度措辞 | ✅ 第二轮起 4/5 文本验收通过 | `v1_1` 起 |
+| H1 数学机制（单流） | ✅ 机器复现 | `03_EXPERIMENTS/h1/h1_results.txt`：`E[M_τ]=1.0898` |
+| H1 全 H₀ 多流 FDR（V2，指定配置） | ❌ **强证伪** | `k=0/2153`，双侧 95% CP `[0, 0.0017]` |
+| H1 金融字段→信息集映射（V3） | ⛔ 未做 | `h1_findings.md`；`ebh.py` 不宣称 anytime-valid，不包装成方法创新 |
+| **方法创新叙事** | 🛑 **停止** | 用户预设停止规则 ①② 触发 |
+| F 门（公式对一手原文） | ⛔ 未开 | `f_gate_results.txt`；新增 F2 首要项（DSR 互补量） |
+| D 门（真实行情） | ⛔ BLOCKED | 行情 API 403；`d_gate_status.md` |
+| D1 六项 + schema v2 | ⏳ 对方侧待跑 | `exception` 模板字段留空 |
+| Excel / PPT | ⏳ 押后 D14 | — |
+
+## 三项实验一句话
+
+- **H1**：`N*=2153`，`power(p_design=0.10)=0.9006`，`power(p_0=0.08)=0.0241` —— 设计备择值不是形式主义。主检验 `U=0.001712 ≪ α` ⇒ 停止创新叙事。**但**实验 B 在 2153 次里一次都没触发 e-BH 拒绝（阈值 `1/α=20` vs `M_τ≈1.09`），这轮实际检验的是「财富能否达到阈值」而非「停止规则是否破坏 FDR」，已入档为下一版设计待处理项，未偷偷重跑。
+- **F 门**：真装 `purgedcv 1.0.4` / `arch 9.0.0`。切分器对称差 `[34,35,36]` 精确归因；`smoke.dsr_p` 是 `1−PSR` 而包返回 `PSR`（互补量，非写错但会报反）；`dsr_N=12` 相对 `effective_n_trials=10` **高估** ⇒ DSR 更保守。F1–F6 不销。
+- **D 门**：Yahoo `query1/query2` 403 `policy_default_denied`、stooq 403；`yfinance` 连 AAPL 都返回空并误报 "possibly delisted"。FinRL-Meta 一手 README 数据源表证明免费 Yahoo 不带退市状态 ⇒ 结构性限制。合成适配冒烟三轴全绿，但**明确标注非真数据**。
+
+## 记账
+
+审计层崩溃累计 7 次（harness `np` 未导入、`band_of` 元组、F 门归因脚本 3 次、本轮补丁脚本 2 次 + `cd` 链解析失败 1 次），全部自报、全部修订重跑，**工件层两代全程绿，未披露数 = 0**。⑦ 号账在案不销。
+
+**v3 六次 + v4 五次 + ⑧ + v5 三次 + v6 三次 + v7 三次 = 累计 21 次**：pytest 未装、purgedcv/arch 因 HOME 漂移再次不可见、3 条蓝图断言把「引用并否定」算进主张域、非交易日夹具构造错、Timedelta warning。全部自报、全部修订重跑，`pytest -q` 终态 24 passed 零 warning，工件层与封板件未动。详见 `PATCH_NOTES_v3.md` / `PATCH_NOTES_v4.md` / `PATCH_NOTES_v5.md` / `PATCH_NOTES_v6.md` / `PATCH_NOTES_v7.md`。
+
+**本轮新增一笔转录层缺口**：`f_gate_attribution.py` 的签名诊断行原先是单独 `print`，只进 stdout、未进 `f_gate_attribution.txt` 存档。已纳入 `out` 首项补齐；stdout 零变化，存档新增 1 行。属第⑥号第 1 笔同族（转录层），不升级为数据完整性账。
