@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 BINARY_SUFFIX = {".zip", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf"}
 SKIP_PARTS = {".git", ".pytest_cache", "__pycache__"}
 SKIP_DIRS = {"fin_audit.egg-info", "build", "dist"}
+# 运行输出目录（.gitignore 同步排除）：CLI 跑批产物不入交付清单，
+# 否则 MANIFEST（=交付包台账）与 git 包内容不一致（D2-03 实测教训）
+SKIP_PREFIXES = ("verify_out", "fa_out", "fin_audit_report")
 
 LINE_OF_RULES = [
     ("01_SEALED_PROTOCOL/", "① 协议封板"),
@@ -56,6 +59,9 @@ def collect():
         if any(part in SKIP_PARTS for part in p.parts):
             continue
         if any(part in SKIP_DIRS for part in p.parts):
+            continue
+        if any(p.name.startswith(pre) for pre in SKIP_PREFIXES) or \
+                any(part.startswith(pre) for part in p.parts for pre in SKIP_PREFIXES):
             continue
         files.append(rel)
     return files

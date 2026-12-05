@@ -4,6 +4,9 @@
 规则来源（逐字服从，实现不得引入规则）：
 * D_GATE_V2_PREREG.md §2（状态判定优先级）/ §3（终止三分）/ §5（处理动作矩阵）
 * delisting_semantics.md（停牌≠退市≠缺失；未知终止价值 → BLOCKED）
+* D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md（v3.1 增补：第四类终止语义
+  `market_exit` —— 退市整理期市场价格可核验时按真实行情结算；
+  前视禁令：窗口外转板价格禁入窗口内收益）
 
 状态判定优先级（预注册 §2，先到先得）：
     PRE_LISTING > NORMAL > DELISTED_* > SUSPENDED > NO_QUOTE_LONGTERM
@@ -40,16 +43,18 @@ ACT_BLOCKED = "blocked"                  # 绩效读数阻断（UNKNOWN 终止�
 
 
 def termination_semantics(termination: dict | None) -> dict:
-    """终止证据 → 可识别性判定（预注册 §3 三分）。
+    """终止证据 → 可识别性判定（预注册 §3 三分 + v3.1 增补 market_exit）。
 
-    可识别的必要条件：kind ∈ {cash_recovery, forced_liquidation} 且
-    price 为可核验数值。任何字段缺失/为 None → unknown_termination。
+    可识别的必要条件：kind ∈ {cash_recovery, forced_liquidation, market_exit}
+    且 price 为可核验数值。任何字段缺失/为 None → unknown_termination。
+    market_exit（v3.1 增补）：退市整理期市场价格可核验，按真实行情结算；
+    kind 或 price 任一缺失 → 不可识别（信息缺失单调性，X2 继续覆盖）。
     """
     if not termination or not isinstance(termination, dict):
         return {"identifiable": False, "settlement_kind": "unknown_termination"}
     kind = termination.get("kind")
     price = termination.get("price")
-    if kind not in ("cash_recovery", "forced_liquidation"):
+    if kind not in ("cash_recovery", "forced_liquidation", "market_exit"):
         return {"identifiable": False, "settlement_kind": "unknown_termination"}
     if price is None or not isinstance(price, (int, float)) or price <= 0:
         return {"identifiable": False, "settlement_kind": "unknown_termination"}

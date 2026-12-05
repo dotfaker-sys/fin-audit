@@ -456,3 +456,87 @@ def test_provenance_hash_recomputed_from_real_bytes(tmp_path):
                                          encoding="utf-8")
     with pytest.raises(ProvenanceError, match="SHA|sha|哈希"):
         validate_provenance(p, schema_path=D2_SCHEMA, base_dir=tmp_path)
+
+
+# ---------------------------------------------------------------- v3.1 增补：第四类终止语义 market_exit
+# 规则来源：D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md §1（kind 集合扩展 +
+# 信息缺失单调性不变）——kind/price 任一缺失 → unknown_termination。
+
+def test_t11a_market_exit_with_verifiable_price_is_known():
+    """整理期价格可核验（kind=market_exit + price>0）→ DELISTED_KNOWN，
+    处理动作 = settle（按真实行情结算、份额清零）。"""
+    from fin_audit.lifecycle import (classify_asset_day, DELISTED_KNOWN,
+                                     termination_semantics,
+                                     treatment_action, ACT_SETTLE)
+    term = {"kind": "market_exit", "price": 0.18,
+            "evidence": "退市整理期最后交易日收盘（窗口内真实行情）"}
+    assert termination_semantics(term)["identifiable"] is True
+    assert termination_semantics(term)["settlement_kind"] == "market_exit"
+    st = classify_asset_day("2020-07-21", delist_date="2020-07-21",
+                            has_quote=False, termination=term)
+    assert st == DELISTED_KNOWN
+    assert treatment_action(st) == ACT_SETTLE
+
+
+def test_t11b_market_exit_without_price_is_unknown():
+    """price 缺失 → market_exit 不识别为 KNOWN（删证据不升级，单调性）。"""
+    from fin_audit.lifecycle import (classify_asset_day, DELISTED_UNKNOWN,
+                                     termination_semantics)
+    no_price = {"kind": "market_exit", "price": None}
+    assert termination_semantics(no_price)["identifiable"] is False
+    st = classify_asset_day("2020-07-21", delist_date="2020-07-21",
+                            has_quote=False, termination=no_price)
+    assert st == DELISTED_UNKNOWN
+    # price<=0 同样不可识别（可核验价格为必要条件）
+    bad = {"kind": "market_exit", "price": 0.0}
+    assert termination_semantics(bad)["identifiable"] is False
+
+
+def test_t11c_kind_outside_v3_1_set_is_still_unknown():
+    """转板继续交易但无核验结算价（如三板挂牌价被误当回收价）→ 不可识别；
+    未登记的 kind 字符串一律 unknown_termination，不许静默放行。"""
+    from fin_audit.lifecycle import termination_semantics
+    for term in ({"kind": "neeq_trading", "price": 1.94},
+                 {"kind": "market_price_observable", "price": 0.48},
+                 {"kind": "", "price": 0.18}):
+        assert termination_semantics(term)["identifiable"] is False
+        assert termination_semantics(term)["settlement_kind"] == "unknown_termination"
+
+
+def test_t11d_market_exit_information_monotonicity():
+    """v3.1 单调性专项：从 market_exit 证据中删 kind 或删 price，
+    状态只允许不变（KNOWN）或更保守（UNKNOWN），绝不反向。"""
+    from fin_audit.lifecycle import classify_asset_day, DELISTED_KNOWN, DELISTED_UNKNOWN
+    full = {"kind": "market_exit", "price": 0.18}
+    st_full = classify_asset_day("2020-07-21", delist_date="2020-07-21",
+                                 has_quote=False, termination=full)
+    assert st_full == DELISTED_KNOWN
+    for trimmed in ({"price": 0.18}, {"kind": "market_exit"}, {}):
+        st = classify_asset_day("2020-07-21", delist_date="2020-07-21",
+                                has_quote=False, termination=dict(trimmed))
+        assert st in (DELISTED_KNOWN, DELISTED_UNKNOWN)
+        # 删了决定性证据后绝不允许仍是 KNOWN 除非证据完整——这里只有 {} 完整
+        if trimmed != full:
+            assert st == DELISTED_UNKNOWN, f"删证据后仍 KNOWN: {trimmed}"
+
+
+def test_t11e_market_exit_in_window_state_conclusion_leitv():
+    """v2 窗口结论锚（增补 §3）：乐视网 2020-07-21（摘牌日，delist_date
+    窗口内）= DELISTED_KNOWN；最后交易日 2020-07-20 有行情 = NORMAL。"""
+    from fin_audit.lifecycle import (classify_asset_day, DELISTED_KNOWN, NORMAL)
+    term = {"kind": "market_exit", "price": 0.18}
+    assert classify_asset_day("2020-07-20", delist_date="2020-07-21",
+                              has_quote=True, termination=term) == NORMAL
+    assert classify_asset_day("2020-07-21", delist_date="2020-07-21",
+                              has_quote=False, termination=term) == DELISTED_KNOWN
+    # 康得新（增补 §3）：退市日 2021-05-31 在窗口外——窗口内任一日
+    # （delist_date > d）都不判 DELISTED_*；2019-07-08 起停牌判 SUSPENDED
+    from fin_audit.lifecycle import SUSPENDED
+    st = classify_asset_day("2019-08-15", delist_date="2021-05-31",
+                            has_quote=False, quote_recovered_later=False,
+                            missing_streak=30)
+    assert st == "NO_QUOTE_LONGTERM"
+    st2 = classify_asset_day("2018-09-10", delist_date="2021-05-31",
+                             has_quote=False, quote_recovered_later=True,
+                             missing_streak=70)
+    assert st2 == SUSPENDED

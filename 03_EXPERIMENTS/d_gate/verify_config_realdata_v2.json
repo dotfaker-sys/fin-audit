@@ -1,0 +1,12 @@
+{
+ "data_dir": "03_EXPERIMENTS/d_gate/realdata_contract_v2",
+ "alpha": 0.05,
+ "reps": 500,
+ "seed": 20261204,
+ "pbo_s": 4,
+ "n_naive": 12,
+ "cscv_rows": 20,
+ "t0": 20,
+ "t1": 30,
+ "e": 2
+}

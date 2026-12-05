@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 151 条 + 本文件 = 包内 152 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 164 条 + 本文件 = 包内 165 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     151   (+ 本 MANIFEST = 包内 152)
-唯一内容     147
+清单条目     164   (+ 本 MANIFEST = 包内 165)
+唯一内容     160
 同源组       3
-清单总字节   8,616,217
+清单总字节   9,230,547
 ```
 
 ## 逐文件清单
@@ -48,14 +48,21 @@
 | `02_COVERAGE_AUDIT/source_research/result.md` | 53861 | 380 | `f753b8533b6fbb0f` | ② 覆盖度审计 | — |
 | `03_EXPERIMENTS/cli_fixture/README.md` | 2128 | 41 | `392453b4e2c35503` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/cli_fixture/verify_config.json` | 241 | 18 | `4d074dd350f46152` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/build_contract_v2.py` | 7866 | 160 | `f6eb960633ee3c69` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/build_provenance_v2.py` | 9345 | 181 | `00dc8cf91cd24db0` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D2_DELISTING_EVIDENCE_v1.md` | 11519 | 155 | `b03b7e853b9854f0` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_adaptation.py` | 4499 | 72 | `be7be4d004aba7d9` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_adaptation.txt` | 2654 | 41 | `a4b9e1052002d4d8` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v1.py` | 10544 | 213 | `f2c2999d7cc1002b` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v1_report.md` | 1548 | 35 | `ba3e236780c8eb6d` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v1_result.json` | 3541 | 149 | `a7c6a89962a3930b` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py` | 30253 | 568 | `073c5843ff8f387b` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_report.md` | 4488 | 59 | `5eb7344dc6f71ce7` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_result.json` | 12004 | 461 | `1bd96fffbec6d2ae` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_status.md` | 5810 | 97 | `27101be3885c2cea` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG.md` | 9267 | 150 | `7dfbf1772ad3d004` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md` | 7906 | 88 | `3ffffba1da8741c3` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/data_provenance.json` | 18277 | 594 | `be5a3dacfdf61d8c` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/data_provenance.schema.json` | 7536 | 132 | `f45efe6335d53289` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/delisting_semantics.md` | 6445 | 117 | `bd2bedb723051c32` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/evidence/kdx_400102_transfer_notice.pdf` | 1685279 | (binary) | `6eb338765f357ae5` | ③ 验证实验 | — |
@@ -63,6 +70,11 @@
 | `03_EXPERIMENTS/d_gate/evidence/kdx_szse_delisting_4th_risk_20210507.pdf` | 210391 | (binary) | `35b1593215451dde` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/evidence/lsw_2022_annual_report.pdf` | 3699490 | (binary) | `9d089478cebec2a9` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/finrl_meta_readme_raw.md` | 15107 | 202 | `1c23f322c615980c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_contract_v2/asset_meta.csv` | 2475 | 17 | `758ef656faa7f87c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_contract_v2/env_manifest.json` | 837 | 13 | `f3325d3520fbc9c4` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_contract_v2/README.md` | 2078 | 32 | `e29b37a15885cc80` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_contract_v2/returns.csv` | 502529 | 8860 | `b65f6167937293af` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_contract_v2/trading_calendar.csv` | 6726 | 612 | `450baf5ea3388074` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/000002.csv` | 56622 | 612 | `986d500ee64db186` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/000333.csv` | 46939 | 572 | `8c0491b66c409a93` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/000858.csv` | 51502 | 612 | `18176c77cde36003` | ③ 验证实验 | — |
@@ -79,6 +91,7 @@
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/601318.csv` | 50466 | 612 | `3d8f03ad3f3fd8f6` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/601398.csv` | 56238 | 612 | `3923e3f4931e3142` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/601888.csv` | 56624 | 612 | `9995884eccbf3266` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/verify_config_realdata_v2.json` | 189 | 12 | `58aea8f7aec5ffbd` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/f_gate/f_gate_attribution.py` | 4106 | 62 | `87504a2a247a833b` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/f_gate/f_gate_attribution.txt` | 2159 | 27 | `bb5687554bc77e29` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/f_gate/f_gate_compare.py` | 7171 | 112 | `c9bf8c233692b287` | ③ 验证实验 | — |
@@ -136,11 +149,11 @@
 | `fin_audit/__init__.py` | 382 | 9 | `036ebf06998b82a1` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/_paths.py` | 2208 | 53 | `6d51c48838e3abcf` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/aggregate.py` | 8809 | 194 | `0e50aa863bff90b4` | ⑦ 适配层(v1.0.0) | — |
-| `fin_audit/cli.py` | 16388 | 329 | `dcf8f36342958268` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/cli.py` | 17447 | 346 | `13f1c64439c47835` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/d_gate.py` | 8680 | 198 | `b7e467d9089c7e79` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/ebh.py` | 5427 | 119 | `c752b92842464c74` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/guards.py` | 2244 | 47 | `9e000f6f291fbfef` | ⑦ 适配层(v1.0.0) | — |
-| `fin_audit/lifecycle.py` | 6180 | 138 | `6006f70d576f4633` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/lifecycle.py` | 6656 | 143 | `36f490bbc67a2293` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/metrics.py` | 16944 | 385 | `c93f87dc579d0410` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/panel.py` | 15399 | 325 | `ac488f3056e3eea5` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/prereg.py` | 2649 | 51 | `1005a0d05b11eaf7` | ⑦ 适配层(v1.0.0) | — |
@@ -155,19 +168,19 @@
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9188 | 111 | `5df76dfc655246c4` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `bc6be29bb8c9b169` | ⑧ 发布治理 | — |
-| `STATUS.md` | 14588 | 65 | `ec22915edaeee4eb` | 总览/包根 | — |
+| `STATUS.md` | 17043 | 66 | `f90473a82cc7c68f` | 总览/包根 | — |
 | `tests/conftest.py` | 1008 | 28 | `a034bca277313498` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_blueprint_claims.py` | 4537 | 88 | `54da6e83050428bf` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_cli_report.py` | 9587 | 203 | `14d457d377397a7a` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_d2_semantics.py` | 24331 | 458 | `4bcacd158c8909b2` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_d2_semantics.py` | 29279 | 542 | `6c2b518d15fa0fa6` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_input_contracts.py` | 5072 | 142 | `6f84107684a4c1b2` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_metrics_alignment.py` | 7602 | 171 | `d712c41defbd556b` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_panel_dgate.py` | 7927 | 170 | `f90659dcbbd17c5b` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_sealed_artifacts.py` | 3932 | 82 | `ebcda6395c44bff0` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_spa_hansen.py` | 2251 | 58 | `1a3d2990fe330f76` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_splitter_equivalence.py` | 5609 | 113 | `b21bfdbb2e3e9e5c` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tools/build_manifest.py` | 5441 | 150 | `2f87b4912e3885b4` | ⑧ 复算工具 | — |
+| `tools/build_manifest.py` | 5860 | 156 | `7ff7da7559f48b05` | ⑧ 复算工具 | — |
 
 ## 同源分组
 
@@ -219,14 +232,21 @@
 - `02_COVERAGE_AUDIT/source_research/result.md` — `f753b8533b6fbb0f38a0e6bfd226e76b016ee5f0ae35645314b00398798279b7`
 - `03_EXPERIMENTS/cli_fixture/README.md` — `392453b4e2c355033ca4e83f51fba5139d6a73d71a1cc26490fff9dbce6bea3d`
 - `03_EXPERIMENTS/cli_fixture/verify_config.json` — `4d074dd350f461520cf749c09cfdda8a4737830225e31f49897767fd4d344f5b`
+- `03_EXPERIMENTS/d_gate/build_contract_v2.py` — `f6eb960633ee3c69abfe50d07e274cea63f218ca99795b9cb927362220bd878e`
+- `03_EXPERIMENTS/d_gate/build_provenance_v2.py` — `00dc8cf91cd24db05ce55196c92690fcdaa820959ab34c81121540786732be2c`
 - `03_EXPERIMENTS/d_gate/D2_DELISTING_EVIDENCE_v1.md` — `b03b7e853b9854f011112a24c737c2eef9ed783c53a3faf0981581f6ca59bcac`
 - `03_EXPERIMENTS/d_gate/d_gate_adaptation.py` — `be7be4d004aba7d9dec35212a448f013c8435a941156745a96013484652b0a37`
 - `03_EXPERIMENTS/d_gate/d_gate_adaptation.txt` — `a4b9e1052002d4d88b63254e0976237f426223eb366c6ad0750c109594dd12e2`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v1.py` — `f2c2999d7cc1002b799c4530bd3a453462ed5fdc3f96a5e8241d07875df69853`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v1_report.md` — `ba3e236780c8eb6d34bf9e72b67ca20a87d9560303bb3c81273a447c0c434cdd`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v1_result.json` — `a7c6a89962a3930b7597a684c0fe9f372cf6c095d91c3498f5189a123d983283`
+- `03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py` — `073c5843ff8f387bf1a39ca52e4b9e39eded0320a77cbf363b3051883d6b2b74`
+- `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_report.md` — `5eb7344dc6f71ce76b0b58b0ae139d60133fcbc5ccda0fcbd21bf5037e80d824`
+- `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_result.json` — `1bd96fffbec6d2ae2fda4eea572df8b1a9d75c4dbed9e771b68fb0db063826ba`
 - `03_EXPERIMENTS/d_gate/d_gate_status.md` — `27101be3885c2cea984b77e9b479f1bcc3ea94f613ea36738d473dcd8d2d6ed2`
 - `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG.md` — `7dfbf1772ad3d004bfacc839d157c3fadc61c9d473fe6b9193d50a979a9572ec`
+- `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md` — `3ffffba1da8741c3a10c139c86b44562c5c39d08d20b1c8529ab60fffb293c94`
+- `03_EXPERIMENTS/d_gate/data_provenance.json` — `be5a3dacfdf61d8cdb1929f8c2f404834ec7b95e3f9b773699d98b2b62f73bc1`
 - `03_EXPERIMENTS/d_gate/data_provenance.schema.json` — `f45efe6335d532896de05862c746616b471a628cb8489848103d18add9a1ff4e`
 - `03_EXPERIMENTS/d_gate/delisting_semantics.md` — `bd2bedb723051c320fdfe99d3faeb88b8f811bbb65b424904ff8ea46f7635e4e`
 - `03_EXPERIMENTS/d_gate/evidence/kdx_400102_transfer_notice.pdf` — `6eb338765f357ae5787d6018485e9233862fcf012d45566da340bf2d6ae2d390`
@@ -234,6 +254,11 @@
 - `03_EXPERIMENTS/d_gate/evidence/kdx_szse_delisting_4th_risk_20210507.pdf` — `35b1593215451dde6933a69202e752bc32b98402e8f330c8cda4e2020acb63da`
 - `03_EXPERIMENTS/d_gate/evidence/lsw_2022_annual_report.pdf` — `9d089478cebec2a923a267221242a6303cf8c7584925cc5a25db44c191b8a820`
 - `03_EXPERIMENTS/d_gate/finrl_meta_readme_raw.md` — `1c23f322c615980c8bc630cce5438bf14f2d768e171b92b3e95145471c35ae43`
+- `03_EXPERIMENTS/d_gate/realdata_contract_v2/asset_meta.csv` — `758ef656faa7f87ce7c9a82d8f77ec8e54d1c8267006a8fa54f451fcc26d5cc5`
+- `03_EXPERIMENTS/d_gate/realdata_contract_v2/env_manifest.json` — `f3325d3520fbc9c4008576a1bb56b982819e60951de8750a5d6cc26e33bd2556`
+- `03_EXPERIMENTS/d_gate/realdata_contract_v2/README.md` — `e29b37a15885cc80ffc3ffb0e2dd056a4384c963d0c73502bdca5623cd410bee`
+- `03_EXPERIMENTS/d_gate/realdata_contract_v2/returns.csv` — `b65f6167937293aff7881476e1817dc3c72c0516d96ca1110c5f127f3551fe2b`
+- `03_EXPERIMENTS/d_gate/realdata_contract_v2/trading_calendar.csv` — `450baf5ea338807439c37d85e2abf0667bd4ec3e5aba75da622824780c2bc0d1`
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/000002.csv` — `986d500ee64db186ef55163d9be6d8ad19b46c1069b4c48816cbafe32102bd8d`
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/000333.csv` — `8c0491b66c409a937c37e72313dd7e4df7fd0f59682e6cd2bcc5235e1d5b9609`
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/000858.csv` — `18176c77cde36003984fa5f4cfd2ee7415d8b417f628f0f482d843332d7aaa06`
@@ -250,6 +275,7 @@
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/601318.csv` — `3d8f03ad3f3fd8f697ddfc239ebebf3ec99ea3aa67abd714ebdd31795027d109`
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/601398.csv` — `3923e3f4931e31429e5f8d3b33a773fb579d510e53773e430802fe888b1b102f`
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/601888.csv` — `9995884eccbf3266eb3c2a89a6f6e8c51d456ec1e23af4cd44416049f373536d`
+- `03_EXPERIMENTS/d_gate/verify_config_realdata_v2.json` — `58aea8f7aec5ffbd16d27b91a75d752c0291a5eca6573c8f5e41f074fae5223c`
 - `03_EXPERIMENTS/f_gate/f_gate_attribution.py` — `87504a2a247a833b7f682712426a08a51a05708541522b2363df64d21a3a8dc8`
 - `03_EXPERIMENTS/f_gate/f_gate_attribution.txt` — `bb5687554bc77e293630bc06981abc665022f36872ef65f8d65f1c501758a711`
 - `03_EXPERIMENTS/f_gate/f_gate_compare.py` — `c9bf8c233692b287f22a838b25560874f610fb92288e0a7f6580616d69997685`
@@ -307,11 +333,11 @@
 - `fin_audit/__init__.py` — `036ebf06998b82a11b53a868c2270ac0b372a9e99a22cf5dc6cca83467c1b667`
 - `fin_audit/_paths.py` — `6d51c48838e3abcf81ea52190606d5ac506942b24ee677ceaf38a57487955847`
 - `fin_audit/aggregate.py` — `0e50aa863bff90b43e5d684dd858f29f33b9c8f75891563af5cbcf857c72d2c9`
-- `fin_audit/cli.py` — `dcf8f36342958268a0c5e62fd7a35c2731928da118b5b372ac4b2a9994a87402`
+- `fin_audit/cli.py` — `13f1c64439c478357210de268c7d8c2beb43e1e1b9799dbecd68209658106a43`
 - `fin_audit/d_gate.py` — `b7e467d9089c7e798e6c9adbcdd81524e5846b2166e040cb1dd6bffbdb925021`
 - `fin_audit/ebh.py` — `c752b92842464c74c04ce933b0a11698b6c182f1959a84d537695a97b9c6e2a8`
 - `fin_audit/guards.py` — `9e000f6f291fbfefe626a9d8b2d4ee5c5a633bf287435f8109faf32bfa3e7b78`
-- `fin_audit/lifecycle.py` — `6006f70d576f4633e7dac2d89d499c3b27d99b2ba56da769b0c39d00b331b733`
+- `fin_audit/lifecycle.py` — `36f490bbc67a22936f9831493a9302dabc3e48005e92a7a9ba2e51b699b57515`
 - `fin_audit/metrics.py` — `c93f87dc579d0410f147cd7d670ff938b0b99141095e82f26a16d7e23aaabcc1`
 - `fin_audit/panel.py` — `ac488f3056e3eea5a25e004bf83cba520066229f2b74ec86233448434dea7167`
 - `fin_audit/prereg.py` — `1005a0d05b11eaf791e50800b96b9b5b0f043630c36f277736381ffd98595602`
@@ -326,19 +352,19 @@
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5df76dfc655246c4b6281b5182460bcae5df72df0b4a2a5a518a7e8d713f0123`
 - `SECURITY.md` — `bc6be29bb8c9b169114f51b5553809cdd9d9a3083d4a7107204122f632b224de`
-- `STATUS.md` — `ec22915edaeee4ebf49fec04a17f4cc5bb10f2472746d79ec4102920363a20e8`
+- `STATUS.md` — `f90473a82cc7c68fb2f6224dc5c1f086ab0302f3abd81dc1aaf8c889ba96880a`
 - `tests/conftest.py` — `a034bca277313498596fa68d4290d1534f2ce4c2dba26b71ce22a92edf15c4c2`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
 - `tests/test_blueprint_claims.py` — `54da6e83050428bf50d1d6f6ffa87fe7508cecbe8c1faf19f5397990b08f90db`
 - `tests/test_cli_report.py` — `14d457d377397a7ada0439bfa77dca383fe1b532fbebcbea51d9dd5b8a482000`
-- `tests/test_d2_semantics.py` — `4bcacd158c8909b2f398130e303c75c7a612e613c98afbeee48c60ae88f2fce3`
+- `tests/test_d2_semantics.py` — `6c2b518d15fa0fa67aa4600501f4de3f0d79452e4a241cfdfed745d60fd97bf5`
 - `tests/test_input_contracts.py` — `6f84107684a4c1b22c7faa2b8439038470221bf824168c66a6650d62d6038d28`
 - `tests/test_metrics_alignment.py` — `d712c41defbd556b037b53a4a8f9bc97c2d67819f03919a94789475dc9307b8c`
 - `tests/test_panel_dgate.py` — `f90659dcbbd17c5b3872f7c0b16401f299375926f66234f02b0e9fab0d34c671`
 - `tests/test_sealed_artifacts.py` — `ebcda6395c44bff0fb80e600b8f22b22d810a6cf9311f913e9c51590f5356b7e`
 - `tests/test_spa_hansen.py` — `1a3d2990fe330f768980b325c567f6174f21a35b8f701e2985daad0a8cd9d6d1`
 - `tests/test_splitter_equivalence.py` — `b21bfdbb2e3e9e5cf122f8d227d5746c73efee68416a0b037695f4c5b5816c37`
-- `tools/build_manifest.py` — `2f87b4912e3885b4b6b0dcc5838eeb3f1e9c476db4d914eeadf17677e97286a7`
+- `tools/build_manifest.py` — `7ff7da7559f48b05592de72c37325fd4feb2643fcb28380f734efb6747b75458`
 
 
 ## 状态与边界

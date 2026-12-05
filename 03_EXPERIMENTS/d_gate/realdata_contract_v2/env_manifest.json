@@ -1,0 +1,13 @@
+{
+ "fixture": false,
+ "env_commit_hash": "c64feca6bcd270d20a505ca5b61965fd56eb5664d2a4203ed81d2aeb212c97dc",
+ "declared_fields": {
+  "eval_time.unit": "business_day",
+  "interval": "closed",
+  "leak.count": "obs",
+  "embargo.unit": "bar_index"
+ },
+ "source_note": "真实数据契约（realdata_snapshot/ 16 资产，含 2 只退市股）。env_commit_hash = trading_calendar/asset_meta/returns 三文件 (文件名,SHA-256) 排序拼接后的 SHA-256（交付本体指纹，第三方可按同算法复算；非 git HEAD，不冒充环境指纹）。数据快照来源未核实（见 data_provenance.json，全 UNKNOWN）——结果必须标注'来源未核实'。",
+ "provenance_ref": "03_EXPERIMENTS/d_gate/data_provenance.json",
+ "prereg_ref": "D_GATE_V2_PREREG.md@2026-12-05 + D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md@v3.1@2026-12-05"
+}

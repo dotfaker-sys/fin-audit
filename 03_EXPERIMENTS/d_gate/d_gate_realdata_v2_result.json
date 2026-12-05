@@ -1,0 +1,461 @@
+{
+ "schema": "fin_audit_dgate_realdata_v2/v1",
+ "date": "2026-12-05",
+ "prereg_ref": "D_GATE_V2_PREREG.md@2026-12-05 + D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md@v3.1@2026-12-05",
+ "window": [
+  "2018-07-02",
+  "2020-12-31"
+ ],
+ "n_stocks": 16,
+ "delisted": [
+  "002450",
+  "300104"
+ ],
+ "pool_label": "HAND_PICKED_POOL_ONLY",
+ "source_status": "UNVERIFIED（data_provenance.json 16/16 UNKNOWN——所有读数标注'来源未核实'）",
+ "state_counts": {
+  "NORMAL": 8875,
+  "SUSPENDED": 425,
+  "MISSING_UNRESOLVED": 19,
+  "NO_QUOTE_LONGTERM": 345,
+  "DELISTED_TERMINATION_KNOWN": 112
+ },
+ "blocked_days_in_window": 0,
+ "main_caliber_note": "F 口径窗口内无 DELISTED_*_UNKNOWN 日：乐视网按增补 v3.1 market_exit 结算（settle_day=2020-07-21）；康得新退市在窗口外，窗口内冻结估值，不 BLOCKED；其窗口外结局只经 CN 口径进入（窗口末冻结腿重估为 0，terminal_markdown=0.09）",
+ "market_exit_disclosure": "market_exit 假设投资者能在退市整理期按市场价格卖出；流动性约束未建模。该假设的影响由 CL 口径量化（F−CL = 卖出+再投资贡献）。",
+ "strategies": [
+  "mom5_top1",
+  "mom10_top1",
+  "mom15_top1",
+  "mom20_top1",
+  "mom30_top1",
+  "mom40_top1",
+  "mom60_top1",
+  "mom10_top3",
+  "mom20_top3",
+  "rev5_top1",
+  "rev20_top1",
+  "bench_holdall"
+ ],
+ "gap_days_C0": {
+  "mom5_top1": 1,
+  "mom10_top1": 2,
+  "mom15_top1": 2,
+  "mom20_top1": 2,
+  "mom30_top1": 1,
+  "mom40_top1": 1,
+  "mom60_top1": 0,
+  "mom10_top3": 2,
+  "mom20_top3": 4,
+  "rev5_top1": 7,
+  "rev20_top1": 5,
+  "bench_holdall": 525
+ },
+ "frozen_days": {
+  "F": {
+   "mom5_top1": 5,
+   "mom10_top1": 369,
+   "mom15_top1": 369,
+   "mom20_top1": 7,
+   "mom30_top1": 5,
+   "mom40_top1": 5,
+   "mom60_top1": 0,
+   "mom10_top3": 369,
+   "mom20_top3": 370,
+   "rev5_top1": 301,
+   "rev20_top1": 300,
+   "bench_holdall": 460
+  },
+  "CL": {
+   "mom5_top1": 5,
+   "mom10_top1": 369,
+   "mom15_top1": 369,
+   "mom20_top1": 7,
+   "mom30_top1": 5,
+   "mom40_top1": 5,
+   "mom60_top1": 0,
+   "mom10_top3": 369,
+   "mom20_top3": 370,
+   "rev5_top1": 412,
+   "rev20_top1": 411,
+   "bench_holdall": 460
+  },
+  "CN": {
+   "mom5_top1": 5,
+   "mom10_top1": 369,
+   "mom15_top1": 369,
+   "mom20_top1": 7,
+   "mom30_top1": 5,
+   "mom40_top1": 5,
+   "mom60_top1": 0,
+   "mom10_top3": 369,
+   "mom20_top3": 370,
+   "rev5_top1": 301,
+   "rev20_top1": 300,
+   "bench_holdall": 460
+  }
+ },
+ "audit": {
+  "F": {
+   "sr_daily": {
+    "mom5_top1": 0.09536291835611033,
+    "mom10_top1": 0.08670005579006285,
+    "mom15_top1": 0.04683749363532095,
+    "mom20_top1": 0.10650818701331792,
+    "mom30_top1": 0.10683362978964765,
+    "mom40_top1": 0.11958396256853555,
+    "mom60_top1": 0.14050174027138027,
+    "mom10_top3": 0.11042692198797323,
+    "mom20_top3": 0.12844296567956642,
+    "rev5_top1": -0.11837461694261002,
+    "rev20_top1": -0.00017820807673982038,
+    "bench_holdall": 0.0962189206395282
+   },
+   "sr_annualized": {
+    "mom5_top1": 1.4896164043686468,
+    "mom10_top1": 1.3542981652708543,
+    "mom15_top1": 0.7316250389710909,
+    "mom20_top1": 1.663711066204343,
+    "mom30_top1": 1.668794644881054,
+    "mom40_top1": 1.8679612097890765,
+    "mom60_top1": 2.194707342837737,
+    "mom10_top3": 1.7249236633358744,
+    "mom20_top3": 2.0063432621426465,
+    "rev5_top1": -1.8490706272231885,
+    "rev20_top1": -0.0027836991472022605,
+    "bench_holdall": 1.5029875874819263
+   },
+   "champion": "mom60_top1",
+   "dsr": {
+    "psr": 0.6991519474080614,
+    "dsr_p_value": 0.3008480525919386,
+    "sr0": 0.12005790039786404,
+    "observed_sr": 0.14050174027138015,
+    "n_naive": 12,
+    "n_used": 12
+   },
+   "pbo": {
+    "pbo": 0.16666666666666666,
+    "n_combos": 6,
+    "S": 4
+   },
+   "spa_hansen": {
+    "lower": 0.0075,
+    "consistent": 0.01,
+    "upper": 0.01,
+    "benchmark_index": 11
+   },
+   "n_monotonicity": {
+    "Ns": [
+     1,
+     2,
+     5,
+     10,
+     20,
+     50
+    ],
+    "sr0": [
+     0.0,
+     0.03748216513030994,
+     0.08600393583509007,
+     0.11355218218417182,
+     0.13706958490109508,
+     0.1641556347098487
+    ],
+    "sr0_nondecreasing_for_N_gt1": true,
+    "N1_is_zero": true,
+    "note": "SR₀ 随 N 单调不减；SR₀ 抬高使 PSR(SR₀) 下降，故高估 N 使 DSR 更保守（功效损失），低估 N 才偏乐观。"
+   }
+  },
+  "C0": {
+   "sr_daily": {
+    "mom5_top1": 0.09778991233213608,
+    "mom10_top1": 0.14341344915608406,
+    "mom15_top1": 0.11652062713614893,
+    "mom20_top1": 0.11315379718172155,
+    "mom30_top1": 0.11205332755765393,
+    "mom40_top1": 0.12530259941183372,
+    "mom60_top1": 0.1405017402713803,
+    "mom10_top3": 0.12036274482780378,
+    "mom20_top3": 0.13789064499239476,
+    "rev5_top1": -0.08446604599230467,
+    "rev20_top1": 0.0060871356669685754,
+    "bench_holdall": 0.08275705973382866
+   },
+   "sr_annualized": {
+    "mom5_top1": 1.5275272621980118,
+    "mom10_top1": 2.240189689583922,
+    "mom15_top1": 1.8201103806530945,
+    "mom20_top1": 1.767518815532296,
+    "mom30_top1": 1.7503289304828575,
+    "mom40_top1": 1.9572891728930712,
+    "mom60_top1": 2.1947073428377375,
+    "mom10_top3": 1.8801261775651794,
+    "mom20_top3": 2.1539207307248214,
+    "rev5_top1": -1.3194018166730281,
+    "rev20_top1": 0.0950840987402823,
+    "bench_holdall": 1.2927065979302457
+   },
+   "champion": "mom10_top1",
+   "dsr": {
+    "psr": 0.7926878246556399,
+    "dsr_p_value": 0.20731217534436008,
+    "sr0": 0.11122886049681342,
+    "observed_sr": 0.14341344915608392,
+    "n_naive": 12,
+    "n_used": 12
+   },
+   "pbo": {
+    "pbo": 0.3333333333333333,
+    "n_combos": 6,
+    "S": 4
+   },
+   "spa_hansen": {
+    "lower": 0.005,
+    "consistent": 0.005,
+    "upper": 0.005,
+    "benchmark_index": 11
+   },
+   "n_monotonicity": {
+    "Ns": [
+     1,
+     2,
+     5,
+     10,
+     20,
+     50
+    ],
+    "sr0": [
+     0.0,
+     0.03472573235565214,
+     0.07967921935563282,
+     0.10520157182006404,
+     0.12698950828554778,
+     0.1520836540735679
+    ],
+    "sr0_nondecreasing_for_N_gt1": true,
+    "N1_is_zero": true,
+    "note": "SR₀ 随 N 单调不减；SR₀ 抬高使 PSR(SR₀) 下降，故高估 N 使 DSR 更保守（功效损失），低估 N 才偏乐观。"
+   }
+  },
+  "CL": {
+   "sr_daily": {
+    "mom5_top1": 0.09536291835611033,
+    "mom10_top1": 0.08670005579006285,
+    "mom15_top1": 0.04683749363532095,
+    "mom20_top1": 0.10650818701331792,
+    "mom30_top1": 0.10683362978964765,
+    "mom40_top1": 0.11958396256853555,
+    "mom60_top1": 0.14050174027138027,
+    "mom10_top3": 0.11042692198797323,
+    "mom20_top3": 0.12844296567956642,
+    "rev5_top1": -0.1583550167604091,
+    "rev20_top1": -0.03325408742816818,
+    "bench_holdall": 0.09565574833130121
+   },
+   "sr_annualized": {
+    "mom5_top1": 1.4896164043686468,
+    "mom10_top1": 1.3542981652708543,
+    "mom15_top1": 0.7316250389710909,
+    "mom20_top1": 1.663711066204343,
+    "mom30_top1": 1.668794644881054,
+    "mom40_top1": 1.8679612097890765,
+    "mom60_top1": 2.194707342837737,
+    "mom10_top3": 1.7249236633358744,
+    "mom20_top3": 2.0063432621426465,
+    "rev5_top1": -2.473584436662356,
+    "rev20_top1": -0.5194454511168441,
+    "bench_holdall": 1.4941905548063075
+   },
+   "champion": "mom60_top1",
+   "dsr": {
+    "psr": 0.48417378144618717,
+    "dsr_p_value": 0.5158262185538128,
+    "sr0": 0.14205592923126503,
+    "observed_sr": 0.14050174027138015,
+    "n_naive": 12,
+    "n_used": 12
+   },
+   "pbo": {
+    "pbo": 0.16666666666666666,
+    "n_combos": 6,
+    "S": 4
+   },
+   "spa_hansen": {
+    "lower": 0.0075,
+    "consistent": 0.0075,
+    "upper": 0.0075,
+    "benchmark_index": 11
+   },
+   "n_monotonicity": {
+    "Ns": [
+     1,
+     2,
+     5,
+     10,
+     20,
+     50
+    ],
+    "sr0": [
+     0.0,
+     0.044349965970924526,
+     0.10176230787072146,
+     0.1343581780370487,
+     0.1621846391444583,
+     0.19423362519232104
+    ],
+    "sr0_nondecreasing_for_N_gt1": true,
+    "N1_is_zero": true,
+    "note": "SR₀ 随 N 单调不减；SR₀ 抬高使 PSR(SR₀) 下降，故高估 N 使 DSR 更保守（功效损失），低估 N 才偏乐观。"
+   }
+  },
+  "CN": {
+   "sr_daily": {
+    "mom5_top1": 0.09536291835611033,
+    "mom10_top1": 0.010222976933126144,
+    "mom15_top1": -0.008271638836049502,
+    "mom20_top1": 0.10650818701331792,
+    "mom30_top1": 0.10683362978964765,
+    "mom40_top1": 0.11958396256853555,
+    "mom60_top1": 0.14050174027138027,
+    "mom10_top3": 0.0947440080300935,
+    "mom20_top3": 0.11445527668820693,
+    "rev5_top1": -0.11837461694261002,
+    "rev20_top1": -0.00017820807673982038,
+    "bench_holdall": 0.09260243592953776
+   },
+   "sr_annualized": {
+    "mom5_top1": 1.4896164043686468,
+    "mom10_top1": 0.15968800455749932,
+    "mom15_top1": -0.12920712907694504,
+    "mom20_top1": 1.663711066204343,
+    "mom30_top1": 1.668794644881054,
+    "mom40_top1": 1.8679612097890765,
+    "mom60_top1": 2.194707342837737,
+    "mom10_top3": 1.4799487160222704,
+    "mom20_top3": 1.7878485753197493,
+    "rev5_top1": -1.8490706272231885,
+    "rev20_top1": -0.0027836991472022605,
+    "bench_holdall": 1.446496290413678
+   },
+   "champion": "mom60_top1",
+   "dsr": {
+    "psr": 0.6411171781418604,
+    "dsr_p_value": 0.3588828218581396,
+    "sr0": 0.12634488249919684,
+    "observed_sr": 0.14050174027138015,
+    "n_naive": 12,
+    "n_used": 12
+   },
+   "pbo": {
+    "pbo": 0.16666666666666666,
+    "n_combos": 6,
+    "S": 4
+   },
+   "spa_hansen": {
+    "lower": 0.005,
+    "consistent": 0.0075,
+    "upper": 0.0075,
+    "benchmark_index": 11
+   },
+   "n_monotonicity": {
+    "Ns": [
+     1,
+     2,
+     5,
+     10,
+     20,
+     50
+    ],
+    "sr0": [
+     0.0,
+     0.03944496558336244,
+     0.09050763949347095,
+     0.11949848421505317,
+     0.14424740513661896,
+     0.17275184981800584
+    ],
+    "sr0_nondecreasing_for_N_gt1": true,
+    "N1_is_zero": true,
+    "note": "SR₀ 随 N 单调不减；SR₀ 抬高使 PSR(SR₀) 下降，故高估 N 使 DSR 更保守（功效损失），低估 N 才偏乐观。"
+   }
+  }
+ },
+ "flips": {
+  "champion_flip": true,
+  "dsr_significance_flip": false,
+  "spa_significance_flip": false,
+  "top3_rank_flip": true,
+  "detail": {
+   "champion": {
+    "F": "mom60_top1",
+    "C0": "mom10_top1",
+    "CL": "mom60_top1",
+    "CN": "mom60_top1"
+   },
+   "dsr_p_lt_0p05": {
+    "F": false,
+    "C0": false,
+    "CL": false,
+    "CN": false
+   },
+   "spa_consistent_lt_0p05": {
+    "F": true,
+    "C0": true,
+    "CL": true,
+    "CN": true
+   },
+   "pbo": {
+    "F": 0.1667,
+    "C0": 0.3333,
+    "CL": 0.1667,
+    "CN": 0.1667
+   },
+   "top3": {
+    "F": [
+     "mom60_top1",
+     "mom20_top3",
+     "mom40_top1"
+    ],
+    "C0": [
+     "mom10_top1",
+     "mom60_top1",
+     "mom20_top3"
+    ],
+    "CL": [
+     "mom60_top1",
+     "mom20_top3",
+     "mom40_top1"
+    ],
+    "CN": [
+     "mom60_top1",
+     "mom40_top1",
+     "mom20_top3"
+    ]
+   }
+  },
+  "interpretation": "口径间任意读数翻转 = 独立发现：数据语义改变统计结论，而不只是改变数据表格（delisting_semantics.md §6 预声明）"
+ },
+ "kill_ledger": [
+  {
+   "asset_id": "002450",
+   "status": "freeze_candidate",
+   "reason": "NO_QUOTE_LONGTERM 345 日（长期停牌至窗口末，KillLedger 候选）",
+   "source": "d_gate_realdata_v2",
+   "fixture": false
+  }
+ ],
+ "notices": [
+  {
+   "asset_id": "002450",
+   "kind": "MISSING_UNRESOLVED",
+   "detail": "19 日无行情且无恢复证据（不猜状态）"
+  }
+ ],
+ "c0_replay_check": {
+  "ok": true,
+  "note": "C0 = v1 语义原样重放；各策略日 SR 与 d_gate_realdata_v1_result.json 逐项一致(<1e-12)"
+ },
+ "reading_discipline": "三层读数分离（H1 erratum）：本报告全部读数是真实数据上的经验读数与-bootstrap/解析估计量；不陈述任何跨 DGM 的理论保证；DSR/PBO/SPA 为该数据集上的估计量，其显著性不外推为普适结论。",
+ "disclaimer": "手选池，禁止声明'消除幸存者偏差'；来源未核实；不构成投资建议；D 门不销案（D1 六项待回传）。"
+}

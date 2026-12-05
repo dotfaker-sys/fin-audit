@@ -4,6 +4,7 @@
 
 | 项 | 状态 | 依据 |
 |---|---|---|
+| **D2-03 v2 实验：状态机驱动 + market_exit 裁定 + 四口径敏感性（用户授权"你来全部做完"）** | ✅ 本轮完成 | ① 预注册增补 `D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md`（主预注册一字未改）：第四类终止语义 `market_exit`（整理期真实行情结算）+ 前视禁令（窗口外三板价禁入窗口内收益）+ 卖出可行性假设披露；裁定 = 选项 C′（乐视网 market_exit、康得新窗口内冻结）。② 两条新事实核验（一级/多源二级）：康得新 2018-06-04 停牌筹划重组、2018-11-06 复牌（快照首日=复牌日，非抓取缺口）；2019-07-08 停牌（收到行政处罚事先告知书）——002450 快照全部边界有真实事件对应。③ `lifecycle.py` kind 集合 +`market_exit`（单调性不变）+ T11a–e 5 条测试，全量 **130 passed**。④ `data_provenance.json`：16 资产全 UNKNOWN + 逐文件 SHA-256 实测，`validate_provenance(strict)` 生成即校验闭环。⑤ `realdata_contract_v2/`（列名归一+真实收益行+`load_frozen_fields()` 机器解析声明值+交付本体指纹 env_commit_hash）：`Panel.from_dir(strict=True)` 通过；CLI `verify --strict` 五站 rc=0；`cli.py` provenance 标注按 fixture 标志分流（真实数据不再误标 synthetic_fixture，fixture 路径行为不变）。⑥ `d_gate_realdata_v2.py`：C0≡v1 原样重放（逐策略日 SR 一致 <1e-12 断言）；主口径 F 冠军 mom60_top1（日 SR 0.1405，DSR p=0.3008，PBO 0.167，SPA consistent 0.010）；**四口径翻转 = 独立发现**：冠军 C0(mom10_top1)→F(mom60_top1)、PBO 0.333→0.167；v1 填零影响量化（mom15 Δ−1.09 / mom10 Δ−0.89 年化 SR——乐视网整理期暴跌与康得新锁定被 v1 抹掉）；CN 窗口外知识下界（mom10 → 0.160）；冻结估值日显式记账（基准 460 日）。主口径窗口内 0 个 BLOCKED 日；全部读数标注"来源未核实"+HAND_PICKED_POOL_ONLY。D 门验收仍待 D1 六项+独立复跑，不因本轮销案 |
 | **D2-02 终止事件证据调查（乐视网/康得新）** | ✅ 本轮完成 | `D2_DELISTING_EVIDENCE_v1.md` + `evidence/` 4 份一级来源 PDF 存档（SHA-256 记账+一致性核验）。乐视网：A 股末端 2020-07-20 收 0.18 元（四源交叉）→ 400084 三板持续交易（0.18→1.94）→ **无破产程序（年报 PDF 官方确认）**；康得新：最后交易日 2021-05-28 收 0.20 元（官方公告确认）→ 400102 三板 → 2021-11 重整受理（苏05破申15号）→ 草案"出资人权益调整为 0"**被否**（83.25% 反对）→ **截至 2025-12-31 重整未完结**。结论：康得新 DELISTED_TERMINATION_UNKNOWN 成立（BLOCKED；未生效草案的"权益归零"不作既成事实，不填 0）；**语义 gap 记档**：预注册三分未覆盖"转板继续交易"情形，乐视网证据等级高于 UNKNOWN 但语义标签不在集合内——三个裁定选项（A 增设 MARKET_PRICE_OBSERVABLE 类 / B 一律 UNKNOWN / C 混合）记档待研究者裁定，本侧不预设。未存档原件（法院裁定书 PDF 反爬）记 UNKNOWN-archived 不冒充哈希 |
 | **D2-01 补充审查（收口条件，用户裁定）** | ✅ 本轮完成 | ① CLI 违规端到端 3 条：站 3 数据完整性违规（重复 bar_index / NaN 收益）→ 正式路径 rc=4 + panel_split EXCEPTION 含失败原因 + statistics/aggregation SKIP（不产出任何读数）+ verdict 覆盖为"阻断——不是成功验收"；站 1 契约冲突（篡改 declared_fields）→ d_gate EXCEPTION + strict_mode=True 可观察；贯通矩阵与站 3 同一 Panel 语义（阻断时随站 3 SKIP，无独立违规面）。附带修复：panel.py 宽松路径非法 ret（'' 字符串）曾二次崩溃 → 用 coerce 数值列构造（Notice 已记，行为修复入档）。② schema 校验器 fail-closed 化：关键字白名单（type/required/properties/items/additionalProperties/enum/const/pattern/minItems/maxItems/minimum/maximum/format(date)+元数据），白名单外关键字一律明确报错——**实测立即抓出 schema 自身使用的 minimum 未实现**（fail-closed 生效的直接证据）；enum/const/pattern/additionalProperties 逐条执行测试锁定（含 unknown_policy.statement const 防政策软化）；哈希基于真实文件字节重算测试锁定。定性标注：**项目专用 schema 子集校验器，不是完整 JSON Schema 实现**。③ 表述纠正："逐字节一致"改为"旧测试集回归通过，未发现已覆盖行为变化"（cli.py/panel.py docstring）；历史行（stdout 对拍）保留原记录。全量 **125 passed**（105+20），MANIFEST 重签 |
 | **D2-01 工程入口 + D2 测试集（先红后绿）** | ✅ 本轮完成 | 交付物 4：`Panel.from_dir` 暴露 `strict`（默认 False 历史兼容）；CLI `--strict` 传播到站 1 契约（ProtocolContractError 例外清单仍进报告不静默吞）+ 站 3/贯通矩阵全部 3 处 `Panel.from_dir`（违规 → rc=2 阻断）；`strict_mode` 写入站 1 报告可观察。交付物 5：`fin_audit/lifecycle.py`（7 状态状态机按预注册 §2 优先级 + 终止三分 + 处理动作矩阵 + survivorship 声明资格）、`fin_audit/provenance.py`（SHA-256 重算比对 + 伪造来源检测 + UNKNOWN 冗余校验）；`tests/test_d2_semantics.py` 14 条（T1–T10 逐项 + X1 状态优先级 / X2 信息缺失单调性 / X3 来源真实性 + CLI 端到端）先红（ModuleNotFoundError）后绿；蓝图白名单 12→14 模块留痕修订。全量 **119 passed**（105+14），MANIFEST 重签 146 条。模式边界：真实数据正式审计=strict 开；合成测试=显式指定；默认路径=历史兼容不伪装正式验收 |
@@ -14,7 +15,7 @@
 | **行动清单 07：一键验收 CLI + 确定性审计报告** | ✅ 本轮完成 | `cli.py`（`fin-audit verify` 五站串行）、`report.py`（22 项 SHA-256 账目 + 自检 0 偏差 + 自指边界）、`tests/test_cli_report.py` 15 条；同环境同输入 `report.json`/`report.md` 逐字节一致 |
 | **正式升版 v1.0.0 / 工程线收口** | ✅ 本轮完成 | 阶段 A(14 passed) → A′(3 处预期红) → B(升版 + **四快照指纹重签** + rev5 三处证词收窄) → C(全量全绿)；`[project.scripts] fin-audit` 已注册 |
 | **R5 措辞收窄** | ✅ 撤回「不可篡改审计报告」 | 按注5补2 改为「带 SHA-256 账目、可独立复算的检测层」；哈希只提供篡改检测，非伪造性归第四站复跑；报告 `gates` 硬钉 NOT_OPEN/BLOCKED/PENDING |
-| **两扇门（四个里程碑走完后）** | ⛔ **一扇都没开** | F 门 F1–F6 逐符号待一手原文；D 门 05 真实行情 BLOCKED；D1 六项 PENDING。工具链完工只裁内部一致性 |
+| **两扇门（四个里程碑走完后）** | ⛔ **一扇都没开** | F 门 F1–F6 逐符号待一手原文；D 门：真实行情快照已入链（D2-03，来源未核实）且 strict 契约 e2e 通过，但 **D 门验收未开**——仍待 D1 六项回传 + 独立环境复跑 + 来源核实。工具链完工只裁内部一致性 |
 | **行动清单 06：rliable 多种子聚合 + e-BH 决策通道** | ✅ 本轮完成 | `aggregate.py`（IQM + 分层 CI + Performance Profile、双 API 种子化实测）、`ebh.py`（step-up 拒绝集 + 双通道物理隔离）、`tests/test_aggregate_ebh.py` 16 条 |
 | **正式升版 v0.4.0** | ✅ 本轮完成 | 阶段 A(16 passed) → A′(2 处预期红) → B(升版 + **三快照指纹重签**) → C(全量全绿)；蓝图出 `rev4`；`rev1/rev2/rev3` 均不回改 |
 | **行动清单 07（v1.0.0 CLI / 报告）** | ✅ 已完成 | `cli.py` / `report.py` 在位；`fin-audit` 命令已注册 |
@@ -46,7 +47,7 @@
 | H1 金融字段→信息集映射（V3） | ⛔ 未做 | `h1_findings.md`；`ebh.py` 不宣称 anytime-valid，不包装成方法创新 |
 | **方法创新叙事** | 🛑 **停止** | 用户预设停止规则 ①② 触发 |
 | F 门（公式对一手原文） | ⛔ 未开 | `f_gate_results.txt`；新增 F2 首要项（DSR 互补量） |
-| D 门（真实行情） | ⛔ BLOCKED | 行情 API 403；`d_gate_status.md` |
+| D 门（真实行情） | ⚠️ 结构性限制已解除（2026-12-05 D2-03），验收未开 | akshare 东财/新浪源可拉退市股完整历史；16 只快照入仓（来源未核实，provenance 全 UNKNOWN）；真实数据 strict 契约 + CLI 五站 e2e 通过；D 门验收仍待 D1 六项 + 独立复跑 + 来源核实。历史限制记录见 `d_gate_status.md` |
 | D1 六项 + schema v2 | ⏳ 对方侧待跑 | `exception` 模板字段留空 |
 | Excel / PPT | ⏳ 押后 D14 | — |
 

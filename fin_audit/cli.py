@@ -252,16 +252,33 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
     if not isinstance(env_hash, str) or not env_hash.strip():
         env_hash = dg.PREREG.unknown_token
 
+    # v1.1.0 D2-03：数据种类标注从 env_manifest 的 fixture 标志分流，不再硬编码
+    # ——真实数据契约跑本流水线时不得被标成 synthetic_fixture（误导性标注即
+    # 静默降级）。fixture=True 路径保持 v1.0 原文不变（回归纪律）。
+    _is_fixture = bool(man.get("fixture", False))
+    if _is_fixture:
+        provenance = dict(
+            data_kind="synthetic_fixture", fixture=True,
+            data_dir_logical=str(cfg["data_dir"]),
+            source="03_EXPERIMENTS/panel_fixture（由 build_fixture.py 确定性生成）",
+            env_commit_hash_is_fixture_marker=True,
+            note="合成夹具，不冒充真实行情；env_commit_hash 为夹具标识而非真实提交哈希；"
+                 "行动清单 05（真实含退市股行情 / D1 六项）仍 BLOCKED",
+        )
+    else:
+        provenance = dict(
+            data_kind="real_data_snapshot", fixture=False,
+            data_dir_logical=str(cfg["data_dir"]),
+            source=str(man.get("source_note") or cfg["data_dir"]),
+            provenance_ref=man.get("provenance_ref") or "UNKNOWN",
+            env_commit_hash_is_fixture_marker=False,
+            note=("真实数据快照契约；数据来源状态以 provenance_ref 指向的 "
+                  "data_provenance.json 为准（D2-01 逐资产台账）。本流水线只裁"
+                  "内部一致性：符合性（数据对现实）归 D 门行动清单 05/D1，"
+                  "不因真实数据跑通而销案。"),
+        )
     material = cfg_raw + b"".join(h.encode() for h in sorted(hashes["inputs"].values()))
     run_id = hashlib.sha256(material).hexdigest()[:16]
-    provenance = dict(
-        data_kind="synthetic_fixture", fixture=True,
-        data_dir_logical=str(cfg["data_dir"]),
-        source="03_EXPERIMENTS/panel_fixture（由 build_fixture.py 确定性生成）",
-        env_commit_hash_is_fixture_marker=bool(man.get("fixture", False)),
-        note="合成夹具，不冒充真实行情；env_commit_hash 为夹具标识而非真实提交哈希；"
-             "行动清单 05（真实含退市股行情 / D1 六项）仍 BLOCKED",
-    )
     rep = rp.build_report(
         data_dir=data_dir, config_path=config_path, config=cfg, stages=stages,
         hashes=hashes, hash_check=check, run_id=run_id, provenance=provenance,
