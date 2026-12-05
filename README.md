@@ -8,7 +8,10 @@
 
 - 绿灯只裁**内部一致性**，不代表公式验真，也不代表真实金融有效性。
 - **F 门** `NOT_OPEN`：F1–F6 公式逐符号对一手原文尚未销案。
-- **D 门** `BLOCKED`：没有含退市股的真实行情，只有合成夹具。
+- **D 门** `BLOCKED`（验收未开）：含 2 只退市股的真实 A 股快照**已入仓**并走通
+  strict 契约 + CLI 五站端到端（D2-03，见 `03_EXPERIMENTS/d_gate/`），但快照
+  **来源未核实**（provenance 16/16 UNKNOWN），且 D1 六项与独立环境复跑未完成——
+  三个条件齐备前验收不开；`report.py` 的 `GATE_STATES` 常量保持硬钉。
 - **D1** `PENDING`：真实环境提交哈希待回传。
 - 三态由 `fin_audit/report.py` 的 `GATE_STATES` 常量硬钉，流水线不得改成 OPEN。
 - 不宣称统计方法创新；`purgedcv` / `arch` / `rliable` 的统计能力不是本项目原创，本项目只提供严格适配与防错外壳。
@@ -26,19 +29,38 @@ fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out /t
 
 端到端预期读数：`stages=5/5`、`checked=22 / mismatches=0`、`gates: F=NOT_OPEN D=BLOCKED D1=PENDING`。
 
+真实数据契约（D2-03）同样可复跑（读数标注"来源未核实"）：
+
+```bash
+fin-audit verify --config 03_EXPERIMENTS/d_gate/verify_config_realdata_v2.json \
+  --out /tmp/fa_out_real --strict
+python 03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py   # 四口径实验；C0≡v1 重放断言内嵌
+```
+
+## D 门 v2 现状（2026-12-05）
+
+- 16 只 A 股手选池（含 2 只退市股）快照入仓；收益序列由预注册 §2 数据状态机
+  驱动（停牌冻结 / market_exit 结算 / 禁止"缺失→0"），逐文件 SHA-256 记账于
+  `data_provenance.json`（来源全 UNKNOWN——诚实记档，不是缺陷）。
+- 主口径（F）下 v1 填零缺陷的影响被量化：冠军策略在口径间翻转、个别策略年化
+  夏普差达 1.0+（详见 `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_report.md`）。
+- 复核无需对话上下文：`03_EXPERIMENTS/d_gate/D2_REVIEW_CHECKLIST_v2.md` 8 条
+  自足验证项，每条带预期输出。
+- 验收仍不开：待数据来源核实 + D1 六项 + 独立环境复跑。
+
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `fin_audit/` | 12 个模块：路径解析、切分、口径对齐、预注册阈值、面板、D 门、多种子聚合、e-BH、CLI、报告 |
-| `tests/` | 8 个测试文件；同环境同输入可全绿，跨环境以行为层对拍为准 |
+| `fin_audit/` | 14 个模块：路径解析、切分、口径对齐、预注册阈值、面板、D 门、数据状态机（lifecycle）、数据溯源（provenance）、多种子聚合、e-BH、CLI、报告 |
+| `tests/` | 10 个测试文件，130 条；同环境同输入可全绿，跨环境以行为层对拍为准 |
 | `tools/` | `build_manifest.py`：MANIFEST 机器生成器（公开复算） |
 | `01_SEALED_PROTOCOL/` | 封板协议、切分门禁、变异电池、两代冒烟、哈希梯子 |
 | `02_COVERAGE_AUDIT/` | 覆盖度审计（当前 v1.6 整份未签字，H1=UNCERTAIN；旧代际见 git 历史） |
-| `03_EXPERIMENTS/` | H1 Monte Carlo、F 门对拍、D 门阻塞证据、合成夹具 |
+| `03_EXPERIMENTS/` | H1 Monte Carlo（v5）、F 门对拍、D 门 v2 实验（真实数据四口径敏感性 + 独立复核清单）、真实数据契约与溯源、合成夹具 |
 | `04_DELIVERY_HISTORY/` | 封板件 0 改动对拍基准 zip + 逐代 PATCH_NOTES |
 | `ROADMAP.md` | 升级计划（v1.0.x 工程修复 → F 门 → H1 修正 → D 门真实数据） |
-| `MANIFEST.md` | 全量逐文件哈希（136 条 + 自身 = 137；生成器在 `tools/`；v1.1.0 更新） |
+| `MANIFEST.md` | 全量逐文件哈希（164 条 + 自身 = 165；生成器在 `tools/`；D2-03 更新） |
 
 > **2026-12-05 瘦身**：蓝图 HTML ×5、平铺副本目录、构建脚本、两个非对拍 zip、
 > coverage 旧代际共 66 文件已删除，原件见 git 历史 commit `bbf310b`（不改写历史）。

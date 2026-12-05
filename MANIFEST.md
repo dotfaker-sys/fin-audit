@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 164 条 + 本文件 = 包内 165 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 165 条 + 本文件 = 包内 166 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     164   (+ 本 MANIFEST = 包内 165)
-唯一内容     160
+清单条目     165   (+ 本 MANIFEST = 包内 166)
+唯一内容     161
 同源组       3
-清单总字节   9,230,547
+清单总字节   9,236,115
 ```
 
 ## 逐文件清单
@@ -33,16 +33,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/selfcheck/coverage_v1_6_selfcheck.txt` | 6306 | 121 | `120782601b3685d2` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/source_research/result.md` | 53861 | 380 | `f753b8533b6fbb0f` | ② 覆盖度审计 | — |
@@ -51,6 +51,7 @@
 | `03_EXPERIMENTS/d_gate/build_contract_v2.py` | 7866 | 160 | `f6eb960633ee3c69` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/build_provenance_v2.py` | 9345 | 181 | `00dc8cf91cd24db0` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D2_DELISTING_EVIDENCE_v1.md` | 11519 | 155 | `b03b7e853b9854f0` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/D2_REVIEW_CHECKLIST_v2.md` | 4045 | 85 | `944d33158889bed1` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_adaptation.py` | 4499 | 72 | `be7be4d004aba7d9` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_adaptation.txt` | 2654 | 41 | `a4b9e1052002d4d8` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v1.py` | 10544 | 213 | `f2c2999d7cc1002b` | ③ 验证实验 | — |
@@ -163,7 +164,7 @@
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
 | `NOTICE` | 2077 | 46 | `9d799a9d07dda886` | ⑧ 发布治理 | — |
 | `pyproject.toml` | 675 | 32 | `fed6c6db4aa32d13` | 总览/包根 | — |
-| `README.md` | 3136 | 52 | `2ad1d0dd6b5545fd` | ⑧ 发布治理 | — |
+| `README.md` | 4659 | 74 | `122dddc1fe46ff95` | ⑧ 发布治理 | — |
 | `REPRODUCE.md` | 6706 | 132 | `c0562fa8e17b3dcb` | 总览/包根 | — |
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9188 | 111 | `5df76dfc655246c4` | ⑨ 升级计划 | — |
@@ -186,16 +187,16 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G004** · `ed529148e942ec12` · 3 个路径
+**G001** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G005** · `f7a2a23f2937ffd0` · 2 个路径
+**G002** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G006** · `661967c01a05f851` · 2 个路径
+**G003** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
@@ -235,6 +236,7 @@
 - `03_EXPERIMENTS/d_gate/build_contract_v2.py` — `f6eb960633ee3c69abfe50d07e274cea63f218ca99795b9cb927362220bd878e`
 - `03_EXPERIMENTS/d_gate/build_provenance_v2.py` — `00dc8cf91cd24db05ce55196c92690fcdaa820959ab34c81121540786732be2c`
 - `03_EXPERIMENTS/d_gate/D2_DELISTING_EVIDENCE_v1.md` — `b03b7e853b9854f011112a24c737c2eef9ed783c53a3faf0981581f6ca59bcac`
+- `03_EXPERIMENTS/d_gate/D2_REVIEW_CHECKLIST_v2.md` — `944d33158889bed16b11757ec4c000740c96de9ed9e67353a03fd9455194f157`
 - `03_EXPERIMENTS/d_gate/d_gate_adaptation.py` — `be7be4d004aba7d9dec35212a448f013c8435a941156745a96013484652b0a37`
 - `03_EXPERIMENTS/d_gate/d_gate_adaptation.txt` — `a4b9e1052002d4d88b63254e0976237f426223eb366c6ad0750c109594dd12e2`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v1.py` — `f2c2999d7cc1002b799c4530bd3a453462ed5fdc3f96a5e8241d07875df69853`
@@ -347,7 +349,7 @@
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
 - `NOTICE` — `9d799a9d07dda8860c410e2a7fc5a74732cc3835ac171aff05ea04814944a171`
 - `pyproject.toml` — `fed6c6db4aa32d13664dadbcbea6f99361dad7ff0928feb3561412a05cef24f4`
-- `README.md` — `2ad1d0dd6b5545fdbe62b2ff270f39da9dd909b95bd127d5a334d8c7899f5056`
+- `README.md` — `122dddc1fe46ff9507ea19e5e152b6f9aa2dd1793baaf04be8c945b209c7ffd5`
 - `REPRODUCE.md` — `c0562fa8e17b3dcbd5779d40200528c334aad8f56917bb249b1c2e437bc0b6e5`
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5df76dfc655246c4b6281b5182460bcae5df72df0b4a2a5a518a7e8d713f0123`
