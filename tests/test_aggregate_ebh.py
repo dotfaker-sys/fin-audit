@@ -127,9 +127,8 @@ def test_seed_determinism_and_sensitivity():
     c = A.aggregate_scores(sd, reps=REPS, seed=999)
     assert a.as_dict() == b.as_dict(), "同 seed 全字段必须逐位一致"
     assert a.as_dict() != c.as_dict(), "不同 seed 必须确有差异（否则是假确定性）"
-    assert "get_interval_estimates" in a.rng_policy
-    assert "create_performance_profile" in a.rng_policy
-    assert "np.random.seed" in a.rng_policy
+    assert "A5" in a.rng_policy and "seed" in a.rng_policy
+    assert "恢复" in a.rng_policy  # RNG 状态隔离契约：调用者全局状态不被污染
 
 
 def test_third_party_warning_is_recorded_not_swallowed():

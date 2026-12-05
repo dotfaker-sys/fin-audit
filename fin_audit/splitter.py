@@ -105,8 +105,23 @@ def purge_split(pred, evl, t0: int, t1: int, e: int, *,
     T = len(P)
     if len(E) != T:
         raise ValueError(f"pred/evl 长度不等: {T} vs {len(E)}")
+    if not all(isinstance(x, (int, np.integer)) for x in (t0, t1, e)):
+        raise ValueError(f"t0/t1/e 必须为整数: t0={t0!r}, t1={t1!r}, e={e!r}")
+    if e < 0:
+        raise ValueError(f"embargo 长度 e 必须 >= 0: e={e}")
+    if T == 0:
+        raise ValueError("pred/evl 为空")
     if not (0 <= t0 < t1 <= T):
         raise ValueError(f"test 区间非法: t0={t0}, t1={t1}, T={T}")
+    _Pa = np.asarray(P, dtype=float)
+    _Ea = np.asarray(E, dtype=float)
+    # datetime 轴经 _keys 映射为 int64，NaT 变 iNaT（极小但有限），isfinite 抓不到；
+    # 对整型轴额外检测 iNaT 哨兵值。
+    _iNaT = np.iinfo(np.int64).min
+    _nat = ((P.dtype == np.int64) and bool((P == _iNaT).any())) or \
+           ((E.dtype == np.int64) and bool((E == _iNaT).any()))
+    if _nat or not np.all(np.isfinite(_Pa)) or not np.all(np.isfinite(_Ea)):
+        raise ValueError("pred/evl 含 NaN/Inf/NaT（时间轴必须为有限值）")
     if np.any(np.diff(P) <= 0):
         raise ValueError("pred 必须严格递增(business_day 轴); 快路径依赖有序性")
 

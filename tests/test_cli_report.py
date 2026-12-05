@@ -46,7 +46,9 @@ def test_entry_point_registered():
     s = (repo_root() / "pyproject.toml").read_text(encoding="utf-8")
     assert "[project.scripts]" in s
     assert 'fin-audit = "fin_audit.cli:main"' in s
-    assert re.search(r'version\s*=\s*"1\.0\.1"', s)
+    # v1.1.0：版本断言与 fin_audit.__version__ 动态一致，避免升级时测试漂移
+    import fin_audit
+    assert f'version = "{fin_audit.__version__}"' in s
 
 
 def test_cli_module_invocation_and_help_boundaries():

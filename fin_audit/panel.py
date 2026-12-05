@@ -127,7 +127,8 @@ def _sealed_d4():
 class Panel:
     """不等长多资产面板。"""
 
-    def __init__(self, calendar, meta, returns, *, source: str, fixture: bool = True):
+    def __init__(self, calendar, meta, returns, *, source: str, fixture: bool = True,
+                 strict: bool = False):
         self.calendar = pd.DatetimeIndex(pd.to_datetime(list(calendar))).sort_values()
         if not self.calendar.is_monotonic_increasing or self.calendar.has_duplicates:
             raise ValueError("trading_calendar 必须严格递增且无重复（business_day 轴）")
@@ -135,13 +136,14 @@ class Panel:
         self.fixture = bool(fixture)
         self.kill_ledger = KillLedger(source=self.source, fixture=self.fixture)
         self.notices: list[Notice] = []
-        self.axes: tuple[AssetAxis, ...] = self._build(meta, returns)
+        self._strict = bool(strict)
+        self.axes: tuple[AssetAxis, ...] = self._build(meta, returns, strict=self._strict)
 
     # ---------------------------------------------------------------- 构造
     @classmethod
     def from_frames(cls, calendar, meta: pd.DataFrame, returns: pd.DataFrame, *,
-                    source: str, fixture: bool = True) -> "Panel":
-        return cls(calendar, meta, returns, source=source, fixture=fixture)
+                    source: str, fixture: bool = True, strict: bool = False) -> "Panel":
+        return cls(calendar, meta, returns, source=source, fixture=fixture, strict=strict)
 
     @classmethod
     def from_dir(cls, directory, *, fixture: bool = True) -> "Panel":
@@ -154,7 +156,8 @@ class Panel:
         ret = pd.read_csv(d / "returns.csv", keep_default_na=False)
         return cls(cal, meta, ret, source=str(d), fixture=fixture)
 
-    def _build(self, meta: pd.DataFrame, returns: pd.DataFrame) -> tuple[AssetAxis, ...]:
+    def _build(self, meta: pd.DataFrame, returns: pd.DataFrame,
+               *, strict: bool = False) -> tuple[AssetAxis, ...]:
         for c in PREREG.required_meta_columns:
             if c not in meta.columns:
                 raise ValueError(f"asset_meta 缺必需列 {c!r}")
@@ -166,6 +169,15 @@ class Panel:
         n_cal = len(cal_keys)
         cfg = splitter.SplitConfig(nonaligned=PREREG.nonaligned)
         out: list[AssetAxis] = []
+        # v1.1.0 A2：returns 中未声明资产的资产 id——strict 阻断，非 strict 记 Notice
+        _declared = set(meta["asset_id"].astype(str))
+        _extra = sorted(set(returns["asset_id"].astype(str)) - _declared)
+        if _extra:
+            _msg = f"returns 含未声明资产 {_extra[:5]}"
+            if strict:
+                raise ValueError(_msg + "（strict 模式阻断）")
+            self.notices.append(Notice(
+                "UNDECLARED_ASSET", ",".join(_extra[:3]), _msg, self.fixture))
 
         for _, m in meta.iterrows():
             aid = str(m["asset_id"])
@@ -173,6 +185,26 @@ class Panel:
             if sub.empty:
                 raise ValueError(f"asset_meta 中的 {aid!r} 在 returns 中无任何观测")
             sub["_pred"] = pd.to_datetime(sub["pred_time"])
+            # v1.1.0 A2（外部审查 P0 核实属实）：strict 模式数据完整性 fail-closed
+            # ——重复 bar_index、NaN/Inf 收益、重复 (asset_id, pred_time) 一律阻断。
+            # 非 strict 保持原行为（Notice + 上界读数），契约向后兼容。
+            if not sub["bar_index"].is_unique:
+                msg = f"{aid}: bar_index 重复 {int(sub['bar_index'].duplicated().sum())} 条"
+                if strict:
+                    raise ValueError(msg + "（strict 模式阻断）")
+                self.notices.append(Notice("DUPLICATE_BARS", aid, msg, self.fixture))
+            _rv = pd.to_numeric(sub["ret"], errors="coerce").to_numpy(dtype=float)
+            _nf = int((~np.isfinite(_rv)).sum())
+            if _nf:
+                msg = f"{aid}: 收益含 NaN/Inf {_nf} 条"
+                if strict:
+                    raise ValueError(msg + "（strict 模式阻断）")
+                self.notices.append(Notice("NONFINITE_RET", aid, msg, self.fixture))
+            if not sub["_pred"].is_unique:
+                msg = f"{aid}: pred_time 重复（同一交易日多条记录）"
+                if strict:
+                    raise ValueError(msg + "（strict 模式阻断）")
+                self.notices.append(Notice("DUPLICATE_PRED", aid, msg, self.fixture))
             sub = sub.sort_values(["_pred", "bar_index"], kind="stable")
             pred = tuple(sub["_pred"].tolist())
             evl = tuple(pd.to_datetime(sub["eval_time"]).tolist())

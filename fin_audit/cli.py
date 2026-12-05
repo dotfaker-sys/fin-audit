@@ -239,6 +239,9 @@ def main(argv=None) -> int:
     v.add_argument("--config", required=True, help="预注册配置 JSON（必填）")
     v.add_argument("--out", default=str(Path.cwd() / "fin_audit_report"),
                    help="报告输出目录（默认 ./fin_audit_report）")
+    v.add_argument("--strict", action="store_true",
+                   help="v1.1.0 A7: 存在 EXCEPTION 阶段时返回非零退出码 4"
+                        "（默认行为不变：报告生成成功即返回 0，封板契约兼容）")
     args = ap.parse_args(argv)
 
     try:
@@ -259,6 +262,14 @@ def main(argv=None) -> int:
         for m in hc["mismatches"]:
             print(f"  MISMATCH {m}", file=sys.stderr)
         return 3
+    # v1.1.0 A7（外部审查 P0 核实属实）：阻断性异常不应以 0 退出——
+    # 仅在 --strict 下生效（默认行为不变，test_contract_conflict_is_recorded_
+    # not_swallowed 的封板契约不受影响）。
+    if args.strict:
+        _blocked = [s["name"] for s in rep["stages"] if s.get("status") == "EXCEPTION"]
+        if _blocked:
+            print(f"  strict: EXCEPTION 阶段 {_blocked} → 退出码 4", file=sys.stderr)
+            return 4
     return 0
 
 

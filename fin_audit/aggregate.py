@@ -130,28 +130,37 @@ def aggregate_scores(score_dict: dict, *, reps: int = DEFAULT_REPS,
         raise ValueError(f"reps 过小 ({reps})，分层 Bootstrap 区间不可信")
 
     collected: list[str] = []
+    tau_arr = np.asarray(tau, dtype=float)
+    # v1.1.0 A5（外部审查 P0 核实属实）：RNG 状态隔离——保存调用者全局状态，
+    # 块内钉种子保证确定性（机器实测 rliable CI 依赖全局 RNG），finally 恢复，
+    # 不再污染调用者的随机状态。
+    _np_state = np.random.get_state()
+    _py_state = random.getstate()
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always", FutureWarning)
-        # 机器实测（审计层第 2 次）：即使显式传了 random_state=RandomState(seed)，
-        # get_interval_estimates 的 **CI** 仍受全局 RNG 影响（point 确定、ci 不确定）。
-        # 故整块最前先钉全局种子，profile 调用前再钉一次，让两个调用各自从确定状态出发。
-        np.random.seed(seed)
-        random.seed(seed)
-        # rliable 内部经 arch.bootstrap 传 RandomState，arch 9.0.0 会发弃用警告。
-        # 局部隔离，不静默吞：读出的警告文本进入 report.warnings_ 存档。
-        fn = lambda x: np.array([rmet.aggregate_iqm(x)])
-        point, ci = rlib.get_interval_estimates(
-            sd, fn, method=method, reps=reps,
-            confidence_interval_size=ci_size,
-            random_state=np.random.RandomState(seed))
+        try:
+            # 机器实测（审计层第 2 次）：即使显式传了 random_state=RandomState(seed)，
+            # get_interval_estimates 的 **CI** 仍受全局 RNG 影响（point 确定、ci 不确定）。
+            # 故整块最前先钉全局种子，profile 调用前再钉一次，让两个调用各自从确定状态出发。
+            np.random.seed(seed)
+            random.seed(seed)
+            # rliable 内部经 arch.bootstrap 传 RandomState，arch 9.0.0 会发弃用警告。
+            # 局部隔离，不静默吞：读出的警告文本进入 report.warnings_ 存档。
+            fn = lambda x: np.array([rmet.aggregate_iqm(x)])
+            point, ci = rlib.get_interval_estimates(
+                sd, fn, method=method, reps=reps,
+                confidence_interval_size=ci_size,
+                random_state=np.random.RandomState(seed))
 
-        # create_performance_profile 不暴露 random_state → 显式全局种子，机器验过确定性
-        np.random.seed(seed)
-        random.seed(seed)
-        tau_arr = np.asarray(tau, dtype=float)
-        pp, pc = rlib.create_performance_profile(
-            sd, tau_list=tau_arr, reps=reps, method=method,
-            confidence_interval_size=ci_size)
+            # create_performance_profile 不暴露 random_state → 显式全局种子，机器验过确定性
+            np.random.seed(seed)
+            random.seed(seed)
+            pp, pc = rlib.create_performance_profile(
+                sd, tau_list=tau_arr, reps=reps, method=method,
+                confidence_interval_size=ci_size)
+        finally:
+            np.random.set_state(_np_state)
+            random.setstate(_py_state)
 
     for x in w:
         msg = f"{x.category.__name__}: {x.message}"
@@ -179,7 +188,7 @@ def aggregate_scores(score_dict: dict, *, reps: int = DEFAULT_REPS,
         profile_point=prof_pt, profile_ci_low=pl, profile_ci_high=ph,
         num_runs=n_runs, num_tasks=n_tasks, reps=reps, ci_size=ci_size,
         seed=seed, method=method,
-        rng_policy=("机器实测: get_interval_estimates 的 CI 与 create_performance_profile "
-                    "均受全局 RNG 影响；调用块最前 + profile 前各钉一次 "
-                    "np.random.seed(seed)/random.seed(seed)，并显式传 RandomState(seed)"),
+        rng_policy=("v1.1.0 A5: 调用块最前 + profile 前各钉一次 "
+                    "np.random.seed(seed)/random.seed(seed) 并显式传 RandomState(seed)；"
+                    "块结束在 finally 中恢复调用者全局 RNG 状态（不再污染外部）"),
         warnings_=tuple(collected))

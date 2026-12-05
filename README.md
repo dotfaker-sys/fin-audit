@@ -38,7 +38,7 @@ fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out /t
 | `03_EXPERIMENTS/` | H1 Monte Carlo、F 门对拍、D 门阻塞证据、合成夹具 |
 | `04_DELIVERY_HISTORY/` | 封板件 0 改动对拍基准 zip + 逐代 PATCH_NOTES |
 | `ROADMAP.md` | 升级计划（v1.0.x 工程修复 → F 门 → H1 修正 → D 门真实数据） |
-| `MANIFEST.md` | 全量逐文件哈希（94 条 + 自身 = 95；生成器在 `tools/`） |
+| `MANIFEST.md` | 全量逐文件哈希（136 条 + 自身 = 137；生成器在 `tools/`；v1.1.0 更新） |
 
 > **2026-12-05 瘦身**：蓝图 HTML ×5、平铺副本目录、构建脚本、两个非对拍 zip、
 > coverage 旧代际共 66 文件已删除，原件见 git 历史 commit `bbf310b`（不改写历史）。

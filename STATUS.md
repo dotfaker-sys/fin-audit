@@ -4,6 +4,8 @@
 
 | 项 | 状态 | 依据 |
 |---|---|---|
+| **v1.1.0 A 阶段：外部审查 P0 修复（A1/A2/A5/A7/A8）** | ✅ 本轮完成 | A1 输入契约（splitter 类型/负 e/空轴/NaN-Inf-NaT fail-closed，含 iNaT 哨兵检测）、A2 panel strict 数据完整性（重复 bar_index/NaN 收益/重复 pred_time/未声明资产）、A5 aggregate RNG 全局状态隔离（try/finally 恢复）、A7 CLI `--strict` + EXCEPTION→退出码 4、A8 版本四方同步（`__init__`/`pyproject`/蓝图断言/README）；`tests/test_input_contracts.py` 12 条新增；全量 **105 passed**；MANIFEST 重签 136 条 + 自身 = 137 |
+| **H1 大勘误 E2–E4（v3 作废 → v4 重跑）** | ✅ 已入档 | v3 e-BH 双重公式错误（thr 方向反 + cut 折算错）经 arXiv:2502.08539 定理对齐倒查抓出；v3 全部 FDP 结论作废不回改；v4 全 24 个 H0all 格受控（最高 0.027）与 Theorem 2.4 逐格吻合；主裁决 null result 入档；`h1_erratum_E2_E3_v1.md` + `arxiv_2502_08539_check_v1.md` |
 | **行动清单 07：一键验收 CLI + 确定性审计报告** | ✅ 本轮完成 | `cli.py`（`fin-audit verify` 五站串行）、`report.py`（22 项 SHA-256 账目 + 自检 0 偏差 + 自指边界）、`tests/test_cli_report.py` 15 条；同环境同输入 `report.json`/`report.md` 逐字节一致 |
 | **正式升版 v1.0.0 / 工程线收口** | ✅ 本轮完成 | 阶段 A(14 passed) → A′(3 处预期红) → B(升版 + **四快照指纹重签** + rev5 三处证词收窄) → C(全量全绿)；`[project.scripts] fin-audit` 已注册 |
 | **R5 措辞收窄** | ✅ 撤回「不可篡改审计报告」 | 按注5补2 改为「带 SHA-256 账目、可独立复算的检测层」；哈希只提供篡改检测，非伪造性归第四站复跑；报告 `gates` 硬钉 NOT_OPEN/BLOCKED/PENDING |
@@ -24,7 +26,7 @@
 | **行动清单 01：pytest 门禁** | ✅ 本轮完成 | `guards.py` 子进程封装 + 4 个测试文件；**24 passed**；封板件 0 改动 |
 | **行动清单 02：splitter 快路径** | ✅ 本轮完成 | O(T log T) + 两契约参数 + 非交易日显式策略；100 随机轴逐元素等价；F-A 差集被参数化分解并精确复现 purgedcv |
 | 行动清单 03：metrics.py / F 门实现对齐 | ✅ 已完成（v0.2.0） | 见上；F1–F6 逐符号销案仍待一手原文，不提前开门 |
-| **版本号** | `1.0.0` | 07 已完成并跑通全量门禁后升版；四个工程里程碑全部走完 |
+| **版本号** | `1.1.0` | v1.1.0 A 阶段（外部审查 P0：A1/A2/A5/A7/A8）完成并全量门禁通过后升版；历史升版记录见上表，不回改 |
 | **阶段一止血：路径解耦 + 依赖声明** | ✅ **本轮完成** | 5 个实验脚本三种 CWD 全绿；stdout 与存档逐字节一致且与上一版 stdout 零变化；封板件 17 个 .py 对拍 **0 改动** |
 | 阶段一 B：F2 正名 / O(T²) 优化 | ✅ 已走适配层完成 | `metrics.py` 拆双字段、`splitter.py` O(T log T)；封板件零改动 |
 | D4 事实层 / 门禁工件 / CI 作业工件 | ✅ 双签封板 | `01_SEALED_PROTOCOL/seal/` 复跑全绿 |
