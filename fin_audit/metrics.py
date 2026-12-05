@@ -35,6 +35,7 @@ __all__ = [
     "smoke", "DSRReport", "dsr_report", "DdofReport", "ddof_declaration",
     "psr_moment_sensitivity", "SPAReport", "spa_report", "PBOReport", "pbo_report",
     "cpcv_folds", "n_monotonicity",
+    "SPAHansenReport", "spa_hansen_report",
 ]
 
 # ---------------------------------------------------------------- 封板件只读导入
@@ -271,3 +272,114 @@ def n_monotonicity(sr_list, Ns=(1, 2, 5, 10, 20, 50)) -> dict:
                 N1_is_zero=bool(sr0s[0] == 0.0),
                 note=("SR₀ 随 N 单调不减；SR₀ 抬高使 PSR(SR₀) 下降，"
                       "故高估 N 使 DSR 更保守（功效损失），低估 N 才偏乐观。"))
+
+
+# ---------------------------------------------------------------- Hansen (2005) studentized SPA
+@dataclass(frozen=True)
+class SPAHansenReport:
+    """Hansen (2005) 严格 studentized SPA 三档 p-value。
+
+    lower   : μ̂^l = min(d̄,0) 档 —— liberal（原文 Corollary 2 讨论：渐近小于正确 p）
+    consistent: μ̂^c = d̄·1{√T d̄_k/ω̂_k ≤ −√(2 ln ln T)} 档 —— 相合
+    upper   : μ̂^u = 0（LFC）档 —— conservative
+    """
+    lower: float
+    consistent: float
+    upper: float
+    n_models: int
+    t_periods: int
+    reps: int
+    block: int
+    studentized: bool
+    note: str
+
+
+def _stationary_idx_hansen(T: int, B: int, ell: int, rng: np.random.Generator) -> np.ndarray:
+    """Politis–Romano (1994) stationary bootstrap 索引（几何块长，均值 ell）。
+
+    自带实现、不导入封板件（metrics 只读导入白名单不含 stat_boot_idx）；
+    算法与封板 stat_boot_idx 同式（p=1/ell，新块几何到达，环形回绕）。
+    """
+    if ell <= 1:
+        return rng.integers(0, T, size=(B, T))
+    p = 1.0 / ell
+    newb = rng.random((B, T)) < p
+    newb[:, 0] = True
+    starts = rng.integers(0, T, size=(B, T))
+    idx = np.empty((B, T), dtype=np.int64)
+    st = starts[:, 0].copy()
+    run = np.zeros(B, dtype=np.int64)
+    for t in range(T):
+        nb = newb[:, t]
+        st = np.where(nb, starts[:, t], st)
+        run = np.where(nb, 0, run + 1)
+        idx[:, t] = (st + run) % T
+    return idx
+
+
+def _omega2_stationary(d: np.ndarray, block: int) -> np.ndarray:
+    """ω̂²_k = var(√T·d̄_k) 的 stationary bootstrap 隐含核估计。
+
+    与 arch 7.2.0 `SPA._compute_variance` 非 nested 分支同式：
+    kappa 加权自协方差，p = 1/block。原文只要求 ω̂²_k 为相合估计（§2.1），
+    具体估计量属实现自由度，此处选择对自相关稳健的核版本。
+    """
+    T = d.shape[0]
+    dm = d - d.mean(axis=0)
+    p = 1.0 / block
+    v = np.sum(dm**2, axis=0) / T
+    for i in range(1, T):
+        kappa = (1.0 - i / T) * (1 - p) ** i + (i / T) * (1 - p) ** (T - i)
+        v = v + 2 * kappa * np.sum(dm[: T - i, :] * dm[i:, :], axis=0) / T
+    return v
+
+
+def spa_hansen_report(returns_matrix, *, benchmark_index: int = 0,
+                      reps: int = 400, block: int = 20,
+                      seed: Any = None) -> SPAHansenReport:
+    """Hansen (2005, JBES 23(4)) 严格 studentized SPA（三档重中心化）。
+
+    与 `spa_report`（arch 7.2.0 封装）的统计量层差异（见
+    03_EXPERIMENTS/f_gate/F_GATE_SYMBOL_DIFF_v1.md A6a）：
+    arch 统计量为裸 `max_k d̄_k`（无 studentization）＝"Hansen 重中心化版
+    White RC"；本实现按原文
+        T^SPA_n = max[ max_k √T·d̄_k/ω̂_k , 0 ]，
+    ω̂²_k 用 stationary bootstrap 隐含核（kappa 加权自协方差）。
+    三档模拟统计量均为 √T·(mean*_k − d̄_k + μ̂^i_k)/ω̂_k
+    （demeaned bootstrap + μ̂^i，与原文 F^l ≤ F^c ≤ F^u 构造同构）：
+      μ̂^l = min(d̄, 0)；μ̂^c = d̄·1{√T d̄_k/ω̂_k ≤ −√(2 ln ln T)}；μ̂^u = 0。
+    p 档方向：lower ≤ consistent ≤ upper（lower liberal，upper 保守）。
+    μ̂^l 档与封板 `rc_spa_p(stat="spa")` 同构（重中心化逐符号一致；
+    ω̂ 估计不同：封板为 iid 近似 std(d)，本实现为核加权版）。
+    """
+    R = np.asarray(returns_matrix, dtype=float)
+    assert R.ndim == 2 and R.shape[0] >= 8 and R.shape[1] >= 3, "需要 T>=8 期 × >=3 模型"
+    T = R.shape[0]
+    bench = R[:, benchmark_index]
+    d = np.delete(R, benchmark_index, axis=1) - bench[:, None]   # T×K，正 = 模型更好
+    K = d.shape[1]
+    dbar = d.mean(axis=0)
+    om = np.sqrt(np.maximum(_omega2_stationary(d, block), 1e-12))
+    stud = np.sqrt(T) * dbar / om                                 # √T·d̄_k/ω̂_k
+    V = float(max(stud.max(), 0.0))
+    mu_l = np.minimum(dbar, 0.0)
+    thresh = -np.sqrt(2.0 * np.log(np.log(T))) if T >= 3 else -np.inf
+    mu_c = np.where(stud <= thresh, dbar, 0.0)
+    mu_u = np.zeros_like(dbar)
+    if seed is None:
+        seed = np.random.default_rng([20261205, reps, block, benchmark_index])
+    rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
+    Dc = d - dbar
+    idx = _stationary_idx_hansen(T, reps, block, rng)
+    dmean = Dc[idx].mean(axis=1)                                  # (B, K) demeaned bootstrap 均值
+    pvals = {}
+    for name, mu in (("lower", mu_l), ("consistent", mu_c), ("upper", mu_u)):
+        stat = np.maximum(np.sqrt(T) * (dmean + mu[None, :]) / om[None, :], 0.0).max(axis=1)
+        pvals[name] = float((stat >= V).mean())
+    return SPAHansenReport(
+        lower=pvals["lower"], consistent=pvals["consistent"], upper=pvals["upper"],
+        n_models=K, t_periods=T, reps=int(reps), block=int(block), studentized=True,
+        note=("统计量 = Hansen T^SPA（studentized）；arch 7.2.0 spa_report 为无 "
+              "studentization 的重中心化 RC（A6a 已对拍）；ω̂² 为 stationary bootstrap "
+              "隐含核估计；μ̂^l 档与封板 rc_spa_p(stat='spa') 同构。三档为原文 "
+              "F^l≤F^c≤F^u 的 bootstrap 实现，不改封板件、不冒充销案。"))

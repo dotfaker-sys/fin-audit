@@ -14,13 +14,18 @@
   不是本项目原创；下述候选空白只有跑完预注册实验并得出双向结论后，才能写进论文或 README。
 - **SHA-256 只提供可独立复算的篡改检测**，不提供不可伪造性。
 
-## v1.0.x — 工程修复（下一批次）
+## v1.0.x — 工程修复（v1.0.1 已落地前两项，2026-12-05）
 
 | # | 事项 | 现状 | 验收 |
 |---|---|---|---|
-| 1 | `report.py` 空账目漏洞：`verify_hashes({"inputs":{},"artifacts":{}})` 返回 `ok=True, checked=0`，空账目也绿灯 | 已实测复现 | `checked==0` 时必须判 not-ok 或抛错；`test_cli_report.py` 加构造性哨兵 |
-| 2 | GitHub Actions CI：Linux 上锁定 `REQUIREMENTS_LOCKED.txt` 组合跑全量 pytest | 无 CI | 三平台（至少 linux）全量 pytest 全绿；CRLF 断言以行为层归一为准 |
-| 3 | `REPRODUCE.md` 与 README 的命令在 Linux bash 下逐条过一遍 | Windows 实测过 | 死链/路径错误清零 |
+| 1 | `report.py` 空账目漏洞：`verify_hashes({"inputs":{},"artifacts":{}})` 返回 `ok=True, checked=0`，空账目也绿灯 | **已修复（v1.0.1）**：verify_hashes 空账目 fail-closed + build_report 装配断言 + `test_empty_ledger_fails_closed` 构造性哨兵 | 达成 |
+| 2 | GitHub Actions CI：Linux 上锁定 `REQUIREMENTS_LOCKED.txt` 组合跑全量 pytest | **已建（v1.0.1）**：`.github/workflows/ci.yml`（ubuntu + 3.12 + 锁定组合 + 门状态断言冒烟） | 首次 push 后在 GitHub Actions 面板核验绿灯 |
+| 3 | `REPRODUCE.md` 与 README 的命令在 Linux bash 下逐条过一遍 | 未做（本地无 Linux；CI 落地后以 CI 绿灯代偿大半） | 待 CI 首跑核验 |
+
+> v1.0.1 另含：`fin_audit/metrics.py::spa_hansen_report`（Hansen 2005 严格
+> studentized SPA 三档实现，配 `tests/test_spa_hansen.py`）——A6a 对拍发现的
+> arch 统计量层差异（无 studentization）的实现侧修复；arch 版 `spa_report`
+> 保留并列对照。白名单精确闭合（无新增 .py），版本断言两处同步 1.0.1。
 
 ## v1.1 — F 门销案（含文献地基扩充）
 

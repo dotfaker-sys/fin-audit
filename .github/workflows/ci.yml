@@ -1,0 +1,28 @@
+# CI — ROADMAP v1.0.x #2：Linux 上锁定 REQUIREMENTS_LOCKED.txt 组合跑全量 pytest。
+# 门纪律不变：CI 绿灯只裁内部一致性，不开 F/D 任何一扇门。
+name: ci
+on: [push, pull_request]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install locked dependency set
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r REQUIREMENTS_LOCKED.txt
+          pip install -e .
+      - name: Run full test suite
+        run: pytest -q
+      - name: CLI smoke (verify pipeline)
+        run: |
+          fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out ./ci_out
+          python -c "import json; r=json.load(open('ci_out/report.json')); assert r['gates']['F']=='NOT_OPEN' and r['gates']['D']=='BLOCKED'"

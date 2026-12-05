@@ -118,9 +118,14 @@ def verify_hashes(record: dict, *, data_dir: str | Path,
     """重算账目里的每个文件，返回 0 偏差自检结果。
 
     这是**可独立复算**的检测器：任何人拿到报告 + 输入目录都能重跑。
+    **fail-closed**（v1.0.1 修复 ROADMAP v1.0.x #1 空账目漏洞）：
+    账目为空（无任何可校验条目）时判 not-ok——空账目绿灯 = 自检形同虚设。
     """
     d = Path(data_dir)
     merged = {**record.get("inputs", {}), **record.get("artifacts", {})}
+    if not merged:
+        return HashCheck(ok=False, checked=0,
+                         mismatches=("账目为空：无可校验条目，自检 fail-closed",))
     mism: list[str] = []
     for k, expected in sorted(merged.items()):
         p = _resolve(k, d, Path(config_path))
@@ -186,6 +191,9 @@ def build_report(*, data_dir: str | Path, config_path: str | Path,
                  env_commit_hash: str = "UNKNOWN") -> dict:
     """装配报告。**不含 wall-clock** —— 确定性的唯一来源纪律。"""
     assert set(GATE_STATES.values()) == {"NOT_OPEN", "BLOCKED", "PENDING"}
+    # fail-closed（v1.0.1，ROADMAP v1.0.x #1）：空账目不许装配报告
+    assert hashes.get("inputs"), "inputs 账目为空，拒绝装配报告（fail-closed）"
+    assert hashes.get("artifacts"), "artifacts 账目为空，拒绝装配报告（fail-closed）"
     return dict(
         schema=REPORT_SCHEMA,
         run_id=run_id,

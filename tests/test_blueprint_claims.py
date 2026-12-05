@@ -19,7 +19,7 @@ from fin_audit._paths import repo_root
 def test_version_is_100_and_all_modules_present():
     """模块白名单精确闭合，不许顺手加新文件冒充完成。"""
     s = (repo_root() / "pyproject.toml").read_text(encoding="utf-8")
-    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.0.0"
+    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.0.1"
     assert "rliable>=1.2" in s and "[project.scripts]" in s
     assert 'fin-audit = "fin_audit.cli:main"' in s
     expected = {"__init__.py", "_paths.py", "splitter.py", "guards.py",

@@ -35,22 +35,45 @@
 - 乙：P2 `N = number of independent trials`，`V[{SR̂_n}]` 为 trials 间 SR 方差。**定义层已对齐**。
 - 缺口：`_effective_n` 自相关启发式不是原文概念；「12 高估」是口径判断，原文不裁定。
 
-### F1 / F2（ddof 与矩估计）— 原文取得，待逐符号
+### F1 / F2（ddof 与矩估计）— **A1/A2 对表完成（2026-12-05）：逐符号一致，ddof 维持显式声明**
 
 - 甲：`metrics.py::ddof_declaration`（`sharpe_ddof=1, moment_ddof=0, consistent=False`
   显式声明）；`psr_moment_sensitivity`；封板 `eval_smoke_v11.py::sharpe/skew_kurt`。
 - 乙：P1 附录 Python 已摘录（`stats[2]/stats[3]` 是传入的偏度/峰度，正文未写 ddof；
   `γ₄` 为 Pearson 峰度，正态=3）。
-- 待办 A1：P1 附录代码与封板件逐行对表（`psr_z` 的 `n−1` 用法逐符号核）。
-- 待办 A2：确认 P1 渐近方差 `/n` 与本项目 `var_sharpe_ddof=1` 的对拍结论落盘。
+- **A1 结论（F1 PSR，封板 `psr_z` vs P1 摘录逐符号）**：
+  分子 `(sr−sr_star)·sqrt(n−1)` ✓；分母 `sqrt(1−γ₃·sr+(γ₄−1)/4·sr²)` 三项逐符号 ✓
+  （γ₃ 符号为负、(γ₄−1)/4、SR²）；`γ₄` 由 `skew_kurt` 以 `mean(m⁴)/mean(m²)²`
+  计算 = Pearson 峰度（正态=3）✓ 与原文一致。
+  差异归因：封板分母的 `max(1e-12, ·)` 数值下限护栏原文无——防负方差开根的
+  实现自由度，显式可声明。**公式层逐符号一致。**
+  ddof 层：`sharpe` 用 ddof=1、`skew_kurt` 用总体矩(ddof=0)——原文未规定
+  ⇒ **维持 `DdofReport(consistent=False)` 显式声明，不销案（原文不裁定）**。
+- **A2 结论（F2 SR₀，封板 `sr0` vs P2 摘录逐符号）**：
+  整式 `√V·((1−γ)Z⁻¹[1−1/N] + γZ⁻¹[1−(1/N)e⁻¹])` 逐符号 ✓
+  （封板 `1/(N*np.e)` = 原文 `(1/N)e⁻¹` ✓；γ=0.5772156649 ✓）。
+  差异归因：V 取 `var(sr_list, ddof=1)`（原文只说 variance across trials，
+  ddof 不裁定）；`N≤1 → 0` 特判原文无（封板件头已注册声明）。
+  **整式一致；ddof 与 N 特判维持显式声明。**
 
-### F3（PBO / CSCV）— 原文取得，λ 定义仍 OPEN
+### F3（PBO / CSCV）— **A3 对表完成（2026-12-05）：事件层一致，λ 命名同名不同物**
 
-- 甲：`metrics.py::pbo_report`（S=4 默认）、`cpcv_folds`；`T%S` 余数告警显式化截断。
-- 乙：P4 已摘录（S 偶数、块 (T/S × N)、组合数 C(S,S/2)、`ω̄=r̄/(N+1)`、logit）。
-- 待办 A3：封板 `λ=(N−pos)/(N+1)` 与原文 `λ_c = ln(ω̄/(1−ω̄))` 逐符号对表。
-- 待办 A4：S 偶数强制缺失 → 若对拍属实，属实现改进项，走版本升级不改封板件。
-- 待办 A5：purgedcv CSCV 聚合口径核对（仅旁证）。
+- 甲：`metrics.py::pbo_report`（S=4 默认）、`cpcv_folds`；封板 `cscv_pbo`：
+  `lam=(Ntr−pos)/(Ntr+1.0)`，pos = 冠军 OOS 名次(0=最好)，`fails=(lam<=0.5)`。
+- 乙：P4 已摘录（S 偶数、块 (T/S × N)、组合数 C(S,S/2)、`ω̄=r̄/(N+1)`、
+  logit `λ_c=ln(ω̄/(1−ω̄))`、PBO = 冠军 OOS 排名低于中位的概率）。
+- **A3 结论**：
+  封板 `λ = (N−pos)/(N+1)` 恰为原文 **ω̄**（相对名次）：pos=0 → ω̄=N/(N+1)
+  （OOS 榜首）✓；pos=N−1 → ω̄=1/(N+1)（垫底）✓。fail 事件 `ω̄≤0.5` ⟺
+  `pos ≥ (N−1)/2` ⟺ 冠军落 OOS 下半区 ⟺ **原文 PBO 事件同事件** ✓。
+  原文 logit `λ_c = ln(ω̄/(1−ω̄))` 是 ω̄ 的单调变换，仅用于分布诊断，
+  PBO 事件不经过 logit ⇒ 封板不经 logit 直接判事件**行为等价**。
+  **差异归因（命名层）**：封板变量名 `λ` 与原文 `λ_c`（logit）同名不同物——
+  封板 λ 实为 ω̄。属命名清理项（改名 ω̄ 或加注释），走实现升级不动封板件。
+  封板件头 v1.1 修订记录第 5 条自注的"λ 方向与 F3 全部符号仍待逐符号对
+  一手原文销案"——**本轮对表完成该待核项**。
+  其余待办：S 偶数强制缺失（封板 `b=T//S` 隐式截断已有告警，维持显式化处置）；
+  purgedcv 聚合口径核对仅旁证。
 
 ### F-A（purge / embargo）— NOT_OPEN（原文层缺口）
 

@@ -46,7 +46,7 @@ def test_entry_point_registered():
     s = (repo_root() / "pyproject.toml").read_text(encoding="utf-8")
     assert "[project.scripts]" in s
     assert 'fin-audit = "fin_audit.cli:main"' in s
-    assert re.search(r'version\s*=\s*"1\.0\.0"', s)
+    assert re.search(r'version\s*=\s*"1\.0\.1"', s)
 
 
 def test_cli_module_invocation_and_help_boundaries():
@@ -133,6 +133,14 @@ def test_hash_check_zero_drift_and_no_self_reference(run):
     assert "避免自指" in h["scope_note"]
     recheck = RP.verify_hashes(h, data_dir=DATA, config_path=CFG)
     assert recheck.ok and recheck.checked == 22
+
+
+def test_empty_ledger_fails_closed():
+    """构造性哨兵（ROADMAP v1.0.x #1，v1.0.1 修复）：空账目必须 fail-closed，不许绿灯。"""
+    chk = RP.verify_hashes({"inputs": {}, "artifacts": {}},
+                           data_dir=DATA, config_path=CFG)
+    assert chk.ok is False and chk.checked == 0
+    assert chk.mismatches and "账目为空" in chk.mismatches[0]
 
 
 def test_tamper_detection_is_constructive(run, tmp_path):
