@@ -36,8 +36,8 @@ F1–F6 逐符号对一手原文，当前全部按排期未销。**前置任务�
 | F1 | PSR 三阶矩口径 | Bailey & López de Prado (2014), *Journal of Portfolio Management*（The Deflated Sharpe Ratio） |
 | F2 | DSR 的 N（有效试验数） | 同上 + Bailey et al. (2014) Pseudo-Mathematics and Financial Charlatanism, *Notices of the AMS* |
 | F3 | CSCV λ / PBO | Bailey, Borwein, López de Prado & Zhu (2015/2017), *Journal of Computational Finance* |
-| H1/e-BH | e-value 与 e-BH 阈值 | Vovk & Wang (2021) *JMLR*（e-values）；Wang & Ramdas (2022)（e-BH）；Xu, Ramdas et al. (2021)（sequential e-BH） |
-| H1/e-BH | stopped e-BH / anytime-valid FDR | **Wang, Dandapanthula & Ramdas (2025), *Statistics & Probability Letters*, arXiv:2502.08539**（local vs global e-process + stopped e-BH 因果条件）；Choe & Ramdas (2024)（跨 filtration 证据合并）；Waudby-Smith & Ramdas (2023) *JMLR*（betting anytime-valid CI）；Shafer (2021)（testing by betting） |
+| H1/e-BH | e-value 与 e-BH 阈值 | Vovk & Wang (2021), *Annals of Statistics* 49(3)，arXiv:1912.06116；Wang & Ramdas (2022)（e-BH），arXiv:2009.02824；Xu & Ramdas (2023)（online/sequential e-BH），arXiv:2311.06412 |
+| H1/e-BH | stopped e-BH / anytime-valid FDR | **Wang, Dandapanthula & Ramdas (2025), *Statistics & Probability Letters*, arXiv:2502.08539**（Assumption 3.1 因果条件 + local vs global e-process + Thm 2.4）；Choe & Ramdas (2024)，arXiv:2402.09698（e-lifting adjuster）；Waudby-Smith & Ramdas (2023), *JRSS-B*，arXiv:2010.09686（betting e-process）；Ramdas & Wang (2025) 专著 *Foundations and Trends in Statistics*，arXiv:2410.23614（权威仲裁来源） |
 | 多重检验对照 | haircut Sharpe / t-stat | Harvey & Liu (2015)；Harvey, Liu & Zhu (2016), *Review of Financial Studies* |
 
 - 产出：`F_GATE_SYMBOL_DIFF` 逐符号销案文档；逐项裁定 一致 / 差异已归因 / 不可核。
@@ -54,13 +54,20 @@ F1–F6 逐符号对一手原文，当前全部按排期未销。**前置任务�
 - 原命题演化史（诚实入档）：H1 首轮（2026-12-04）因财富尺度判据缺陷，命题未被检验
   （`03_EXPERIMENTS/h1/h1_findings.md`）；2026-12-05 重构为纯理论空白；同日文献核查发现
   理论空白已被 2025 论文填补——**候选三次变形，全部入档，不隐瞒**。
-- 现存真空白（金融特有，论文未做）：
+- 现存真空白（金融特有，S1 论文全文零提及金融/回测/多策略；一手来源清单见工作区
+  `H1_SOURCES_v2/SOURCES.md`，版权 PDF 不入仓）：
   1. **filtration 局部性核验**：G 个策略共享同一行情流 → 各策略 e-process 可能天然 global；
      但策略使用不同特征子集/数据视图（local 构造）→ 条件被违反。回测场景到底落在哪一侧？
-  2. **违反条件时的 FDR 失真实测**：构造 local e-process（不同特征视图）+ 上偏早停，
-     实测 stopped e-BH 的 FDR 膨胀幅度（论文只有理论反例方向，无金融量化）。
-  3. **重尾自相关回报下条件的稳健性**：论文条件基于一般 filtration，金融日回报的重尾
-     结构是否引入新的违反路径？
+     **灰色地带已精确化**：S1 的 Assumption 3.1 要求 `Y_n ⟂ 全部历史 | X_n`（结果变量处
+     马尔可夫）——行情自相关（GARCH/动量）违反它，策略特征吸收全部历史又可能近似成立，
+     成立性本身就是实证问题。
+  2. **违反条件时的 FDR 失真实测**：S1 Supp 5.5 给出机制（跨流未来泄露 ⇒ 停止后局部
+     e-process 期望 >1），失真上界 ≈ log G（S4 Thm 1）；构造 local e-process（不同特征
+     视图）+ 上偏早停，实测 stopped e-BH 的 FDR 膨胀并对着上界打。
+  3. **补救路线实测**：违反时用 S2 的 e-lifting adjuster 或退 p-value 路线，控制能否恢复、
+     恢复的代价（功效损失）多大——S1 只给了理论出口，无金融量化。
+  4. **重尾自相关回报下条件的稳健性**：S1 的条件满足清单含「非参数重尾条件均值检验」，
+     但未覆盖金融收益的序列相关结构。
 - 预注册要点（新预注册先于新脚本落盘）：主判据直接统计 FDR（CP 区间 vs α+Δ_min），
   废弃财富阈值判据；停止规则三档（固定 N / 随机停 / 上偏早停）；必须复现并对照
   arXiv:2502.08539 的定理 3.1/3.3 作为理论锚。双向结论均可发表（适用边界 + 失真量化）。
