@@ -87,6 +87,45 @@
 - 待办 A6b：三档 p-value 的 `μ̂` 实现与原文 `μ̂^l/μ̂^c/μ̂^u` 逐符号对表。
 - 待办 A6c：stationary bootstrap 的 q 默认值、随机数流、B 与原文 §3 及 arch 实现三方对表。
 
+### A6a–A6c 对拍结论（2026-12-05 完成，基于 arch 7.2.0 源码 + Hansen 全文）
+
+**符号约定层：一致。** arch `loss_diff = benchmark − models` 与原文
+`d_k,t ≡ L_0,t − L_k,t`（正 = 模型 k 更好）同向；本项目 `spa_report` 的
+`losses = -R.T` 经 `benchmark − models` 后符号正确。
+
+**A6b 重中心化层：一致（代数等价）。** 原文模拟统计量 ≡ `(mean*−d̄) + μ̂^H`；
+arch 模拟统计量 = `mean* − μ̂^arch`。恒等式 `μ̂^arch = d̄ − μ̂^H` 逐档成立：
+- arch `lower_mean = max(d̄,0)` = `d̄ − min(d̄,0)` ↔ 原文 `μ̂^l = min(d̄,0)` ✓
+- arch `consistent_mean = d̄·1{非 clearly-poor}` = `d̄ − d̄·1{clearly-poor}` ↔
+  原文 `μ̂^c = d̄·1{√n d̄_k/ω̂_k ≤ −√(2loglog n)}` ✓
+  （arch 筛选阈值 `-sqrt((ω̂²/n)·2·log(log n))` 与原文阈值同构 ✓）
+- arch `upper_mean = d̄` = `d̄ − 0` ↔ 原文 `μ̂^u = 0`（LFC）✓
+p-value 方向亦吻合：arch lower ≤ consistent ≤ upper ↔ 原文 Corollary 2 讨论
+"μ̂^l 的 p 值渐近小于正确值（liberal）；μ̂^u=0 给出保守值"。
+
+**A6a 统计量层：不一致（重大差异）。** 原文观测统计量
+`T^SPA_n = max[max_k √n·d̄_k/ω̂_k, 0]`（studentized）。arch 7.2.0 观测统计量为
+`max_k d̄_k`（裸最大平均损失差，无 ω̂ 除法），模拟侧同样无 ω̂ 除法
+（`arch_spa_720_source.py` L156–157、L180）。**arch 实现的是
+"Hansen 重中心化 + Hansen 筛选"版 White RC，不是 Hansen 的 studentized SPA。**
+
+**新发现（超出 A6 清单）：`studentize` 参数在 arch 7.2.0 中是纯标签。**
+源码中 `studentize` 仅写入 `_info` 字典（L105–111），对 p-value 无任何作用；
+实证验证：同数据同种子 studentize=True/False 输出逐位相同
+（lower=0.856, consistent=0.996, upper=1.0）。`_loss_diff_var` 仅用于
+consistent 档的 clearly-poor 筛选阈值，不用于统计量标准化。
+
+**A6c bootstrap 层：基本一致。** arch stationary bootstrap = Politis–Romano
+(1994) 几何块长（q = 1/block_size），与原文 §3 一致；arch 默认
+`block_size = ⌊√T⌋`（L74–75），原文未规定默认 q（只给 q ∈ (0,1] 与最优块长
+讨论）⇒ 默认值属实现自由度，须显式声明而非销案。
+
+**对 F 门状态的影响**：F4/F5/F6 的"原文层缺口"已销（原文在手），但逐符号
+对表揭示**统计量层 arch ≠ 原文** ⇒ `spa_report` 的三档 p-value 当前对齐的是
+"Hansen 变体 RC"而非原文 SPA。处置：本骨架如实记账；是否引入 studentized
+统计量（或改名/加注）属实现改进项，走 ROADMAP 版本升级，不动封板件、
+不因对拍顺手改代码。
+
 ## 2. 原文层缺口清单（谁挡着销案）
 
 | 缺口 | 挡住哪些项 | 解法 |
