@@ -36,30 +36,34 @@ F1–F6 逐符号对一手原文，当前全部按排期未销。**前置任务�
 | F1 | PSR 三阶矩口径 | Bailey & López de Prado (2014), *Journal of Portfolio Management*（The Deflated Sharpe Ratio） |
 | F2 | DSR 的 N（有效试验数） | 同上 + Bailey et al. (2014) Pseudo-Mathematics and Financial Charlatanism, *Notices of the AMS* |
 | F3 | CSCV λ / PBO | Bailey, Borwein, López de Prado & Zhu (2015/2017), *Journal of Computational Finance* |
-| H1/e-BH | e-value 与 e-BH 阈值 | Vovk & Wang (2021), *Journal of Machine Learning Research*（e-values）；Ramdas et al. 的 game-theoretic statistics 系列 |
+| H1/e-BH | e-value 与 e-BH 阈值 | Vovk & Wang (2021) *JMLR*（e-values）；Wang & Ramdas (2022)（e-BH）；Xu, Ramdas et al. (2021)（sequential e-BH） |
+| H1/e-BH | stopped e-BH / anytime-valid FDR | **Wang, Dandapanthula & Ramdas (2025), *Statistics & Probability Letters*, arXiv:2502.08539**（local vs global e-process + stopped e-BH 因果条件）；Choe & Ramdas (2024)（跨 filtration 证据合并）；Waudby-Smith & Ramdas (2023) *JMLR*（betting anytime-valid CI）；Shafer (2021)（testing by betting） |
 | 多重检验对照 | haircut Sharpe / t-stat | Harvey & Liu (2015)；Harvey, Liu & Zhu (2016), *Review of Financial Studies* |
 
 - 产出：`F_GATE_SYMBOL_DIFF` 逐符号销案文档；逐项裁定 一致 / 差异已归因 / 不可核。
 - 开门条件：六项全部销案且差异归零 → F 门 `OPEN`；存在未归因差异 → 保持 `NOT_OPEN` 并附差异表。
 
-## v1.2 — 候选空白 A：早停 × e-BH 的 FDR 稳健性（H1 翻案）
+## v1.2 — 候选空白 A：stopped e-BH 在金融多策略回测中的适用性（H1 翻案，已按 2025 前沿重构）
 
-**这是当前最接近可证伪 GAP 的候选**，来源是 H1 首轮实验的设计缺陷（已入档
-`03_EXPERIMENTS/h1/h1_findings.md`）：
+**理论核心已被最新文献解决，本候选收窄为应用/实证空白**（2026-12-05 文献核查）：
 
-- 缺陷：实验 B 的财富尺度 `M_τ≈1.09`，e-BH 阈值 `1/α=20`，2153 次模拟一次未触发
-  ——实际检验的是「财富能否达到阈值」，命题「停止规则是否破坏 FDR」**根本没被检验**。
-- 待检验命题（覆盖度审计未发现已有研究直接回答）：**序贯早停规则 S 下，
-  停止时刻的 e-value 输入 e-BH 拒绝集，实际 FDR 是否仍 ≤ α？**
-  （e-BH 的 FDR 证明在固定样本下成立；`ebh.py` docstring 已声明不宣称 anytime-valid
-  ——停止后的 M_τ 是否仍是有效 e-value，即为空白所在。）
-- 预注册要点（新预注册先于新脚本落盘）：
-  1. 主判据改为**直接统计 FDR**（V/R 的实测拒绝率，Clopper–Pearson 区间是否覆盖 α+Δ_min），
-     废弃「财富达标率」判据；
-  2. 停止规则显式参数化三档：固定 N / 中途随机停 / 上偏信息早停（最不利情形）；
-  3. 若 FDR 失真 → 检验 anytime-valid e-process（betting / conformal 型）能否恢复控制
-     ——两条路线都是可发表结论；
-  4. `N*` 按 FDR 判据重算；旧结果只作设计依据，不偷偷重跑。
+- 理论现状：**Wang, Dandapanthula & Ramdas (2025, SPL, arXiv:2502.08539)** 给出 stopped e-BH
+  的 anytime-valid FDR 控制——条件是各 e-process 相对同一**全局 filtration** 是 adapted 的；
+  逐假设「局部」构造的 e-process 若违反该因果条件，FDR 保证失效。作者验证了 genomics
+  等场景满足条件；**金融回测场景未被覆盖**。
+- 原命题演化史（诚实入档）：H1 首轮（2026-12-04）因财富尺度判据缺陷，命题未被检验
+  （`03_EXPERIMENTS/h1/h1_findings.md`）；2026-12-05 重构为纯理论空白；同日文献核查发现
+  理论空白已被 2025 论文填补——**候选三次变形，全部入档，不隐瞒**。
+- 现存真空白（金融特有，论文未做）：
+  1. **filtration 局部性核验**：G 个策略共享同一行情流 → 各策略 e-process 可能天然 global；
+     但策略使用不同特征子集/数据视图（local 构造）→ 条件被违反。回测场景到底落在哪一侧？
+  2. **违反条件时的 FDR 失真实测**：构造 local e-process（不同特征视图）+ 上偏早停，
+     实测 stopped e-BH 的 FDR 膨胀幅度（论文只有理论反例方向，无金融量化）。
+  3. **重尾自相关回报下条件的稳健性**：论文条件基于一般 filtration，金融日回报的重尾
+     结构是否引入新的违反路径？
+- 预注册要点（新预注册先于新脚本落盘）：主判据直接统计 FDR（CP 区间 vs α+Δ_min），
+  废弃财富阈值判据；停止规则三档（固定 N / 随机停 / 上偏早停）；必须复现并对照
+  arXiv:2502.08539 的定理 3.1/3.3 作为理论锚。双向结论均可发表（适用边界 + 失真量化）。
 
 ## v1.3 — 候选空白 B：金融重尾回报下 rliable 聚合的 CI 覆盖率校准
 
