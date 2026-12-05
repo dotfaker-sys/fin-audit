@@ -326,3 +326,133 @@ def test_cli_strict_mode_is_visible_and_propagated(tmp_path):
     assert "strict_mode=True" not in dg2.get("summary", "")
     # 干净合成夹具下两种模式都应跑通
     assert rc_strict == 0 and rc_default == 0
+
+
+# ------------------------------------------- CLI 违规数据端到端（补充审查 1）
+# 承诺：违规数据进入正式 CLI 路径后必须阻断，不能通过宽松构造或异常
+# 处理绕过去；失败原因留在报告里；失败报告不得长得像成功验收。
+# 三条路径分别验证：站 1（契约）、站 3（Panel 数据完整性）、
+# 贯通矩阵（与站 3 同一 Panel 语义，随站 3 阻断 SKIP——不产生独立违规面）。
+def _run_cli_strict(tmp: Path, contract_dir: Path):
+    from fin_audit import cli
+    cfg = tmp / "cfg.json"
+    cfg.write_text(json.dumps({"data_dir": str(contract_dir)}), encoding="utf-8")
+    out = tmp / "cli_out"
+    rc = cli.main(["verify", "--config", str(cfg), "--out", str(out), "--strict"])
+    rep_path = out / "report.json"
+    rep = json.loads(rep_path.read_text(encoding="utf-8")) if rep_path.is_file() else None
+    return rc, rep
+
+
+def test_cli_e2e_duplicate_bars_blocked_in_report(tmp_path):
+    """T6 端到端：重复 bar_index → 正式 CLI 阻断 + 失败原因进报告。"""
+    from fin_audit import cli
+    d = _make_contract_dir(tmp_path, dup_bar=True)
+    rc, rep = _run_cli_strict(tmp_path, d)
+    assert rc == 4, f"strict 正式路径违规数据必须非零退出，实得 rc={rc}"
+    assert rep is not None
+    ps = next(s for s in rep["stages"] if s["name"] == "panel_split")
+    assert ps["status"] == "EXCEPTION" and "bar_index 重复" in ps["summary"]
+    assert ps.get("strict_mode") is True
+    # 后续统计/聚合站 SKIP：不产出任何读数
+    stat = next(s for s in rep["stages"] if s["name"] == "statistics")
+    assert stat["status"] == "SKIP"
+    # 失败报告不得长得像成功验收
+    assert "阻断" in rep["verdict"] and "不是成功验收" in rep["verdict"]
+
+
+def test_cli_e2e_nan_returns_blocked_in_report(tmp_path):
+    """T7 端到端：NaN 收益 → 正式 CLI 阻断 + 失败原因进报告。"""
+    from fin_audit import cli
+    d = _make_contract_dir(tmp_path, nan_ret=True)
+    rc, rep = _run_cli_strict(tmp_path, d)
+    assert rc == 4
+    ps = next(s for s in rep["stages"] if s["name"] == "panel_split")
+    assert ps["status"] == "EXCEPTION" and "NaN/Inf" in ps["summary"]
+    assert "阻断" in rep["verdict"]
+
+
+def test_cli_e2e_contract_conflict_still_reported(tmp_path):
+    """站 1 路径端到端：契约例外在 strict 下进报告（不静默吞）。"""
+    from fin_audit import cli
+    # 复制真实夹具（轴长满足封板件对拍）并篡改 declared_fields 制造契约冲突
+    src = repo_root() / "03_EXPERIMENTS" / "panel_fixture"
+    d = tmp_path / "fixture_conflict"
+    d.mkdir()
+    for f in ("trading_calendar.csv", "asset_meta.csv", "returns.csv",
+              "env_manifest.json"):
+        (d / f).write_bytes((src / f).read_bytes())
+    man = json.loads((d / "env_manifest.json").read_text(encoding="utf-8"))
+    man["declared_fields"]["interval"] = "half_open"     # 与冻结口径冲突
+    (d / "env_manifest.json").write_text(json.dumps(man, ensure_ascii=False),
+                                         encoding="utf-8")
+    rc, rep = _run_cli_strict(tmp_path, d)
+    assert rc == 4
+    dg_s = next(s for s in rep["stages"] if s["name"] == "d_gate")
+    assert dg_s["status"] == "EXCEPTION"
+    assert dg_s.get("strict_mode") is True
+
+
+# ------------------------------------------- schema 校验器 fail-closed（补充审查 2）
+def test_schema_validator_rejects_unsupported_keywords(tmp_path):
+    """fail-closed：未支持关键字必须明确报错，不得静默忽略。"""
+    from fin_audit.provenance import validate_provenance, ProvenanceError
+    p = _make_provenance(tmp_path)
+    # 给 schema 塞一个校验器不认识的约束关键字
+    schema = json.loads(D2_SCHEMA.read_text(encoding="utf-8"))
+    schema["properties"]["created_at"]["minProperties"] = 1
+    bad = tmp_path / "bad_schema.json"
+    bad.write_text(json.dumps(schema, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="未支持的约束关键字"):
+        validate_provenance(p, schema_path=bad, base_dir=tmp_path)
+
+
+def test_schema_validator_enforces_enum_const_pattern(tmp_path):
+    """enum/const/pattern/additionalProperties/format 逐条执行（非摆设）。"""
+    from fin_audit.provenance import validate_provenance, ProvenanceError
+    p = _make_provenance(tmp_path)
+    ok = validate_provenance(p, schema_path=D2_SCHEMA, base_dir=tmp_path)
+    assert ok["ok"] is True
+
+    # enum 违反：adjust_method 不在枚举内
+    schema = json.loads(D2_SCHEMA.read_text(encoding="utf-8"))
+    prov = json.loads(p.read_text(encoding="utf-8"))
+    prov["dataset"]["adjust_method"] = "magic"
+    bad = tmp_path / "prov_enum.json"
+    bad.write_text(json.dumps(prov, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="enum"):
+        validate_provenance(bad, schema_path=D2_SCHEMA, base_dir=tmp_path)
+
+    # const 违反：unknown_policy.statement 与冻结文本不符（政策软化 = 违规）
+    prov2 = json.loads(p.read_text(encoding="utf-8"))
+    prov2["unknown_policy"]["statement"] = "UNKNOWN 好像也行吧"
+    bad2 = tmp_path / "prov_const.json"
+    bad2.write_text(json.dumps(prov2, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="const"):
+        validate_provenance(bad2, schema_path=D2_SCHEMA, base_dir=tmp_path)
+
+    # pattern 违反：symbol 不是 6 位代码
+    prov3 = json.loads(p.read_text(encoding="utf-8"))
+    prov3["assets"][0]["symbol"] = "ABC"
+    bad3 = tmp_path / "prov_pat.json"
+    bad3.write_text(json.dumps(prov3, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="pattern"):
+        validate_provenance(bad3, schema_path=D2_SCHEMA, base_dir=tmp_path)
+
+    # additionalProperties=false：塞未声明字段
+    prov4 = json.loads(p.read_text(encoding="utf-8"))
+    prov4["fabricated_field"] = "y"
+    bad4 = tmp_path / "prov_extra.json"
+    bad4.write_text(json.dumps(prov4, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="additionalProperties|未声明字段"):
+        validate_provenance(bad4, schema_path=D2_SCHEMA, base_dir=tmp_path)
+
+
+def test_provenance_hash_recomputed_from_real_bytes(tmp_path):
+    """哈希必须基于真实文件字节重算（不信任声明值）：换文件内容即失败。"""
+    from fin_audit.provenance import validate_provenance, ProvenanceError
+    p = _make_provenance(tmp_path)          # 声明哈希 = 当前文件内容
+    (tmp_path / "600519.csv").write_text("date,close\n2024-01-02,999.0\n",
+                                         encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="SHA|sha|哈希"):
+        validate_provenance(p, schema_path=D2_SCHEMA, base_dir=tmp_path)

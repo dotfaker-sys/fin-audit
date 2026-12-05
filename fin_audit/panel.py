@@ -153,8 +153,10 @@ class Panel:
         strict（v1.1.0 D2-01 模式边界）：
         * True  —— 正式审计路径：重复 bar_index/NaN 收益/重复 pred_time/
                    未声明资产一律阻断（fail-closed）；
-        * False —— 历史兼容路径：记 Notice 继续（默认，行为与 v1.0 一致，
-                   但不得用于正式 D 门验收——CLI 正式路径必须显式传 True）。
+        * False —— 历史兼容路径：记 Notice 继续（默认；旧测试集回归通过，
+                   未发现已覆盖行为变化——不证明所有未测试输入与 v1.0
+                   相同），但不得用于正式 D 门验收——CLI 正式路径必须
+                   显式传 True。
         """
         d = Path(directory)
         missing = [f for f in PREREG.required_files if not (d / f).is_file()]
@@ -217,7 +219,10 @@ class Panel:
             sub = sub.sort_values(["_pred", "bar_index"], kind="stable")
             pred = tuple(sub["_pred"].tolist())
             evl = tuple(pd.to_datetime(sub["eval_time"]).tolist())
-            rets = tuple(float(x) for x in sub["ret"])
+            # 宽松路径：非法 ret（'' / 非数值）已在上方记 NONFINITE_RET Notice，
+            # 这里用 coerce 后的数值列构造（'' → NaN），不再二次崩溃；
+            # strict 路径已在检查处阻断，走不到这。
+            rets = tuple(float(x) for x in pd.to_numeric(sub["ret"], errors="coerce"))
             bars = tuple(int(x) for x in sub["bar_index"])
 
             # 把资产自己的 pred_time 对齐到全局交易日历（复用 splitter 的显式策略，零重复实现）

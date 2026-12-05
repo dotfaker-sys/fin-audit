@@ -102,8 +102,10 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
                完整例外清单仍进报告）；Panel 构造走 strict=True，
                数据完整性违规直接阻断（ValueError → main 返回 rc=2）；
                strict_mode 写入站 1 note，可观察、可测试。
-    * False —— 历史兼容路径：行为与 v1.0 完全一致（封板契约兼容），
-               但不得用于正式 D 门验收。
+    * False —— 历史兼容路径：旧测试集回归通过，未发现已覆盖行为变化
+               （封板契约兼容）。注意：这证明的是"旧测试覆盖到的行为无回归"，
+               不证明所有未测试输入/边界行为与 v1.0 逐字节相同；
+               且此路径不得用于正式 D 门验收。
     """
     cfg, cfg_raw = _load_config(config_path)
     data_dir = _resolve_data_dir(str(cfg["data_dir"]))
@@ -160,65 +162,85 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
 
     # ---------------- 站 3：面板与切分 ----------------
     # strict 模式下数据完整性违规（重复 bar_index/NaN 收益/重复 pred_time/
-    # 未声明资产）直接 raise ValueError → main 捕获 rc=2：正式审计路径
-    # 不静默降级到宽松模式（用户裁定 D2-01）。
-    pan = pn.Panel.from_dir(data_dir, fixture=True, strict=strict)
-    cov = pan.coverage_table()
-    cmp_id = str(cov.iloc[0]["asset_id"]) if len(cov) else ""
-    cmp = pan.compare_with_sealed(cmp_id, t0, t1, e) if cmp_id else {}
-    split = pan.audit_asset(cmp_id, t0, t1, e) if cmp_id else {}
-    stages.append(_stage(
-        "panel_split", "PASS" if cmp.get("all_equal") else "EXCEPTION",
-        f"资产 {len(cov)} 个；废弃 {len(pan.discarded())}；"
-        f"{cmp_id} 与封板件 13 字段逐元素相等={cmp.get('all_equal')}",
-        coverage=cov.to_dict(orient="records"),
-        discarded=list(pan.kill_ledger.ids()),
-        ledger_rows=list(pan.kill_ledger.rows()),
-        sealed_comparison=cmp,
-        split=dict(T=split.get("T"), kf0=len(split.get("kf0", [])),
-                   kfE=len(split.get("kfE", [])), emb=split.get("emb"),
-                   interval=split.get("interval"),
-                   embargo_anchor=split.get("embargo_anchor")),
-        note="相等只在该严格对齐夹具成立，不推广为公式验真"))
+    # 未声明资产）→ 阻断进报告：站 3 EXCEPTION（失败原因可观察）+ 后续
+    # 统计/聚合站 SKIP + verdict 覆盖为阻断声明 + --strict 下 rc=4（A7）。
+    # 不产出任何统计读数、不静默降级（用户裁定 D2-01 补充审查）。
+    pan, strict_blocked = None, None
+    if strict:
+        try:
+            pan = pn.Panel.from_dir(data_dir, fixture=True, strict=True)
+        except (ValueError, FileNotFoundError) as ex:
+            strict_blocked = dict(error=str(ex), kind=type(ex).__name__)
+    else:
+        pan = pn.Panel.from_dir(data_dir, fixture=True, strict=False)
+    if strict_blocked is not None:
+        stages.append(_stage(
+            "panel_split", "EXCEPTION",
+            f"strict 正式审计路径数据完整性阻断: {strict_blocked['error']}",
+            strict_mode=True, error=strict_blocked["error"],
+            error_kind=strict_blocked["kind"],
+            note="strict fail-closed：数据完整性违规阻断，后续站不产出任何读数；"
+                 "本报告不是成功验收"))
+        stages.append(_stage("statistics", "SKIP", "前置站阻断，未执行"))
+        stages.append(_stage("aggregation", "SKIP", "前置站阻断，未执行"))
+    else:
+        cov = pan.coverage_table()
+        cmp_id = str(cov.iloc[0]["asset_id"]) if len(cov) else ""
+        cmp = pan.compare_with_sealed(cmp_id, t0, t1, e) if cmp_id else {}
+        split = pan.audit_asset(cmp_id, t0, t1, e) if cmp_id else {}
+        stages.append(_stage(
+            "panel_split", "PASS" if cmp.get("all_equal") else "EXCEPTION",
+            f"资产 {len(cov)} 个；废弃 {len(pan.discarded())}；"
+            f"{cmp_id} 与封板件 13 字段逐元素相等={cmp.get('all_equal')}",
+            coverage=cov.to_dict(orient="records"),
+            discarded=list(pan.kill_ledger.ids()),
+            ledger_rows=list(pan.kill_ledger.rows()),
+            sealed_comparison=cmp,
+            split=dict(T=split.get("T"), kf0=len(split.get("kf0", [])),
+                       kfE=len(split.get("kfE", [])), emb=split.get("emb"),
+                       interval=split.get("interval"),
+                       embargo_anchor=split.get("embargo_anchor")),
+            note="相等只在该严格对齐夹具成立，不推广为公式验真"))
 
-    # ---------------- 站 4：统计读数（双通道物理隔离） ----------------
-    R, ids, minfo = _matrix_from_contract(data_dir, strict=strict)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        dsr = mt.dsr_report(R, n_naive=n_naive, cscv_rows=cscv_rows)
-        spa = mt.spa_report(R, reps=200, seed=np.random.default_rng([seed, 200]))
-        pbo = mt.pbo_report(R, S=S)
-    third_party_warnings = sorted({f"{w.category.__name__}: {w.message}" for w in caught})
+    if strict_blocked is None:
+        # ---------------- 站 4：统计读数（双通道物理隔离） ----------------
+        R, ids, minfo = _matrix_from_contract(data_dir, strict=strict)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            dsr = mt.dsr_report(R, n_naive=n_naive, cscv_rows=cscv_rows)
+            spa = mt.spa_report(R, reps=200, seed=np.random.default_rng([seed, 200]))
+            pbo = mt.pbo_report(R, S=S)
+        third_party_warnings = sorted({f"{w.category.__name__}: {w.message}" for w in caught})
 
-    eb = ebh.ebh_reject(evalues, alpha=alpha)
-    channels = ebh.separate_channels(
-        dict(psr=dsr.psr, dsr_p_value=dsr.dsr_p_value,
-             n_naive=dsr.n_naive, n_effective=dsr.n_effective,
-             cscv_rows=dsr.cscv_rows,
-             spa_lower=spa.lower, spa_consistent=spa.consistent, spa_upper=spa.upper,
-             pbo=pbo.pbo, pbo_sealed=pbo.sealed_pbo,
-             pbo_remainder=pbo.remainder,
-             ddof_consistent=mt.ddof_declaration().consistent),
-        eb)
-    stages.append(_stage(
-        "statistics", "PASS",
-        f"描述性通道 {len(channels.descriptive)} 字段；决策通道 k*={eb.k_star} "
-        f"（阈值 {eb.threshold}）；两通道物理隔离",
-        channels=dict(descriptive=channels.descriptive, decision=channels.decision),
-        matrix_info=minfo,
-        third_party_warnings=third_party_warnings,
-        note="全部读数来自合成夹具；F1–F6 逐符号销案仍按排期，不作公式保真度证据"))
+        eb = ebh.ebh_reject(evalues, alpha=alpha)
+        channels = ebh.separate_channels(
+            dict(psr=dsr.psr, dsr_p_value=dsr.dsr_p_value,
+                 n_naive=dsr.n_naive, n_effective=dsr.n_effective,
+                 cscv_rows=dsr.cscv_rows,
+                 spa_lower=spa.lower, spa_consistent=spa.consistent, spa_upper=spa.upper,
+                 pbo=pbo.pbo, pbo_sealed=pbo.sealed_pbo,
+                 pbo_remainder=pbo.remainder,
+                 ddof_consistent=mt.ddof_declaration().consistent),
+            eb)
+        stages.append(_stage(
+            "statistics", "PASS",
+            f"描述性通道 {len(channels.descriptive)} 字段；决策通道 k*={eb.k_star} "
+            f"（阈值 {eb.threshold}）；两通道物理隔离",
+            channels=dict(descriptive=channels.descriptive, decision=channels.decision),
+            matrix_info=minfo,
+            third_party_warnings=third_party_warnings,
+            note="全部读数来自合成夹具；F1–F6 逐符号销案仍按排期，不作公式保真度证据"))
 
-    # ---------------- 站 5：rliable 多种子聚合 ----------------
-    score_dict = {"contract_assets": R.T}     # (num_runs=T, num_tasks=n_assets)
-    agg = ag.aggregate_scores(score_dict, reps=reps, seed=seed)
-    stages.append(_stage(
-        "aggregation", "PASS",
-        f"IQM={ {k: round(v, 6) for k, v in agg.point.items()} }；"
-        f"分层 CI + Performance Profile（tau {len(agg.profile_tau)} 点）",
-        report=agg.as_dict(),
-        note=agg.note + " 聚合输入为离线契约收益矩阵转置，仅用于贯通 rliable 接口，"
-                        "不解读为策略表现。"))
+        # ---------------- 站 5：rliable 多种子聚合 ----------------
+        score_dict = {"contract_assets": R.T}     # (num_runs=T, num_tasks=n_assets)
+        agg = ag.aggregate_scores(score_dict, reps=reps, seed=seed)
+        stages.append(_stage(
+            "aggregation", "PASS",
+            f"IQM={ {k: round(v, 6) for k, v in agg.point.items()} }；"
+            f"分层 CI + Performance Profile（tau {len(agg.profile_tau)} 点）",
+            report=agg.as_dict(),
+            note=agg.note + " 聚合输入为离线契约收益矩阵转置，仅用于贯通 rliable 接口，"
+                            "不解读为策略表现。"))
 
     # ---------------- 哈希账目与自检 ----------------
     hashes = dict(inputs=rp.input_hashes(data_dir, config_path),
@@ -244,6 +266,11 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
         data_dir=data_dir, config_path=config_path, config=cfg, stages=stages,
         hashes=hashes, hash_check=check, run_id=run_id, provenance=provenance,
         env_commit_hash=env_hash)
+    if strict_blocked is not None:
+        # verdict 覆盖：阻断报告不得使用常量 VERDICT（"流水线跑通"）——
+        # 失败报告必须自证不是成功验收（用户裁定 D2-01 补充审查）。
+        rep["verdict"] = ("strict 正式审计路径阻断（数据完整性违规）——"
+                          "本报告不是成功验收；失败原因见 panel_split 阶段")
 
     (out / "report.json").write_text(rp.render_json(rep), encoding="utf-8")
     (out / "report.md").write_text(rp.render_markdown(rep), encoding="utf-8")
