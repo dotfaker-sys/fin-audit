@@ -30,6 +30,41 @@ def _sha256_file(fp: Path) -> str:
     return h.hexdigest()
 
 
+_TYPE_MAP = {"object": dict, "array": list, "string": str,
+             "integer": int, "number": (int, float), "boolean": bool,
+             "null": type(None)}
+
+
+def _check_schema_subset(data, schema, *, path: str) -> None:
+    """JSON Schema 最小子集校验：required + properties 递归 + type。
+
+    只实现 D2 验收所需结构检查；未实现的约束（enum/pattern/const 等）
+    不静默声称已校验——调用方须知本函数弱于 jsonschema 全量校验。
+    """
+    if not isinstance(schema, dict):
+        return
+    t = schema.get("type")
+    if t is not None:
+        ts = t if isinstance(t, list) else [t]   # JSON Schema 联合类型
+        if ts and not any(
+                (py_t := _TYPE_MAP.get(x)) is not None and isinstance(data, py_t)
+                for x in ts):
+            raise ProvenanceError(
+                f"{path}: 类型不符（期望 {t}，实得 {type(data).__name__}）")
+    # 顶层 $ref/id 引用本文件内定义的场景（D2 schema 未用 $defs，跳过）
+    if isinstance(data, dict):
+        for k in schema.get("required", []):
+            if k not in data:
+                raise ProvenanceError(f"{path}: 缺必需字段 {k!r}")
+        props = schema.get("properties", {})
+        for k, v in data.items():
+            if k in props:
+                _check_schema_subset(v, props[k], path=f"{path}.{k}")
+    if isinstance(data, list) and "items" in schema:
+        for i, item in enumerate(data):
+            _check_schema_subset(item, schema["items"], path=f"{path}[{i}]")
+
+
 def validate_provenance(path, *, schema_path=None, base_dir=None,
                         strict: bool = True) -> dict:
     """校验 data_provenance.json。
@@ -54,13 +89,14 @@ def validate_provenance(path, *, schema_path=None, base_dir=None,
         raise ProvenanceError(f"schema 版本不符: {prov['schema']!r}")
 
     # ---- JSON Schema 全量校验（若提供 schema） ----
+    # 依赖纪律：不引入 jsonschema（REQUIREMENTS_LOCKED.txt 是 verified-working
+    # 冻结清单，D2 不扩依赖）。此处实现 schema 的最小子集校验器
+    # （required + properties 递归 + object/array 类型），覆盖 D2 验收所需的
+    # 结构检查；枚举/模式级约束由下方显式规则承担。全量 jsonschema 校验
+    # 留作 D2-04 可选增强（若引入则同步更新锁定清单并重验）。
     if schema_path is not None:
-        import jsonschema
         schema = json.loads(Path(schema_path).read_text(encoding="utf-8"))
-        try:
-            jsonschema.validate(prov, schema)
-        except jsonschema.ValidationError as e:
-            raise ProvenanceError(f"provenance 未通过 schema 校验: {e.message}") from e
+        _check_schema_subset(prov, schema, path="provenance")
 
     base = Path(base_dir) if base_dir is not None else p.parent
     unverified, checked = [], 0

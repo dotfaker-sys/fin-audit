@@ -10,7 +10,7 @@
 清单条目     146   (+ 本 MANIFEST = 包内 147)
 唯一内容     142
 同源组       3
-清单总字节   1,878,310
+清单总字节   1,880,151
 ```
 
 ## 逐文件清单
@@ -139,7 +139,7 @@
 | `fin_audit/metrics.py` | 16944 | 385 | `c93f87dc579d0410` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/panel.py` | 14982 | 320 | `10a6ec129bbbac99` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/prereg.py` | 2649 | 51 | `1005a0d05b11eaf7` | ⑦ 适配层(v1.0.0) | — |
-| `fin_audit/provenance.py` | 4593 | 103 | `a525dfca0f0266bc` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/provenance.py` | 6434 | 139 | `37200cc5ecbdbab0` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/report.py` | 13553 | 298 | `dfa01ad7049cf296` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/splitter.py` | 7707 | 172 | `297adc3ddef1367e` | ⑦ 适配层(v1.0.0) | — |
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
@@ -305,7 +305,7 @@
 - `fin_audit/metrics.py` — `c93f87dc579d0410f147cd7d670ff938b0b99141095e82f26a16d7e23aaabcc1`
 - `fin_audit/panel.py` — `10a6ec129bbbac99f678a32f3b33d6d2441531a72857feb85d08d0410d2587b5`
 - `fin_audit/prereg.py` — `1005a0d05b11eaf791e50800b96b9b5b0f043630c36f277736381ffd98595602`
-- `fin_audit/provenance.py` — `a525dfca0f0266bc09d5be99f482aac45546314f3d0279e730fe67d812e8c58a`
+- `fin_audit/provenance.py` — `37200cc5ecbdbab0d2172665055a39f4b2e35904e7743cec16de26cea86f2233`
 - `fin_audit/report.py` — `dfa01ad7049cf296e605102d2cbe13217931a18f5db7af6361c22eea7f86f15d`
 - `fin_audit/splitter.py` — `297adc3ddef1367e9eb430b9eb60f020bdbfb6810e6c38cece8c7b4d062ee07a`
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
