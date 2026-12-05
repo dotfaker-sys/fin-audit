@@ -22,9 +22,13 @@ def test_version_is_100_and_all_modules_present():
     assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.1.0"
     assert "rliable>=1.2" in s and "[project.scripts]" in s
     assert 'fin-audit = "fin_audit.cli:main"' in s
+    # v1.1.0 D2-01 修订（用户裁定任务清单内）：lifecycle.py（D2-00 冻结规则
+    # 的状态机实现）+ provenance.py（D2-01 溯源校验）——非"顺手加文件"，
+    # 依据 D_GATE_V2_PREREG.md 与 D2-05 测试锚。
     expected = {"__init__.py", "_paths.py", "splitter.py", "guards.py",
                 "metrics.py", "prereg.py", "panel.py", "d_gate.py",
-                "aggregate.py", "ebh.py", "cli.py", "report.py"}
+                "aggregate.py", "ebh.py", "cli.py", "report.py",
+                "lifecycle.py", "provenance.py"}
     actual = {p.name for p in (repo_root() / "fin_audit").glob("*.py")}
     assert actual == expected, f"模块白名单不符: {actual ^ expected}"
 

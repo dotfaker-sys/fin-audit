@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 143 条 + 本文件 = 包内 144 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 146 条 + 本文件 = 包内 147 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     143   (+ 本 MANIFEST = 包内 144)
-唯一内容     139
+清单条目     146   (+ 本 MANIFEST = 包内 147)
+唯一内容     142
 同源组       3
-清单总字节   1,846,654
+清单总字节   1,878,310
 ```
 
 ## 逐文件清单
@@ -131,13 +131,15 @@
 | `fin_audit/__init__.py` | 382 | 9 | `036ebf06998b82a1` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/_paths.py` | 2208 | 53 | `6d51c48838e3abcf` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/aggregate.py` | 8809 | 194 | `0e50aa863bff90b4` | ⑦ 适配层(v1.0.0) | — |
-| `fin_audit/cli.py` | 12972 | 277 | `e717cc571fa318d7` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/cli.py` | 14492 | 302 | `327dc2a8b02d351c` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/d_gate.py` | 8680 | 198 | `b7e467d9089c7e79` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/ebh.py` | 5427 | 119 | `c752b92842464c74` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/guards.py` | 2244 | 47 | `9e000f6f291fbfef` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/lifecycle.py` | 6180 | 138 | `6006f70d576f4633` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/metrics.py` | 16944 | 385 | `c93f87dc579d0410` | ⑦ 适配层(v1.0.0) | — |
-| `fin_audit/panel.py` | 14461 | 311 | `25c322d336e95613` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/panel.py` | 14982 | 320 | `10a6ec129bbbac99` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/prereg.py` | 2649 | 51 | `1005a0d05b11eaf7` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/provenance.py` | 4593 | 103 | `a525dfca0f0266bc` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/report.py` | 13553 | 298 | `dfa01ad7049cf296` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/splitter.py` | 7707 | 172 | `297adc3ddef1367e` | ⑦ 适配层(v1.0.0) | — |
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
@@ -148,11 +150,12 @@
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9188 | 111 | `5df76dfc655246c4` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `bc6be29bb8c9b169` | ⑧ 发布治理 | — |
-| `STATUS.md` | 10890 | 62 | `31ac1d72e4dc2427` | 总览/包根 | — |
+| `STATUS.md` | 11943 | 63 | `051505c71df1cace` | 总览/包根 | — |
 | `tests/conftest.py` | 1008 | 28 | `a034bca277313498` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_blueprint_claims.py` | 4241 | 84 | `76598df489ae866c` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_blueprint_claims.py` | 4537 | 88 | `54da6e83050428bf` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_cli_report.py` | 9587 | 203 | `14d457d377397a7a` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_d2_semantics.py` | 17493 | 328 | `de3dc18afdb329d4` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_input_contracts.py` | 5072 | 142 | `6f84107684a4c1b2` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_metrics_alignment.py` | 7602 | 171 | `d712c41defbd556b` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_panel_dgate.py` | 7927 | 170 | `f90659dcbbd17c5b` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -294,13 +297,15 @@
 - `fin_audit/__init__.py` — `036ebf06998b82a11b53a868c2270ac0b372a9e99a22cf5dc6cca83467c1b667`
 - `fin_audit/_paths.py` — `6d51c48838e3abcf81ea52190606d5ac506942b24ee677ceaf38a57487955847`
 - `fin_audit/aggregate.py` — `0e50aa863bff90b43e5d684dd858f29f33b9c8f75891563af5cbcf857c72d2c9`
-- `fin_audit/cli.py` — `e717cc571fa318d76595acde720dcc484ad33074a860627522a783f8b9643c81`
+- `fin_audit/cli.py` — `327dc2a8b02d351c3823a11ce4e001252cce90df8452aeafad88eb165ec0b015`
 - `fin_audit/d_gate.py` — `b7e467d9089c7e798e6c9adbcdd81524e5846b2166e040cb1dd6bffbdb925021`
 - `fin_audit/ebh.py` — `c752b92842464c74c04ce933b0a11698b6c182f1959a84d537695a97b9c6e2a8`
 - `fin_audit/guards.py` — `9e000f6f291fbfefe626a9d8b2d4ee5c5a633bf287435f8109faf32bfa3e7b78`
+- `fin_audit/lifecycle.py` — `6006f70d576f4633e7dac2d89d499c3b27d99b2ba56da769b0c39d00b331b733`
 - `fin_audit/metrics.py` — `c93f87dc579d0410f147cd7d670ff938b0b99141095e82f26a16d7e23aaabcc1`
-- `fin_audit/panel.py` — `25c322d336e95613bf13e7cf843f9f69cbd2cb54d21f680352d0cb0e8910e55d`
+- `fin_audit/panel.py` — `10a6ec129bbbac99f678a32f3b33d6d2441531a72857feb85d08d0410d2587b5`
 - `fin_audit/prereg.py` — `1005a0d05b11eaf791e50800b96b9b5b0f043630c36f277736381ffd98595602`
+- `fin_audit/provenance.py` — `a525dfca0f0266bc09d5be99f482aac45546314f3d0279e730fe67d812e8c58a`
 - `fin_audit/report.py` — `dfa01ad7049cf296e605102d2cbe13217931a18f5db7af6361c22eea7f86f15d`
 - `fin_audit/splitter.py` — `297adc3ddef1367e9eb430b9eb60f020bdbfb6810e6c38cece8c7b4d062ee07a`
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
@@ -311,11 +316,12 @@
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5df76dfc655246c4b6281b5182460bcae5df72df0b4a2a5a518a7e8d713f0123`
 - `SECURITY.md` — `bc6be29bb8c9b169114f51b5553809cdd9d9a3083d4a7107204122f632b224de`
-- `STATUS.md` — `31ac1d72e4dc2427d3f9018bd5f3c8b20cfb86fd6ab30dc66bd734733963dc40`
+- `STATUS.md` — `051505c71df1cace29bb71069169b5e0c8ebaf1831a32c5cc9cbbe55e8f74831`
 - `tests/conftest.py` — `a034bca277313498596fa68d4290d1534f2ce4c2dba26b71ce22a92edf15c4c2`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
-- `tests/test_blueprint_claims.py` — `76598df489ae866c55f7cff09cba33c0e1b69be808e6d83c893659a963039c5e`
+- `tests/test_blueprint_claims.py` — `54da6e83050428bf50d1d6f6ffa87fe7508cecbe8c1faf19f5397990b08f90db`
 - `tests/test_cli_report.py` — `14d457d377397a7ada0439bfa77dca383fe1b532fbebcbea51d9dd5b8a482000`
+- `tests/test_d2_semantics.py` — `de3dc18afdb329d408b8e9082939bd9cf0a81105623cc174d4592768d99e7a39`
 - `tests/test_input_contracts.py` — `6f84107684a4c1b22c7faa2b8439038470221bf824168c66a6650d62d6038d28`
 - `tests/test_metrics_alignment.py` — `d712c41defbd556b037b53a4a8f9bc97c2d67819f03919a94789475dc9307b8c`
 - `tests/test_panel_dgate.py` — `f90659dcbbd17c5b3872f7c0b16401f299375926f66234f02b0e9fab0d34c671`

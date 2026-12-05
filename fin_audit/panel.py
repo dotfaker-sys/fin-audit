@@ -146,7 +146,16 @@ class Panel:
         return cls(calendar, meta, returns, source=source, fixture=fixture, strict=strict)
 
     @classmethod
-    def from_dir(cls, directory, *, fixture: bool = True) -> "Panel":
+    def from_dir(cls, directory, *, fixture: bool = True,
+                 strict: bool = False) -> "Panel":
+        """离线数据契约目录 → Panel。
+
+        strict（v1.1.0 D2-01 模式边界）：
+        * True  —— 正式审计路径：重复 bar_index/NaN 收益/重复 pred_time/
+                   未声明资产一律阻断（fail-closed）；
+        * False —— 历史兼容路径：记 Notice 继续（默认，行为与 v1.0 一致，
+                   但不得用于正式 D 门验收——CLI 正式路径必须显式传 True）。
+        """
         d = Path(directory)
         missing = [f for f in PREREG.required_files if not (d / f).is_file()]
         if missing:
@@ -154,7 +163,7 @@ class Panel:
         cal = pd.read_csv(d / "trading_calendar.csv")["date"]
         meta = pd.read_csv(d / "asset_meta.csv", keep_default_na=False)
         ret = pd.read_csv(d / "returns.csv", keep_default_na=False)
-        return cls(cal, meta, ret, source=str(d), fixture=fixture)
+        return cls(cal, meta, ret, source=str(d), fixture=fixture, strict=strict)
 
     def _build(self, meta: pd.DataFrame, returns: pd.DataFrame,
                *, strict: bool = False) -> tuple[AssetAxis, ...]:

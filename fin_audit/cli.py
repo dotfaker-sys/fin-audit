@@ -69,9 +69,9 @@ def _load_config(path: str | Path) -> tuple[dict, bytes]:
     return cfg, raw
 
 
-def _matrix_from_contract(data_dir: Path) -> tuple[np.ndarray, list[str], dict]:
+def _matrix_from_contract(data_dir: Path, *, strict: bool = False) -> tuple[np.ndarray, list[str], dict]:
     """从离线契约构造贯通夹具矩阵；截断口径显式写进报告，不静默。"""
-    p = pn.Panel.from_dir(data_dir, fixture=True)
+    p = pn.Panel.from_dir(data_dir, fixture=True, strict=strict)
     active = list(p.active())
     cols, ids = [], []
     for a in active:
@@ -93,8 +93,18 @@ def _stage(name: str, status: str, summary: str, **extra) -> dict:
     return dict(name=name, status=status, summary=summary, **extra)
 
 
-def run_verify(config_path: str | Path, out_dir: str | Path) -> dict:
-    """执行完整流水线，返回报告 dict 并落盘 report.json / report.md。"""
+def run_verify(config_path: str | Path, out_dir: str | Path,
+               *, strict: bool = False) -> dict:
+    """执行完整流水线，返回报告 dict 并落盘 report.json / report.md。
+
+    strict（v1.1.0 D2-01 模式边界，用户裁定）：
+    * True  —— 正式审计路径：契约冲突不静默吞（ProtocolContractError 的
+               完整例外清单仍进报告）；Panel 构造走 strict=True，
+               数据完整性违规直接阻断（ValueError → main 返回 rc=2）；
+               strict_mode 写入站 1 note，可观察、可测试。
+    * False —— 历史兼容路径：行为与 v1.0 完全一致（封板契约兼容），
+               但不得用于正式 D 门验收。
+    """
     cfg, cfg_raw = _load_config(config_path)
     data_dir = _resolve_data_dir(str(cfg["data_dir"]))
     out = Path(out_dir)
@@ -112,11 +122,21 @@ def run_verify(config_path: str | Path, out_dir: str | Path) -> dict:
     stages: list[dict] = []
 
     # ---------------- 站 1：D 门数据契约 ----------------
-    cr = dg.validate_protocol_contract(data_dir, strict=False)
+    contract_blocked = False
+    if strict:
+        try:
+            cr = dg.validate_protocol_contract(data_dir, strict=True)
+        except dg.ProtocolContractError as ex:
+            cr = ex.report          # 完整例外清单仍进报告，不静默吞
+            contract_blocked = True
+    else:
+        cr = dg.validate_protocol_contract(data_dir, strict=False)
     stages.append(_stage(
         "d_gate", "PASS" if cr.ok else "EXCEPTION",
         f"冻结字段机器解析 {len(cr.frozen_fields)} 项；例外 {len(cr.exceptions)}；"
-        f"结构性 notice {len(cr.notices)}；fixture={cr.fixture}",
+        f"结构性 notice {len(cr.notices)}；fixture={cr.fixture}"
+        f"；strict_mode={strict}" + ("；正式审计路径契约阻断" if contract_blocked else ""),
+        strict_mode=strict,
         frozen_fields=cr.frozen_fields,
         exceptions=[x.as_schema() for x in cr.exceptions],
         notices=[dict(kind=n.kind, blocking=n.blocking, detail=n.detail)
@@ -139,7 +159,10 @@ def run_verify(config_path: str | Path, out_dir: str | Path) -> dict:
         note="封板件一律 cwd=其目录的独立子进程调用，绝不原地 import"))
 
     # ---------------- 站 3：面板与切分 ----------------
-    pan = pn.Panel.from_dir(data_dir, fixture=True)
+    # strict 模式下数据完整性违规（重复 bar_index/NaN 收益/重复 pred_time/
+    # 未声明资产）直接 raise ValueError → main 捕获 rc=2：正式审计路径
+    # 不静默降级到宽松模式（用户裁定 D2-01）。
+    pan = pn.Panel.from_dir(data_dir, fixture=True, strict=strict)
     cov = pan.coverage_table()
     cmp_id = str(cov.iloc[0]["asset_id"]) if len(cov) else ""
     cmp = pan.compare_with_sealed(cmp_id, t0, t1, e) if cmp_id else {}
@@ -159,7 +182,7 @@ def run_verify(config_path: str | Path, out_dir: str | Path) -> dict:
         note="相等只在该严格对齐夹具成立，不推广为公式验真"))
 
     # ---------------- 站 4：统计读数（双通道物理隔离） ----------------
-    R, ids, minfo = _matrix_from_contract(data_dir)
+    R, ids, minfo = _matrix_from_contract(data_dir, strict=strict)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         dsr = mt.dsr_report(R, n_naive=n_naive, cscv_rows=cscv_rows)
@@ -240,12 +263,14 @@ def main(argv=None) -> int:
     v.add_argument("--out", default=str(Path.cwd() / "fin_audit_report"),
                    help="报告输出目录（默认 ./fin_audit_report）")
     v.add_argument("--strict", action="store_true",
-                   help="v1.1.0 A7: 存在 EXCEPTION 阶段时返回非零退出码 4"
-                        "（默认行为不变：报告生成成功即返回 0，封板契约兼容）")
+                   help="v1.1.0: 正式审计模式——A7 EXCEPTION 阶段返回退出码 4；"
+                        "D2-01 起 Panel/契约走 strict=True（数据完整性违规阻断，"
+                        "strict_mode 可观察）。默认行为不变（历史兼容，"
+                        "但不得用于正式 D 门验收）")
     args = ap.parse_args(argv)
 
     try:
-        rep = run_verify(args.config, args.out)
+        rep = run_verify(args.config, args.out, strict=args.strict)
     except (FileNotFoundError, ValueError, json.JSONDecodeError) as ex:
         print(f"fin-audit: 结构错误: {ex}", file=sys.stderr)
         return 2
