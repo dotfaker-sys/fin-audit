@@ -1,5 +1,5 @@
 F 门公式对拍 — stdout（逐字存档）
-env    : numpy 2.5.5 | pandas 2.3.3 | purgedcv 1.0.4 | arch 7.2.0
+env    : numpy 2.3.5 | pandas 2.3.3 | purgedcv 1.0.4 | arch 7.2.0
 data   : seed=20261204 shape=(10, 240) | best_config=0 SR=0.619416
 本地   : d4_crosscheck.py (seal) + eval_smoke_v11.py (smoke), 公式=F1..F6 待核清单
 
