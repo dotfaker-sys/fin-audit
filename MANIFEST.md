@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 94 条 + 本文件 = 包内 95 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 95 条 + 本文件 = 包内 96 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     94   (+ 本 MANIFEST = 包内 95)
-唯一内容     90
+清单条目     95   (+ 本 MANIFEST = 包内 96)
+唯一内容     91
 同源组       3
-清单总字节   812,432
+清单总字节   818,144
 ```
 
 ## 逐文件清单
@@ -32,16 +32,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/selfcheck/coverage_v1_6_selfcheck.txt` | 6306 | 121 | `120782601b3685d2` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/source_research/result.md` | 53861 | 380 | `f753b8533b6fbb0f` | ② 覆盖度审计 | — |
@@ -60,6 +60,7 @@
 | `03_EXPERIMENTS/h1/h1_findings.md` | 3556 | 52 | `155effb93720c61e` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/h1/h1_montecarlo.py` | 6375 | 125 | `eb80a2a4db19392d` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/h1/h1_prereg.md` | 5299 | 98 | `fd36c4c86aeecac3` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/h1/h1_prereg_v2.md` | 5712 | 89 | `c1bebd2d49c36a34` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/h1/h1_results.txt` | 1765 | 28 | `521c3dc58ccba68e` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/h1/h1_samplesize.py` | 3314 | 83 | `0d7dc7daa2ac3bff` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/h1/h1_samplesize_result.txt` | 815 | 19 | `425cf9de5680db91` | ③ 验证实验 | — |
@@ -116,16 +117,16 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G004** · `ed529148e942ec12` · 3 个路径
+**G001** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G005** · `f7a2a23f2937ffd0` · 2 个路径
+**G002** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G006** · `661967c01a05f851` · 2 个路径
+**G003** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
@@ -174,6 +175,7 @@
 - `03_EXPERIMENTS/h1/h1_findings.md` — `155effb93720c61e4715b2db19188204cd38f7802512bddebc5d3ac353ea2344`
 - `03_EXPERIMENTS/h1/h1_montecarlo.py` — `eb80a2a4db19392d23e94fa64840ea0e99942158526bb75fc9b7c218ba5bc3ae`
 - `03_EXPERIMENTS/h1/h1_prereg.md` — `fd36c4c86aeecac3189b0c83139b05da046a36ea8539666008eb5c035053ed01`
+- `03_EXPERIMENTS/h1/h1_prereg_v2.md` — `c1bebd2d49c36a3452f266786dcab255373f03963e33eac42145af9431e59a29`
 - `03_EXPERIMENTS/h1/h1_results.txt` — `521c3dc58ccba68e53824aba7103ba2b378474bbbc2654ccce10873488a40931`
 - `03_EXPERIMENTS/h1/h1_samplesize.py` — `0d7dc7daa2ac3bff59f61b36194694f1c8b75a449311544f6ec78258f4f7a895`
 - `03_EXPERIMENTS/h1/h1_samplesize_result.txt` — `425cf9de5680db912f76b5fd5cf31629fd0d73971d33cfe41ecee4733d647a53`
