@@ -10,7 +10,8 @@
 - **工具链完工只裁内部一致性**：绿灯不等于公式验真，也不等于真实金融有效性；两扇门只有外部证据能开。
 - **一次升版一次重签**：先全量 `pytest -q` 绿 → 升 `pyproject` 版本 → 重签 `MANIFEST.md`。
 - **合成夹具不冒充真实数据**：`fixture=True` 标记不摘；`env_commit_hash` 读不到记 `UNKNOWN` 并阻塞。
-- **不宣称统计方法创新**：`purgedcv` / `arch` / `rliable` 的统计能力不是本项目原创。
+- **创新与否由预注册实验裁决，不由宣称产生**：现有实现的统计能力（`purgedcv` / `arch` / `rliable`）
+  不是本项目原创；下述候选空白只有跑完预注册实验并得出双向结论后，才能写进论文或 README。
 - **SHA-256 只提供可独立复算的篡改检测**，不提供不可伪造性。
 
 ## v1.0.x — 工程修复（下一批次）
@@ -18,26 +19,58 @@
 | # | 事项 | 现状 | 验收 |
 |---|---|---|---|
 | 1 | `report.py` 空账目漏洞：`verify_hashes({"inputs":{},"artifacts":{}})` 返回 `ok=True, checked=0`，空账目也绿灯 | 已实测复现 | `checked==0` 时必须判 not-ok 或抛错；`test_cli_report.py` 加构造性哨兵 |
-| 2 | GitHub Actions CI：Linux 上锁定 `REQUIREMENTS_LOCKED.txt` 组合跑全量 pytest | 无 CI | 三平台（至少 linux）90 测试全绿；CRLF 断言以行为层归一为准 |
+| 2 | GitHub Actions CI：Linux 上锁定 `REQUIREMENTS_LOCKED.txt` 组合跑全量 pytest | 无 CI | 三平台（至少 linux）全量 pytest 全绿；CRLF 断言以行为层归一为准 |
 | 3 | `REPRODUCE.md` 与 README 的命令在 Linux bash 下逐条过一遍 | Windows 实测过 | 死链/路径错误清零 |
 
-## v1.1 — F 门销案
+## v1.1 — F 门销案（含文献地基扩充）
 
-F1–F6 逐符号对一手原文，当前全部按排期未销：
+F1–F6 逐符号对一手原文，当前全部按排期未销。**前置任务：文献地基扩充**——
+当前锚定的一手原文仅 Bailey 系列 4 篇左右（且 `politis1994.txt` 为空壳），
+逐符号销案前必须按下表补齐（**版权全文不入仓**，只记 URL + 获取渠道 + SHA-256 + 逐符号笔记）：
 
-- F1 PSR 三阶矩口径、F2 DSR 的 N（有效试验数）方向、F3 CSCV λ、
-  F4 RC 全中心化、F5 SPA 重中心化、F6 stationary bootstrap 块长。
-- 原文来源：Bailey et al. 系列论文。**版权全文不入仓**，只记 URL + SHA-256 + 逐符号笔记。
+| F 点 | 公式内容 | 一手原文 |
+|---|---|---|
+| F6 | stationary bootstrap | Politis & Romano (1994), *JASA* |
+| F4 | Reality Check（全中心化） | White (2000), *Econometrica* |
+| F5 | SPA（重中心化） | Hansen (2005), *J. Business & Econ. Statistics* |
+| F1 | PSR 三阶矩口径 | Bailey & López de Prado (2014), *Journal of Portfolio Management*（The Deflated Sharpe Ratio） |
+| F2 | DSR 的 N（有效试验数） | 同上 + Bailey et al. (2014) Pseudo-Mathematics and Financial Charlatanism, *Notices of the AMS* |
+| F3 | CSCV λ / PBO | Bailey, Borwein, López de Prado & Zhu (2015/2017), *Journal of Computational Finance* |
+| H1/e-BH | e-value 与 e-BH 阈值 | Vovk & Wang (2021), *Journal of Machine Learning Research*（e-values）；Ramdas et al. 的 game-theoretic statistics 系列 |
+| 多重检验对照 | haircut Sharpe / t-stat | Harvey & Liu (2015)；Harvey, Liu & Zhu (2016), *Review of Financial Studies* |
+
 - 产出：`F_GATE_SYMBOL_DIFF` 逐符号销案文档；逐项裁定 一致 / 差异已归因 / 不可核。
 - 开门条件：六项全部销案且差异归零 → F 门 `OPEN`；存在未归因差异 → 保持 `NOT_OPEN` 并附差异表。
 
-## v1.2 — H1 实验设计修正
+## v1.2 — 候选空白 A：早停 × e-BH 的 FDR 稳健性（H1 翻案）
 
-- 问题（已入档 `03_EXPERIMENTS/h1/h1_findings.md`）：实验 B 在 2153 次模拟中
-  e-BH 阈值（`1/α=20`）一次未触发（`M_τ≈1.09`）——本轮实际检验的是
-  「财富能否达到阈值」，不是「停止规则是否破坏 FDR」。
-- 修正方向：重新预注册——主判据改为直接检验 τ_BH 触发频率，或调整财富尺度使
-  τ 阈值可达；新预注册先于新脚本落盘；`N*` 重算；旧结果只作设计依据，不偷偷重跑。
+**这是当前最接近可证伪 GAP 的候选**，来源是 H1 首轮实验的设计缺陷（已入档
+`03_EXPERIMENTS/h1/h1_findings.md`）：
+
+- 缺陷：实验 B 的财富尺度 `M_τ≈1.09`，e-BH 阈值 `1/α=20`，2153 次模拟一次未触发
+  ——实际检验的是「财富能否达到阈值」，命题「停止规则是否破坏 FDR」**根本没被检验**。
+- 待检验命题（覆盖度审计未发现已有研究直接回答）：**序贯早停规则 S 下，
+  停止时刻的 e-value 输入 e-BH 拒绝集，实际 FDR 是否仍 ≤ α？**
+  （e-BH 的 FDR 证明在固定样本下成立；`ebh.py` docstring 已声明不宣称 anytime-valid
+  ——停止后的 M_τ 是否仍是有效 e-value，即为空白所在。）
+- 预注册要点（新预注册先于新脚本落盘）：
+  1. 主判据改为**直接统计 FDR**（V/R 的实测拒绝率，Clopper–Pearson 区间是否覆盖 α+Δ_min），
+     废弃「财富达标率」判据；
+  2. 停止规则显式参数化三档：固定 N / 中途随机停 / 上偏信息早停（最不利情形）；
+  3. 若 FDR 失真 → 检验 anytime-valid e-process（betting / conformal 型）能否恢复控制
+     ——两条路线都是可发表结论；
+  4. `N*` 按 FDR 判据重算；旧结果只作设计依据，不偷偷重跑。
+
+## v1.3 — 候选空白 B：金融重尾回报下 rliable 聚合的 CI 覆盖率校准
+
+- 背景：`aggregate.py` 把 rliable（Agarwal et al. 2021，RL benchmark 工具）的
+  IQM + 分层 bootstrap 搬到跨种子回测评估——这个跨领域搬运本身没人检验过：
+  其 CI 覆盖率论证基于 RL 得分分布，**金融日回报是重尾 + 自相关**。
+- 待检验命题：在 t(3) / GARCH(1,1) 等重尾自相关合成分布下，分层 bootstrap CI 的
+  实测覆盖率 < nominal (1−δ)？
+- 若失真：修正方向为 block bootstrap 替换——即「rliable 的金融适配」，这是
+  适配层内真正的方法贡献；若不失真：null result 同样入档可发表。
+- 依赖：纯仿真，无需真实数据；与 v1.1 的 stationary bootstrap 原文销案共用 F6 工作。
 
 ## v2.0 — D 门真实数据
 
@@ -49,7 +82,14 @@ F1–F6 逐符号对一手原文，当前全部按排期未销：
    走真实数据全链路复跑。
 4. **开门条件**：数据完备 + D1 六项全回传 + 独立环境复跑通过 → D 门 `OPEN`。
 
+## 备选：验收协议方法论论文
+
+S8 哨兵（静默索引错位被 20/20 绿灯盖住）、刺客金丝雀、七笔账、变异电池——
+把这套「回测预注册 / 机器断言验收」流程与真实抓错案例集写成 position paper，
+投 reproducibility / 统计方法论方向。素材现成，写作量大，排 F 门销案之后。
+
 ## 版本序列
 
-`1.0.0`（工程收口，当前）→ `1.0.x` 工程修复 → `1.1` F 门 → `1.2` H1 修正 → `2.0` D 门真实数据。
+`1.0.0`（工程收口，当前）→ `1.0.x` 工程修复 → `1.1` 文献地基 + F 门 →
+`1.2` 候选 A（早停×e-BH）→ `1.3` 候选 B（rliable 校准）→ `2.0` D 门真实数据。
 每步完成以 STATUS.md 记录为准；本文件只写计划，不冒充完成。
