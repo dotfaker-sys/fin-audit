@@ -4,6 +4,7 @@
 
 | 项 | 状态 | 依据 |
 |---|---|---|
+| **H1 v5：真实拒绝集合 + 真实 FDP/Power 分离 + CP 精确区间** | ✅ 本轮完成（E4 根治） | `h1_montecarlo_v5.py`（ebh_reject 返回布尔拒绝矩阵，真实 V 逐 run 定位替换 min 上界；Clopper-Pearson 区间回归预注册口径；e-BH 手算夹具 fail-closed 闭合哨兵第二失效面）。H0all 24 格与 v4 同 seed 逐格一致（断言 diff<1e-9 全过）；H0half 真实 FDP ≤0.0040 + Power 0.961–1.000（v4 的 0.999 上界伪影消失）；主裁决 C\|S3\|G=64 = 0.0000 null result 维持，违规率 CP95 上界 0.0018；erratum 公式展示残留（k·G/α）已留痕更正 |
 | **v1.1.0 A 阶段：外部审查 P0 修复（A1/A2/A5/A7/A8）** | ✅ 本轮完成 | A1 输入契约（splitter 类型/负 e/空轴/NaN-Inf-NaT fail-closed，含 iNaT 哨兵检测）、A2 panel strict 数据完整性（重复 bar_index/NaN 收益/重复 pred_time/未声明资产）、A5 aggregate RNG 全局状态隔离（try/finally 恢复）、A7 CLI `--strict` + EXCEPTION→退出码 4、A8 版本四方同步（`__init__`/`pyproject`/蓝图断言/README）；`tests/test_input_contracts.py` 12 条新增；全量 **105 passed**；MANIFEST 重签 136 条 + 自身 = 137 |
 | **H1 大勘误 E2–E4（v3 作废 → v4 重跑）** | ✅ 已入档 | v3 e-BH 双重公式错误（thr 方向反 + cut 折算错）经 arXiv:2502.08539 定理对齐倒查抓出；v3 全部 FDP 结论作废不回改；v4 全 24 个 H0all 格受控（最高 0.027）与 Theorem 2.4 逐格吻合；主裁决 null result 入档；`h1_erratum_E2_E3_v1.md` + `arxiv_2502_08539_check_v1.md` |
 | **行动清单 07：一键验收 CLI + 确定性审计报告** | ✅ 本轮完成 | `cli.py`（`fin-audit verify` 五站串行）、`report.py`（22 项 SHA-256 账目 + 自检 0 偏差 + 自指边界）、`tests/test_cli_report.py` 15 条；同环境同输入 `report.json`/`report.md` 逐字节一致 |
