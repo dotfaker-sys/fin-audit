@@ -1,0 +1,102 @@
+# F_GATE_SYMBOL_DIFF_v1 — F 门逐符号对拍骨架（v1 · 2026-12-05）
+
+> **定位**：F 门 = 公式逐符号对拍门（本项目公式 vs 一手原文公式），案头工作。
+> **它不是 D 门**：连接真实含退市股行情的是 D 门（v2.0），与本件无门控耦合。
+> **本件是骨架**：只钉死「对拍对象在哪、原文拿到没有、每个符号差在哪一步」，
+> 不改任何代码、不动 `GATE_STATES` 常量、不宣布任何 F 项销案。
+> 上游参照：`F_GATE_SOURCES_v1/F_GATE_PRIMARY_SOURCES.md`（v1, 2026-12-04，包外件）
+> 及其 `sources.json`；本件与其判定口径一致，不重复摘录原文文本。
+
+## 0. 对拍三方登记表
+
+| 方 | 是什么 | 位置 | 状态 |
+|---|---|---|---|
+| 甲：本项目实现 | `fin_audit` 包 + 封板 smoke | `_github_publish`：`fin_audit/metrics.py`、`fin_audit/splitter.py`、`fin_audit/ebh.py`；`01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`（只读导入，字节未改） | 在仓 |
+| 乙：一手原文 | P1–P6 六篇 | `F_GATE_SOURCES_v1/F_GATE_PRIMARY_SOURCES.md` §2 逐字摘录；PDF 字节**全部未落盘**（403） | 摘录层有、字节层无 |
+| 丙：参考实现 | arch 7.2.0 / purgedcv 1.0.4 | `.portable-python/Lib/site-packages/arch/`、`.../site-packages/purgedcv/` | 已安装，仅作实现↔实现对照，**不能替代原文销案** |
+
+**销案标准**（继承 F_GATE_PRIMARY_SOURCES §4）：甲的每个符号与乙的原文逐符号一致，
+且经第四站独立复跑确认；丙只提供旁证。**实现 ↔ 实现一致 ≠ 销案。**
+
+## 1. 逐项对拍清单
+
+### F-C（DSR 输出量语义）— 语义已对原文，数值层 OPEN
+
+- 甲：`metrics.py::DSRReport`（同时暴露 `psr` 与 `dsr_p_value`，禁止模糊字段名）；
+  `smoke.dsr_p = 1 − PSR`（互补 p 值）。
+- 乙：P2 `DSR ≡ PSR(SR₀) = Z[...]`，输出是置信度（0..1）非 p 值。**语义层已对齐**。
+- 丙：`purgedcv.deflated_sharpe_ratio` 返回 PSR 置信度。
+- 缺口：`sealed PSR=0.401761` vs `purgedcv DSR(n=10)=0.403736` 差 ≈0.002，
+  源于 SR₀ 构造不同；原文未规定 purgedcv 的替代基准 ⇒ 数值层不裁定谁对。
+
+### F-D（试验次数 N 定义）— 定义已对原文，口径判断属实现层
+
+- 甲：`metrics.py::dsr_report`（`n_naive` / `n_for_dsr` / `cscv_rows` 三值并列 + 可比性脚注）。
+- 乙：P2 `N = number of independent trials`，`V[{SR̂_n}]` 为 trials 间 SR 方差。**定义层已对齐**。
+- 缺口：`_effective_n` 自相关启发式不是原文概念；「12 高估」是口径判断，原文不裁定。
+
+### F1 / F2（ddof 与矩估计）— 原文取得，待逐符号
+
+- 甲：`metrics.py::ddof_declaration`（`sharpe_ddof=1, moment_ddof=0, consistent=False`
+  显式声明）；`psr_moment_sensitivity`；封板 `eval_smoke_v11.py::sharpe/skew_kurt`。
+- 乙：P1 附录 Python 已摘录（`stats[2]/stats[3]` 是传入的偏度/峰度，正文未写 ddof；
+  `γ₄` 为 Pearson 峰度，正态=3）。
+- 待办 A1：P1 附录代码与封板件逐行对表（`psr_z` 的 `n−1` 用法逐符号核）。
+- 待办 A2：确认 P1 渐近方差 `/n` 与本项目 `var_sharpe_ddof=1` 的对拍结论落盘。
+
+### F3（PBO / CSCV）— 原文取得，λ 定义仍 OPEN
+
+- 甲：`metrics.py::pbo_report`（S=4 默认）、`cpcv_folds`；`T%S` 余数告警显式化截断。
+- 乙：P4 已摘录（S 偶数、块 (T/S × N)、组合数 C(S,S/2)、`ω̄=r̄/(N+1)`、logit）。
+- 待办 A3：封板 `λ=(N−pos)/(N+1)` 与原文 `λ_c = ln(ω̄/(1−ω̄))` 逐符号对表。
+- 待办 A4：S 偶数强制缺失 → 若对拍属实，属实现改进项，走版本升级不改封板件。
+- 待办 A5：purgedcv CSCV 聚合口径核对（仅旁证）。
+
+### F-A（purge / embargo）— NOT_OPEN（原文层缺口）
+
+- 甲：`splitter.py::purge_split` / `SplitConfig`（`interval` ∈ closed/half_open、
+  `embargo_anchor` ∈ max_eval_time/test_fold_end；d4 默认口径逐元素等价）。
+- 乙：P4 全文无 `purge/embargo`；契约出自 López de Prado《AFML》书，**公开 PDF 未取得**。
+- 状态：只有实现↔实现证据（`tests/test_splitter_equivalence.py`），无原文可裁，维持 NOT_OPEN。
+
+### F4 / F5 / F6（SPA 三档）— **原文全文已取得（2026-12-05），逐符号对拍可开工**
+
+- **原文落盘**：Hansen (2005) JBES 23(4) 365–380 全文 PDF，
+  来源 `https://bashtage.github.io/kevinsheppard.com/files/teaching/mfe/advanced-econometrics/Hansen.pdf`
+  （Kevin Sheppard——arch 库作者本人——网站镜像；页眉为 JBES October 2005 排版版）。
+  SHA-256 `fb5ada1987f86b1f07d721d6fb1707cf9029c1fa0271d5532dfb791ff8790761`，
+  382,192 字节，16 页；全文文本已提取至包外 `F_GATE_SOURCES_v1/hansen2005_spa.txt`。
+- **v1 摘要层判定勘误**（F_GATE_PRIMARY_SOURCES §2.5 / §3 F4–F6 行）：
+  此前写「lower/consistent/upper 不是 Hansen 原文记号」——**全文证伪**。
+  原文 §2.4–Theorem 2 明确使用 `μ̂^l / μ̂^c / μ̂^u` 三档重中心化估计量
+  （`μ̂^l_k ≡ min(d̄_k, 0)`、`μ̂^u_k = 0`，且 `μ̂^l ≤ μ̂^c ≤ μ̂^u`）与
+  `F^l_n ≤ F^c_n ≤ F^u_n` 分布包络，并称其为 "upper and lower bound for the
+  distribution F_c"。arch 的 lower/consistent/upper 三档命名**正对原文 l/c/u**，
+  三档对齐从「实现 ↔ 实现」升级为「实现 ↔ 原文记号层」。
+- 甲：`metrics.py::spa_report` / `SPAReport`（三档 p-value）；丙：arch/bootstrap.py
+  stationary bootstrap（版本 7.2.0 已钉）。
+- **原文关键公式（逐字摘自全文提取文本）**：
+  - F4 统计量：`T^SPA_n ≡ max[max_{k=1..m} n^{1/2} d̄_k / ω̂_k, 0]`，
+    `ω̂²_k` 为 `ω²_k ≡ var(n^{1/2} d̄_k)` 的相合估计（§2.1 推荐项 1）。
+  - F5 重中心化：`μ̂^c_k = d̄_k · 1{n^{1/2} d̄_k/ω̂_k ≤ −√(2 log log n)}`（§2.1 推荐项 2；
+    §2.4 注明 √(2 log log n) 是能捕捉全部 µ_k=0 备择的最慢速率）。
+  - F6 bootstrap：stationary bootstrap of Politis & Romano (1994)，块长几何分布
+    参数 `q ∈ (0, 1]`，B 次重采样须大到结果对抽样不敏感（§3 开篇）。
+- 待办 A6a：本项目 `spa_report` 的 studentization 与原文 `T^SPA_n` 逐符号对表
+  （含 ω̂ 的估计方式、`max(·,0)` 截断位置）。
+- 待办 A6b：三档 p-value 的 `μ̂` 实现与原文 `μ̂^l/μ̂^c/μ̂^u` 逐符号对表。
+- 待办 A6c：stationary bootstrap 的 q 默认值、随机数流、B 与原文 §3 及 arch 实现三方对表。
+
+## 2. 原文层缺口清单（谁挡着销案）
+
+| 缺口 | 挡住哪些项 | 解法 |
+|---|---|---|
+| P1/P2/P4 PDF 字节未落盘（403） | F1/F2/F3 的字节级复核 | 第四站按 §1 URL 自行下载 + 独立复算 SHA-256 |
+| ~~P5 Hansen postprint 全文未取得~~ | ~~F4/F5/F6 全部~~ | **已解决（2026-12-05）**：Sheppard 镜像全文 PDF 落盘，SHA-256 已记录 |
+| AFML 书章节无公开 PDF | F-A 全部 | 图书实体/合法电子版，暂无技术通道 |
+
+## 3. 本轮增量与不变项
+
+- **增量**：本骨架把「对拍对象三方登记」与「每项缺哪一步」钉死成可执行清单（A1–A6）。
+- **不变项**：F 门整体状态仍 `NOT_OPEN`（`report.py::GATE_STATES` 一字未动）；
+  无任何 F 项销案；封板件字节未改；`FINAL_DELIVERY_v7.zip` 指纹不变。
