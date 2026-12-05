@@ -12,8 +12,8 @@
 |---|---|
 | 有没有发现足以支撑新方法论文的研究空白？ | **没有**。九类成熟方法逐项核对后，没有确认出一个可证伪的 GAP |
 | 那还做不做？ | **做，但换定位**：不宣称方法创新，定位为「金融回测统计有效性评估工具 / 现成方法的严格适配层」 |
-| H1（序贯检验 filtration 缺口）怎么样了？ | 单流数学机制**机器复现**；但在预注册的全 H₀ 多流实验里 FDR **被强证伪**（`U=0.0017 ≪ α=0.05`）⇒ 停止创新叙事 |
-| 公式实现写对了吗？ | **未销案**。与 `purgedcv 1.0.4` / `arch 9.0.0` 对拍后，差异全部归「口径待核」，F1–F6 仍等一手原文 |
+| H1（序贯检验 filtration 缺口）怎么样了？ | 单流数学机制**机器复现**；指定配置下 R>0 频率未超标（`U=0.0017`），且实验 B 的 e-BH 阈值 2153 次一次未触发——实际检验的是「财富能否达到阈值」而非「停止规则是否破坏 FDR」（见 `03_EXPERIMENTS/h1/h1_findings.md`）⇒ 停止创新叙事 |
+| 公式实现写对了吗？ | **未销案**。与 `purgedcv 1.0.4` / `arch 7.2.0`（锁定组合）对拍后，差异全部归「口径待核」，F1–F6 仍等一手原文 |
 | 上真数据了吗？ | **没有**。行情 API 被拒（403），D 门 BLOCKED；含退市股的 universe 需要机构库 |
 | 训练模型 / 接 API / 买 GPU 了吗？ | **都没有** |
 | 工具链做完了吗？ | **做完了（v1.0.0）**，但**验收没完成**：F 门 / D 门仍关着 |
@@ -22,7 +22,7 @@
 
 ---
 
-## 包里五块，按这个顺序看
+## 包里四块，按这个顺序看
 
 > **v2 增量（阶段一止血）**：包根新增 `pyproject.toml` 与 `fin_audit/`（路径解析唯一真源）。
 > `03_EXPERIMENTS/` 的 5 个脚本已解除 `_verify_unzip/...` 硬编码与 CWD 依赖，
@@ -36,7 +36,7 @@
 > PBO 余数告警 / CPCV）、`tests/test_metrics_alignment.py`（19 条）、
 > `03_EXPERIMENTS/f_gate/implementation_alignment.md`（实现差异声明表）、
 > `fin_audit_blueprint_rev2.html`（当前状态）、`PATCH_NOTES_v4.md`（含 ⑧ 号账）。
-> **`pyproject` 已正式升 `0.2.0`**；v0.3.0 以后未动。`rev1` 保留为不可变快照。
+> **`pyproject` 当时升 `0.2.0`**（后续 v5/v6/v7 依次升至 `1.0.0`，见下）。
 >
 > **v5 增量（行动清单 04 完成 / v0.3.0）**：`fin_audit/prereg.py`（预注册阈值）、
 > `fin_audit/panel.py`（多资产不等长面板 + 双口径覆盖率 + append-only kill_ledger）、
@@ -90,11 +90,10 @@
 - `d_gate/`：真实行情阻塞证据、FinRL-Meta 一手 README、合成适配冒烟、`exception schema v2` 空模板
 - `STEP2_REPORT.md`：一页总报告
 
-### ④ `04_DELIVERY_HISTORY/` — 交付史与可复算
-三个历史 zip 原件（字节留档）+ 五个 `_build_v*.py`（每一代 `coverage.md` 是怎么改出来的，可重跑）。
-
-### ⑤ `05_FLAT_WORKING_COPIES/` — 沙盒工作副本
-所有顶层散落文件的逐字副本。**与 ①–③ 逐字节同源**，保留用于独立复算；`MANIFEST.md` 的同源分组表列清了谁和谁相同。
+### ④ `04_DELIVERY_HISTORY/` — 交付史与账目
+`rl_finance_audit_archive.zip`（封板件 0 改动对拍基准，`guards.sealed_hashes_unchanged` 依赖）
++ 七份 `PATCH_NOTES_v*.md` 逐代修订账目。
+（另两个非对拍 zip 与 `build_scripts/` 已于 2026-12-05 瘦身删除，原件见 git 历史 commit `bbf310b`。）
 
 ---
 
@@ -141,11 +140,11 @@ cd ../d_gate && python3 d_gate_adaptation.py     # 注意：合成轴，不是�
   `env_commit_hash` 全部留空，不填假值；夹具记录带 `fixture=True` 且 hash 读不到记 `UNKNOWN`
 - ⚠️ ⑦ 号账（发布层哈希 `0b5d902c…` ≠ 送达 `ed529148…`）**在案未销**；`v1.3→v1.4` 的 `408=408` 仍仅单方证据
 - ⚠️ `coverage_v1_6.md` 的 H1 仍是 **UNCERTAIN / 整份不签字**；打包不是盖章
-- ⚠️ **升级计划状态**：`fin_audit_blueprint_rev1.html` 是 v3 时点**不可变快照**；
-  `fin_audit_blueprint_rev5.html` 才是当前状态（1.0.0）；五者都不是已实现清单，
-  `tests/test_blueprint_claims.py` 把「计划不许冒充实现」「四快照指纹不可变」
+- ⚠️ **升级计划状态**：计划由 `ROADMAP.md` 承接（原 `fin_audit_blueprint_rev1–rev5.html`
+  已于 2026-12-05 瘦身删除，原件见 git 历史 commit `bbf310b`）；
+  `tests/test_blueprint_claims.py` 把「计划不许冒充实现」
   与「05 真实 D 门不得冒充完成 / 两扇门一扇都没开」铸成机器断言
-- ⚠️ **交付代际**：`04_DELIVERY_HISTORY/` 里三个历史 zip 是**字节留档（旧版）**，其中脚本仍含硬编码路径；
+- ⚠️ **交付代际**：`04_DELIVERY_HISTORY/` 只保留 `rl_finance_audit_archive.zip` 对拍基准；
   以 `03_EXPERIMENTS/` 的 v2 修后版为准，差异清单见 `04_DELIVERY_HISTORY/PATCH_NOTES_v2.md`
 
 **最难的一步仍没发生**：`单流 stopped e-value 失效 ⇏ 全 H₀ 多流 FDR 超标`。包是给别人复核用的，不是给结论用的。

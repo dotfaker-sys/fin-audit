@@ -33,14 +33,15 @@ def test_sealed_py_bytes_unchanged():
     ok, bad = guards.sealed_hashes_unchanged()
     assert ok, "封板件被改动: " + "; ".join(bad)
 
-def test_history_zips_independently_openable():
+def test_history_zip_openable():
+    """rl_finance_audit_archive.zip 是封板件 0 改动对拍基准（guards.sealed_hashes_unchanged）。
+
+    2026-12-05 瘦身：coverage_audit_bundle / step2_evidence_bundle 两个纯打包冗余 zip
+    已删除（原件见 git 历史 commit bbf310b），对拍基准单独保留。
+    """
     d = repo_root() / "04_DELIVERY_HISTORY"
-    expect = {"rl_finance_audit_archive.zip": 22,
-              "coverage_audit_bundle.zip": 16,
-              "step2_evidence_bundle.zip": 17}
-    for n, k in expect.items():
-        z = zipfile.ZipFile(io.BytesIO((d / n).read_bytes()))
-        assert z.testzip() is None and len(z.namelist()) == k
+    z = zipfile.ZipFile(io.BytesIO((d / "rl_finance_audit_archive.zip").read_bytes()))
+    assert z.testzip() is None and len(z.namelist()) == 22
 
 def test_third_party_deps_present():
     """F 门对拍依赖显式预检：缺了就报清楚，不静默 skip、不吞 ImportError。"""

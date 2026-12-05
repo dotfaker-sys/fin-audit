@@ -32,12 +32,16 @@ fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out /t
 |---|---|
 | `fin_audit/` | 12 个模块：路径解析、切分、口径对齐、预注册阈值、面板、D 门、多种子聚合、e-BH、CLI、报告 |
 | `tests/` | 8 个测试文件；同环境同输入可全绿，跨环境以行为层对拍为准 |
+| `tools/` | `build_manifest.py`：MANIFEST 机器生成器（公开复算） |
 | `01_SEALED_PROTOCOL/` | 封板协议、切分门禁、变异电池、两代冒烟、哈希梯子 |
-| `02_COVERAGE_AUDIT/` | 覆盖度审计 v1.1–v1.6（当前 v1.6 整份未签字，H1=UNCERTAIN） |
+| `02_COVERAGE_AUDIT/` | 覆盖度审计（当前 v1.6 整份未签字，H1=UNCERTAIN；旧代际见 git 历史） |
 | `03_EXPERIMENTS/` | H1 Monte Carlo、F 门对拍、D 门阻塞证据、合成夹具 |
-| `04_DELIVERY_HISTORY/` | 三个历史 zip 原件 + 逐代构建/修订脚本 + PATCH_NOTES |
-| `05_FLAT_WORKING_COPIES/` | 顶层散落文件的平铺副本，用于独立复算 |
-| `MANIFEST.md` | 全量逐文件哈希（158 条 + 自身 = 159） |
+| `04_DELIVERY_HISTORY/` | 封板件 0 改动对拍基准 zip + 逐代 PATCH_NOTES |
+| `ROADMAP.md` | 升级计划（v1.0.x 工程修复 → F 门 → H1 修正 → D 门真实数据） |
+| `MANIFEST.md` | 全量逐文件哈希（94 条 + 自身 = 95；生成器在 `tools/`） |
+
+> **2026-12-05 瘦身**：蓝图 HTML ×5、平铺副本目录、构建脚本、两个非对拍 zip、
+> coverage 旧代际共 66 文件已删除，原件见 git 历史 commit `bbf310b`（不改写历史）。
 
 ## 四个工程里程碑
 

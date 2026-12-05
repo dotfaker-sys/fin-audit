@@ -125,7 +125,8 @@ python3 03_EXPERIMENTS/d_gate/d_gate_adaptation.py     # 合成轴，不是真�
 
 `d_gate_status.md` 列了三个必须等 D1 真数据才能裁的边界；`exception schema v2` 模板字段全部留空。
 
-## ⑤ 覆盖度代际复算
+## ⑤ 覆盖度代际
 
-`04_DELIVERY_HISTORY/build_scripts/_build_v12.py … _build_v16.py` 是每一代 `coverage.md` 的构建脚本，
-配合 `02_COVERAGE_AUDIT/selfcheck/` 的行号锚点与剥离对拍读数，可逐代独立复核改动范围。
+`02_COVERAGE_AUDIT/coverage_v1_6.md` 为当前审计态（整份暂不签字，H1=UNCERTAIN）。
+旧代际（v1.1–v1.5）与其构建脚本已于 2026-12-05 瘦身删除，逐代修订轨迹见
+`04_DELIVERY_HISTORY/PATCH_NOTES_v*.md`，文件原件见 git 历史 commit `bbf310b`。
