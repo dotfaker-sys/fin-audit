@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dotfaker-sys/fin-audit/schemas/data_provenance/v2",
+  "title": "FIN-AUDIT 数据溯源记录 (data_provenance/v2)",
+  "description": "D2-01 数据溯源规范。目标：第三方能够从原始快照追溯到最终收益序列。核心纪律：(1) 逐资产记录来源，不得整个数据集共用一个来源声明；(2) 无法确认的历史来源必须记 UNKNOWN，禁止事后猜测补全；(3) 快照文件必须带 SHA-256，与 MANIFEST 同级可验证；(4) 本 schema 只记录事实与来源状态，不记录任何对来源的推断。v1 处置：v1 快照缓存读取后来源被统一覆盖为 'cache'，原始获取历史不可恢复——v2 provenance 中这批快照的 source 一律 UNKNOWN + source_verifiable=false，不得写成 eastmoney/sina。",
+  "type": "object",
+  "required": ["schema", "created_at", "prereg_ref", "dataset", "assets"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "fin_audit_data_provenance/v2" },
+    "created_at": { "type": "string", "format": "date", "description": "provenance 文件生成日期（ISO 8601）。生成后追加式维护，历史条目不回改。" },
+    "prereg_ref": { "type": "string", "description": "引用的预注册文档及版本，如 'D_GATE_V2_PREREG.md@2026-12-05'" },
+    "dataset": {
+      "type": "object",
+      "required": ["window", "adjust_method", "price_unit", "return_calc", "corporate_actions", "transform_steps"],
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "string", "format": "date" },
+          "description": "数据时间窗 [start, end]，闭区间"
+        },
+        "adjust_method": {
+          "enum": ["qfq", "hfq", "none", "UNKNOWN"],
+          "description": "复权方式。UNKNOWN 仅当原始快照未记录且不可核实"
+        },
+        "price_unit": {
+          "enum": ["CNY", "HKD", "USD", "points", "UNKNOWN"]
+        },
+        "return_calc": {
+          "enum": ["close_to_close"],
+          "description": "收益计算口径，冻结为收盘-收盘（D_GATE_V2_PREREG.md §1）。新增口径须扩展枚举并出预注册新版本"
+        },
+        "corporate_actions": {
+          "type": "string",
+          "description": "公司行为处理声明：分红/送转由复权价隐式处理的，须写明 'implicit_in_adjusted_prices'；有手工叠加的必须逐步列明（禁止与复权双重计入）"
+        },
+        "transform_steps": {
+          "type": "array",
+          "description": "清洗/转换/合并/缺失处理步骤，按执行顺序。第三方据此从原始快照复算收益序列",
+          "items": {
+            "type": "object",
+            "required": ["step", "operation", "input", "output"],
+            "additionalProperties": false,
+            "properties": {
+              "step": { "type": "integer", "minimum": 1 },
+              "operation": {
+                "enum": ["column_rename", "column_selection", "date_parse", "date_filter",
+                         "merge_align", "return_compute", "missing_state_assign",
+                         "termination_settlement", "dedup_check", "hash_verify", "other"]
+              },
+              "input": { "type": "string" },
+              "output": { "type": "string" },
+              "params": { "type": "object", "description": "操作参数；缺省处理参数必须显式写出" },
+              "script": { "type": "string", "description": "执行该步骤的脚本路径（仓库内相对路径）" }
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "description": "逐资产溯源条目。每个资产的来源独立记录",
+      "items": {
+        "type": "object",
+        "required": ["symbol", "market", "source", "source_verifiable", "interface_name",
+                     "fetch_date", "file", "file_sha256", "fields_mapping", "date_range"],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": { "type": "string", "pattern": "^[0-9]{6}$|^UNKNOWN$", "description": "证券代码；A 股 6 位数字" },
+          "name": { "type": "string" },
+          "market": { "enum": ["SSE", "SZSE", "BSE", "HKEX", "UNKNOWN"] },
+          "source": {
+            "type": "string",
+            "description": "数据提供方与接口的复合标识，如 'eastmoney.push2'、'sina.finance'。无法确认时必须且只能写 'UNKNOWN'——不写成'可能是 eastmoney'，不写'cache'（cache 不是来源，是缓存状态）"
+          },
+          "source_verifiable": {
+            "type": "boolean",
+            "description": "来源是否有可核验证据（获取日志/请求记录/接口响应存根）。false 时 source 应为 UNKNOWN，且该资产数据不得用于'来源已核实'类声明"
+          },
+          "interface_name": {
+            "type": "string",
+            "description": "接口名称，如 'akshare.stock_zh_a_hist_em'。UNKNOWN 时写 'UNKNOWN'"
+          },
+          "interface_version": {
+            "type": "string",
+            "description": "接口/库版本（如 akshare 版本号）。UNKNOWN 时写 'UNKNOWN'"
+          },
+          "fetch_date": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "原始获取时间。缓存复用且获取时间不可恢复时写 null 并在 notes 说明"
+          },
+          "file": { "type": "string", "description": "原始快照文件路径（仓库内相对路径）" },
+          "file_sha256": {
+            "type": "string", "pattern": "^[0-9a-f]{64}$",
+            "description": "快照文件完整 SHA-256。数据文件被替换时此哈希验证失败（构造性测试 D2-T10）"
+          },
+          "rows": { "type": "integer", "minimum": 0 },
+          "date_range": {
+            "type": "array", "minItems": 2, "maxItems": 2,
+            "items": { "type": "string", "format": "date" },
+            "description": "该资产快照实际覆盖的日期范围（可能短于 dataset.window，如退市股）"
+          },
+          "fields_mapping": {
+            "type": "object",
+            "description": "原始字段 → 标准字段映射，如 {'收盘': 'close', '日期': 'date'}。空映射仅当快照即标准格式",
+            "additionalProperties": { "type": "string" }
+          },
+          "lifecycle_ref": {
+            "type": "string",
+            "description": "指向证券生命周期主表（D2-02）中该资产的条目标识；主表未建时写 'PENDING_D2_02'"
+          },
+          "notes": { "type": "string", "description": "补充事实。只写事实，不写推断" }
+        }
+      }
+    },
+    "unknown_policy": {
+      "type": "object",
+      "required": ["statement"],
+      "additionalProperties": false,
+      "properties": {
+        "statement": {
+          "const": "UNKNOWN 表示来源无法核实。UNKNOWN 条目不得事后猜测补全；新建 provenance 文件不得把未知历史变成已知历史。含 UNKNOWN 来源资产的结果必须整体标注'来源未核实'。",
+          "description": "政策声明为固定文本，防止实现层软化措辞"
+        },
+        "unknown_count": { "type": "integer", "minimum": 0, "description": "assets 中 source=UNKNOWN 的条目数（冗余校验字段，须与实际一致）" }
+      }
+    }
+  }
+}
