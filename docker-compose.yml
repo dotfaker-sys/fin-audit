@@ -1,0 +1,26 @@
+# fin-audit 硬化部署（round-15，用户规范第 4 条）
+# 批处理型服务：跑完即出报告；无端口、无常驻。
+# 硬化：rootfs 只读 + /tmp、/data/tmp 用 tmpfs + 丢弃全部 Linux capabilities +
+#       禁止提权。非 root 由镜像内 appuser 保证。
+# 门纪律不变：容器内绿灯只裁内部一致性，不开 F/D 任何一扇门。
+services:
+  fin-audit:
+    build: .
+    image: fin-audit:latest
+    read_only: true
+    tmpfs:
+      - /tmp:rw,size=64m
+      - /data/tmp:rw,size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      # 报告持久化：命名卷首挂载时自动继承镜像内 appuser 属主（非 root 友好）
+      - fin-audit-out:/data/out
+    # 默认命令 = 构建期 smoke 同款：cli_fixture 五站，报告落 /data/out
+    # 覆盖示例：docker compose run --rm fin-audit verify --config <你的配置> --out /data/out
+    command: ["verify", "--config", "03_EXPERIMENTS/cli_fixture/verify_config.json", "--out", "/data/out"]
+
+volumes:
+  fin-audit-out:

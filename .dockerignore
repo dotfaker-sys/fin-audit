@@ -1,9 +1,30 @@
+# fin-audit 镜像构建排除（round-15）
+# 原则：运行时读不到的本地态不入镜像；仓库内容（含封板件/实验工件/交付史）完整。
+# 版控与本地工具链
 .git
-.pytest_cache
+.github
+.gitignore
+.portable-python
+.venv
+venv
 __pycache__
-*.pyc
-fin_audit.egg-info
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.egg-info
+build
+dist
+
+# 运行输出（交付台账不收，镜像也不收——MANIFEST 与镜像内容保持一致）
 fa_out*
 verify_out*
 fin_audit_report
 ci_out
+web_jobs
+data
+
+# Docker 自身文件（避免构建上下文自包含）
+Dockerfile
+docker-compose.yml
+.dockerignore
