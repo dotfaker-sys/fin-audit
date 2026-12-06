@@ -22,8 +22,9 @@ BINARY_SUFFIX = {".zip", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf"}
 SKIP_PARTS = {".git", ".pytest_cache", "__pycache__"}
 SKIP_DIRS = {"fin_audit.egg-info", "build", "dist"}
 # 运行输出目录（.gitignore 同步排除）：CLI 跑批产物不入交付清单，
-# 否则 MANIFEST（=交付包台账）与 git 包内容不一致（D2-03 实测教训）
-SKIP_PREFIXES = ("verify_out", "fa_out", "fin_audit_report")
+# 否则 MANIFEST（=交付包台账）与 git 包内容不一致（D2-03 实测教训；
+# round-14 追加 web_jobs——同一教训的 web 路径复发）
+SKIP_PREFIXES = ("verify_out", "fa_out", "fin_audit_report", "ci_out", "web_jobs")
 
 LINE_OF_RULES = [
     ("01_SEALED_PROTOCOL/", "① 协议封板"),
