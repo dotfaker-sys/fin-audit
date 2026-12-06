@@ -1,13 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Card, Col, Row, Statistic, Table, Typography } from "antd";
+import { Alert, Button, Card, Col, Row, Statistic, Table, Typography } from "antd";
+import { ReloadOutlined } from "@ant-design/icons";
 import { api } from "../api/client";
 import { GateBadge } from "../components/ui";
 
 const { Text } = Typography;
 
 export default function Dashboard() {
-  const { data: runs, isLoading } = useQuery({ queryKey: ["runs"], queryFn: () => api.runs() });
+  const { data: runs, isLoading, isError, refetch } = useQuery({
+    queryKey: ["runs"], queryFn: () => api.runs(), retry: 2,
+  });
   const { data: count } = useQuery({ queryKey: ["runsCount"], queryFn: () => api.runCount() });
   const { data: health } = useQuery({ queryKey: ["health"], queryFn: () => api.health() });
   const last = runs?.[0];
@@ -94,6 +97,11 @@ export default function Dashboard() {
         <span>审计历史 <span style={{ fontSize: 10, color: "#6b7280", fontWeight: 400 }}>
           run_id 由报告内容确定性派生；同输入追加新记录，不覆盖历史</span></span>
       }>
+        {isError && (
+          <Alert type="error" showIcon style={{ marginBottom: 12 }}
+                 message="执行史加载失败（服务器可能刚重启）"
+                 action={<Button size="small" icon={<ReloadOutlined />} onClick={() => refetch()}>重试</Button>} />
+        )}
         <Table
           rowKey="run_id"
           size="small"
