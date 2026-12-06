@@ -1,0 +1,43 @@
+DIND ledger audit — h1_montecarlo_v5 实现级检查（coverage v1.8 D-0′/D-F2 实现层不变量）
+target: h1_montecarlo_v5.py sha256[:16]=7a996730646748f1
+results: h1_results_v5.json sha256[:16]=04642dbb8bc01d5a
+
+[INV1] 账目字段清单（声明清单 == 源码 == 结果 JSON，无未登记/缺失字段）
+  源码记账 dict @ run_cell L209，键数=17
+  源码 == 声明清单（17 基础字段 + 2 条件字段注源）: PASS
+  已提交结果 JSON 格数=32
+  32 格键集 == 声明清单 ⊕ 条件字段: PASS（空账目/漏账目不可能绿灯）
+
+[INV2] 记账纯度（记录 dict 内无 rng；run_cell 的 rng 调用全部在记账构造之前）
+  记录 dict 零违规；run_cell 内 rng 调用 0 处且全部位于记账构造之前: PASS
+
+[D0-1] D-0′ 合规（实现不得出现清单外随机源）
+  全部随机性来自 default_rng(SEED) 派生流；无 legacy random/urandom/time/未播种流: PASS
+
+[D0-2] 随机化停时清点（τ 依赖新 RNG 抽样的规则逐条申报）
+  解析 stopping_tau 分支：规则=['S1', 'S2', 'S3']；rng 依赖=['S2']
+  随机化停时 = ['S2'] 与申报一致: PASS（分类见下）
+  分类读数：
+   - S1（固定 N）/ S3（e-BH 拒绝停止）：τ 为数据的确定性函数 → 落在 coverage v1.8
+     D 节模型覆盖内（D-0′ 方案 A：无清单外随机源，包含关系无条件成立）。
+   - S2（均匀随机停 rng.integers）：τ 依赖新 RNG 抽样 → **随机化停时**，按 D-0′
+     方案 A 落在 D 节模型覆盖**之外**（依赖 U_t 的账目字段对 H_t 不可测——独立性
+     不能替代可测性）；其合法性依据是预注册层的独立性论证（h1_prereg_v3.md [93]：
+     τ 独立于数据，stopped e-value 仍合法），与 D 节模型的适用范围分层如实记账，
+     不互相冒充。主检验格（预注册主裁决 = S3）不受影响；S2 读数仅诊断级。
+     要把 S2 纳入 D 节模型须走方案 B（D-0′ 正文留档条款），未启用前 S2 不进主检验。
+  主检验规则 S3 ∈ 确定性停时集合: PASS
+
+[SENT] 毒丸哨兵（规则引擎自检：记账期 RNG + 未来索引读必须命中，干净字段不得误报）
+  命中 ['bad_future_field', 'bad_rng_field']；ok_field 未误报: PASS（fail-closed，哨兵失灵即 checker 失败）
+
+[LIMITS] 边界（如实）
+  - 本 checker 是辅助审计，不是完备的数据流证明；e-process 向量化更新
+    （eproc_paths）的跨流读检查以场景分类记账：场景 C 的跨流未来泄露
+    （leak[:, g, t] = base[:, g-1, t+1]）是**被测腐败**（Supp.5.5 类型注入，
+    预注册声明），非 D-F1 违规；A/B 场景为无泄露参照。完备性由实验段逐条
+    检查与验收方独立复核承担（对拍须覆盖实现层，不止陈述层）。
+  - v5 结果读数的有效性另见 h1_erratum_E2_E3_v1.md 三层读数分离模板；
+    本 checker 不复跑 Monte Carlo、不重算读数。
+
+verdict: DIND-AUDIT PASS
