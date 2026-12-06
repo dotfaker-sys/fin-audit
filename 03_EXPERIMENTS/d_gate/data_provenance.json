@@ -84,6 +84,19 @@
      "trust_declared_hash": false
     },
     "script": "fin_audit/provenance.py:validate_provenance"
+   },
+   {
+    "step": 7,
+    "operation": "hash_verify",
+    "input": "realdata_snapshot/*.csv 工作副本（CRLF）与 git blob（LF，检出字节）",
+    "output": "file_sha256 统一按检出字节（LF）重算；16 个工作副本重写为 LF 与检出一致",
+    "params": {
+     "basis": "checkout_bytes_lf",
+     "reason": "CI fresh-checkout hash mismatch (run #19); content unchanged",
+     "convention_alignment": "tools/build_manifest.py text-files LF 口径",
+     "corrected_count": 16
+    },
+    "script": "03_EXPERIMENTS/d_gate/provenance_hash_basis_fix.py"
    }
   ]
  },
@@ -98,7 +111,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/000002.csv",
-   "file_sha256": "3816fdb16e2817f9a967548ccb46011b0127e57d1a37fd5013e0fc885de2f7ad",
+   "file_sha256": "986d500ee64db186ef55163d9be6d8ad19b46c1069b4c48816cbafe32102bd8d",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -116,7 +129,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 3816fdb16e2817f9… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "000333",
@@ -128,7 +141,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/000333.csv",
-   "file_sha256": "6b5cf7c49896946cb5ce475f2e6435af3743bceea7790805002f78adca405b08",
+   "file_sha256": "8c0491b66c409a937c37e72313dd7e4df7fd0f59682e6cd2bcc5235e1d5b9609",
    "rows": 571,
    "date_range": [
     "2018-07-02",
@@ -149,7 +162,7 @@
     "换手率": "换手率"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 6b5cf7c49896946c… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "000858",
@@ -161,7 +174,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/000858.csv",
-   "file_sha256": "84f96223be16912d267058197987da40b8deabd407b5d378fbb560c29cb1e5ae",
+   "file_sha256": "18176c77cde36003984fa5f4cfd2ee7415d8b417f628f0f482d843332d7aaa06",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -182,7 +195,7 @@
     "换手率": "换手率"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 84f96223be16912d… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "002415",
@@ -194,7 +207,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/002415.csv",
-   "file_sha256": "976ad7869196124c25e846b128314b12fe0bdde3b842055f44aa8655924f4efd",
+   "file_sha256": "f8f2c754a19eefdb6a4714aea13546bc4872c9ecda150277eeccfa0516dfe53c",
    "rows": 609,
    "date_range": [
     "2018-07-02",
@@ -212,7 +225,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 976ad7869196124c… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "002450",
@@ -224,7 +237,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/002450.csv",
-   "file_sha256": "4a32c5ee8ac8e26e919e17264bba7336ee32e0199c6c2ddf5ef1fa37aa4a3ff5",
+   "file_sha256": "ebfa827ba914793bbc5898e12e07a2b79edaa0be272d9b51af955f06ff57f1cb",
    "rows": 155,
    "date_range": [
     "2018-11-06",
@@ -242,7 +255,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "D2_DELISTING_EVIDENCE_v1.md#002450",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）；快照首日 2018-11-06 为复牌日（2018-06-04 起停牌筹划重组，公司公告一级来源，增补 v3.1 §2）；末日 2019-07-05 为停牌前最后交易日（2019-07-08 起停牌至窗口外退市 2021-05-31）——快照边界均有真实事件对应，无抓取异常嫌疑"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）；快照首日 2018-11-06 为复牌日（2018-06-04 起停牌筹划重组，公司公告一级来源，增补 v3.1 §2）；末日 2019-07-05 为停牌前最后交易日（2019-07-08 起停牌至窗口外退市 2021-05-31）——快照边界均有真实事件对应，无抓取异常嫌疑 round-11 哈希基准更正：原 file_sha256 4a32c5ee8ac8e26e… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "300104",
@@ -254,7 +267,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/300104.csv",
-   "file_sha256": "06e3b3b06d20999236913c751db02fb67e4774bd0ddd1a5af54cfbadf6acb75b",
+   "file_sha256": "c12ecf5cf8730da7925e100034fc6644524f6e578790885fbfb0e8f58a621e3e",
    "rows": 225,
    "date_range": [
     "2018-07-02",
@@ -272,7 +285,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "D2_DELISTING_EVIDENCE_v1.md#300104",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）；快照含退市整理期行情至最后交易日 2020-07-20（收 0.18 元，与 D2_DELISTING_EVIDENCE_v1.md §1 四源交叉一致）；窗口外转板（三板）价格禁入 v2 窗口内收益（前视禁令，增补 v3.1 §1）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）；快照含退市整理期行情至最后交易日 2020-07-20（收 0.18 元，与 D2_DELISTING_EVIDENCE_v1.md §1 四源交叉一致）；窗口外转板（三板）价格禁入 v2 窗口内收益（前视禁令，增补 v3.1 §1） round-11 哈希基准更正：原 file_sha256 06e3b3b06d209992… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "300750",
@@ -284,7 +297,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/300750.csv",
-   "file_sha256": "00c663335d84d04413d682a4faed06a2de513119fdd6c153d84703a00a20f514",
+   "file_sha256": "e424b0f8eee5a9c870e48d638dcc5407b3236f49759ffbde3a972c62037460ba",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -302,7 +315,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 00c663335d84d044… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "600030",
@@ -314,7 +327,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/600030.csv",
-   "file_sha256": "1849b88c05dd1cdf3230bef59770a56505dcacc75f1c965d62be6db5efc91874",
+   "file_sha256": "fcf7e89ee7fd428fd81d2ba2a2788d4232450192382d22787d9ce057935f8c2f",
    "rows": 600,
    "date_range": [
     "2018-07-02",
@@ -332,7 +345,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 1849b88c05dd1cdf… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "600036",
@@ -344,7 +357,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/600036.csv",
-   "file_sha256": "51182df2d2a3cb75dda509cc3211542e91c2a03d2d3b30eb44d8dfd61f47a477",
+   "file_sha256": "5ed34726012ed6f5b6da6d7620bb1c488a4a17e627b793335d1b7733056e2e55",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -365,7 +378,7 @@
     "换手率": "换手率"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 51182df2d2a3cb75… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "600276",
@@ -377,7 +390,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/600276.csv",
-   "file_sha256": "196e2361a08704872c2305ff86894ed50c9d35d7301c5532c32843868a4155c6",
+   "file_sha256": "6e9f5e92ddd74178c44cc7c170639ec3e91594a5610fe52bac927bd153ff6607",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -398,7 +411,7 @@
     "换手率": "换手率"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 196e2361a0870487… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "600519",
@@ -410,7 +423,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/600519.csv",
-   "file_sha256": "3375972fa856449ba404a03187145d9c2400ac1b569738de8765111e408168aa",
+   "file_sha256": "f39bff5f2c6c590535202fdf14e8d019a30e194025f098872042be2c26cdfd2e",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -431,7 +444,7 @@
     "换手率": "换手率"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）；东财源中文列名体系（fields_mapping 见下）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）；东财源中文列名体系（fields_mapping 见下） round-11 哈希基准更正：原 file_sha256 3375972fa856449b… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "600900",
@@ -443,7 +456,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/600900.csv",
-   "file_sha256": "3692e37d69c9c87ce83d7be1bc0c69b106ae3d6f2a2008ec3c2b45d54e1a89f8",
+   "file_sha256": "5fad704b9f8d8f1c11435cce9084a073f0f76c0be25bfa2525c5bc9976619226",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -461,7 +474,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 3692e37d69c9c87c… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "601012",
@@ -473,7 +486,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/601012.csv",
-   "file_sha256": "e1a36d1f23da0e66b5bf9da2bd460c2d5f321a27cf10a684a3dd4b9b713ef252",
+   "file_sha256": "989d8447129877bac438b6c7948d0af8029c6a1c03a7c9bf5b6551698aa4b36c",
    "rows": 605,
    "date_range": [
     "2018-07-02",
@@ -491,7 +504,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 e1a36d1f23da0e66… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "601318",
@@ -503,7 +516,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/601318.csv",
-   "file_sha256": "36b6cd0d873240bdb71d2f38feabf6b0ae61f20b006a1bc0b7b9fce9e6bc3e9b",
+   "file_sha256": "3d8f03ad3f3fd8f697ddfc239ebebf3ec99ea3aa67abd714ebdd31795027d109",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -524,7 +537,7 @@
     "换手率": "换手率"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 36b6cd0d873240bd… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "601398",
@@ -536,7 +549,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/601398.csv",
-   "file_sha256": "eac97fa92f13795c69d8ff558355b8eceb4ec068e3f98154fb218e56a1cdd60f",
+   "file_sha256": "3923e3f4931e31429e5f8d3b33a773fb579d510e53773e430802fe888b1b102f",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -554,7 +567,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 eac97fa92f13795c… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   },
   {
    "symbol": "601888",
@@ -566,7 +579,7 @@
    "interface_version": "UNKNOWN",
    "fetch_date": null,
    "file": "03_EXPERIMENTS/d_gate/realdata_snapshot/601888.csv",
-   "file_sha256": "8344d44dc2004578b02a38e460deb128a8024c4ced1cd65c51206a7957e49097",
+   "file_sha256": "9995884eccbf3266eb3c2a89a6f6e8c51d456ec1e23af4cd44416049f373536d",
    "rows": 611,
    "date_range": [
     "2018-07-02",
@@ -584,7 +597,7 @@
     "turnover": "turnover"
    },
    "lifecycle_ref": "PENDING_D2_02",
-   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN）"
+   "notes": "v1 快照缓存复用，原始获取时间与接口响应记录不可恢复（诚实 UNKNOWN） round-11 哈希基准更正：原 file_sha256 8344d44dc2004578… 按 CRLF 工作副本字节记录（开发机校验自洽、全新检出失配，CI run #19 暴露）；现按检出/git blob 字节（LF）记录，数据内容零变化（仅换行基准）。"
   }
  ],
  "unknown_policy": {
