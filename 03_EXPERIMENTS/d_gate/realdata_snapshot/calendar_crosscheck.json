@@ -1,0 +1,31 @@
+{
+  "sina_window_days": 611,
+  "xshg_window_days": 611,
+  "xshg_source": "exchange-calendars XSHG (independent implementation)",
+  "only_in_sina": [],
+  "only_in_xshg": [],
+  "dual_match": true,
+  "snapshot_union_dates": 611,
+  "snapshot_not_in_calendar": [],
+  "snapshot_subset_of_calendar": true,
+  "assets": [
+    "000002",
+    "000333",
+    "000858",
+    "002415",
+    "002450",
+    "300104",
+    "300750",
+    "600030",
+    "600036",
+    "600276",
+    "600519",
+    "600900",
+    "601012",
+    "601318",
+    "601398",
+    "601888"
+  ],
+  "no_weekend": true,
+  "monotonic": true
+}
