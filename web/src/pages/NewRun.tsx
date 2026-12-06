@@ -75,7 +75,7 @@ export default function NewRun() {
             {csvFile ? <Text code>{csvFile.name}</Text> :
               <Text type="secondary">点击或拖入 CSV — wide（date,资产列…）或 long（asset,date,ret），列名自动识别</Text>}
           </Dragger>
-          <Space style={{ marginTop: 12 }} align="center">
+          <Space style={{ marginTop: 12 }} align="center" wrap>
             <Text type="secondary">eval_lag（执行日滞后交易日数）</Text>
             <InputNumber min={1} max={10} value={evalLag} onChange={(v) => setEvalLag(v ?? 1)} />
             <Button onClick={ingestCsv} disabled={!csvFile || busy}>

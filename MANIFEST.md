@@ -10,7 +10,7 @@
 清单条目     305   (+ 本 MANIFEST = 包内 306)
 唯一内容     301
 同源组       3
-清单总字节   14,008,608
+清单总字节   14,008,613
 ```
 
 ## 逐文件清单
@@ -34,16 +34,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_8.md` | 100240 | 832 | `6a4c1782e9835340` | ② 覆盖度审计 | — |
@@ -315,7 +315,7 @@
 | `web/src/pages/Dashboard.tsx` | 5328 | 113 | `d73858223089651d` | 总览/包根 | — |
 | `web/src/pages/JobDetail.tsx` | 3394 | 78 | `c6ebde129d1af135` | 总览/包根 | — |
 | `web/src/pages/Jobs.tsx` | 2202 | 46 | `b885dea7612b6077` | 总览/包根 | — |
-| `web/src/pages/NewRun.tsx` | 7022 | 147 | `d1500d2213b1e8c8` | 总览/包根 | — |
+| `web/src/pages/NewRun.tsx` | 7027 | 147 | `ed638b3c870dc6c9` | 总览/包根 | — |
 | `web/src/pages/RunDetail.tsx` | 11265 | 220 | `144e87298ed659e6` | 总览/包根 | — |
 | `web/src/pages/Runs.tsx` | 4523 | 94 | `2d114b41f2fcd42c` | 总览/包根 | — |
 | `web/src/vite-env.d.ts` | 38 | 1 | `65996936fbb04291` | 总览/包根 | — |
@@ -327,16 +327,16 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G004** · `ed529148e942ec12` · 3 个路径
+**G001** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G005** · `f7a2a23f2937ffd0` · 2 个路径
+**G002** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G006** · `661967c01a05f851` · 2 个路径
+**G003** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
@@ -640,7 +640,7 @@
 - `web/src/pages/Dashboard.tsx` — `d73858223089651db11fad06a60f52c86e5a8713da3c006a6af1f014d37b0525`
 - `web/src/pages/JobDetail.tsx` — `c6ebde129d1af135cec76103565e441e9b5b82316056a24ade35ab4bb5db602c`
 - `web/src/pages/Jobs.tsx` — `b885dea7612b6077d9435bc6c040faea83054530ca0c738ec876ab0c4bf4b8ad`
-- `web/src/pages/NewRun.tsx` — `d1500d2213b1e8c88a81fc577fdf81c5b8674feb30e04bb9f39878cd73730303`
+- `web/src/pages/NewRun.tsx` — `ed638b3c870dc6c95dbcc109625e812a6524c0dd2086ddf4cd00e3c342de58fd`
 - `web/src/pages/RunDetail.tsx` — `144e87298ed659e64e79dee864dcf252a5e7a6881a95f2f3789922ab5a94ee64`
 - `web/src/pages/Runs.tsx` — `2d114b41f2fcd42c6ac3b6e460d6f89743f2d73c6a5d9396f4b9f8287f710c1c`
 - `web/src/vite-env.d.ts` — `65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5`
