@@ -1,0 +1,73 @@
+{
+ "schema": "fa.fetch-manifest/1.0",
+ "fetched_at_utc": "2026-12-06T08:13:05+00:00",
+ "window": [
+  "2018-07-02",
+  "2020-12-31"
+ ],
+ "count_request": 700,
+ "source": "tencent.ifzq.fqkline",
+ "endpoint_template": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sym},day,{beg},{end},{count},{adj}",
+ "files": [
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_qfq.json",
+   "symbol": "sz000002",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 41115,
+   "sha256": "d7f90c8106570471ba8ab0c72051db0605aa04646ec9e9ad77a5556d55d9092e",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000002,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_hfq.json",
+   "symbol": "sz000002",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 46003,
+   "sha256": "270d99bc627da95548e277139ac4ad9f33f425ceac77acea40bb0b4882947461",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000002,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_raw.json",
+   "symbol": "sz000002",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 41080,
+   "sha256": "50d32032a796dd35f3c6b51e4a3e77e9400408d46f4ecd52d7610d29b469d1bb",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000002,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_qfq.json",
+   "symbol": "sz300104",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 225,
+   "bytes": 15147,
+   "sha256": "c34b6c25e01ebd45cef2807c2464761c047b7bc52c4b3f23b4096acd98855964",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300104,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_hfq.json",
+   "symbol": "sz300104",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 225,
+   "bytes": 16462,
+   "sha256": "f3bdc55f5ccdceafca63d0c31909369563bfa4bcaed3fefc52f37cd9e90c9c0f",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300104,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_raw.json",
+   "symbol": "sz300104",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 225,
+   "bytes": 15112,
+   "sha256": "fa27514901d8420fe2b568809504caa1c86b699c9982edab1950f3378bd95ae6",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300104,day,2018-07-02,2020-12-31,700,"
+  }
+ ]
+}
