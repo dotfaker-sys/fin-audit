@@ -137,6 +137,18 @@ def test_provenance_endpoint(verified_run):
     assert r.json()["fixture"] is False or r.json()["fixture"] is True   # 结构存在，不预设
 
 
+def test_returns_endpoint(verified_run):
+    """展示层数据源：逐资产收益序列（权益/回撤/夏普排名由前端可视化）。"""
+    r = client.get(f"/api/v1/runs/{verified_run['run_id']}/returns")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["rows"] > 0 and len(body["assets"]) >= 1
+    for a in body["assets"]:
+        assert set(a) >= {"asset_id", "dates", "rets"}
+        assert len(a["dates"]) == len(a["rets"])
+        assert all(isinstance(x, float) for x in a["rets"])
+
+
 def test_env_pin_lives_in_package_init():
     """round-16 根因回归钉：env 钉必须在 fin_audit/__init__.py。
 

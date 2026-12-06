@@ -260,6 +260,27 @@ def create_app() -> FastAPI:
     def provenance(rid: str):
         return _load_report(rid)["provenance"]
 
+    @app.get("/api/v1/runs/{rid}/returns")
+    def returns_matrix(rid: str):
+        """展示层专用：契约内的逐资产收益序列（权益曲线/回撤由前端可视化，
+        展示口径算术不构成审计结论——统计裁决仍归五站流水线）。"""
+        import pandas as pd
+        d = run_dir(rid)
+        p = d / "data" / "returns.csv"
+        if not p.is_file():
+            raise HTTPException(404, "该 run 未存档 returns 数据")
+        df = pd.read_csv(p)
+        need = {"asset_id", "pred_time", "ret"}
+        if not need <= set(df.columns):
+            raise HTTPException(400, "returns.csv 缺必需列")
+        assets = []
+        for aid, g in df.groupby("asset_id", sort=True):
+            g = g.sort_values("pred_time")
+            assets.append({"asset_id": str(aid),
+                           "dates": [str(x)[:10] for x in g["pred_time"]],
+                           "rets": [float(x) for x in g["ret"]]})
+        return {"assets": assets, "rows": int(len(df))}
+
     @app.delete("/api/v1/runs/{rid}")
     def delete_run(rid: str, x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=True)

@@ -57,10 +57,18 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export interface AssetReturns {
+  asset_id: string;
+  dates: string[];
+  rets: number[];
+}
+
 export const api = {
   health: () => req<{ service: string; version: string; gates: Record<string, string>; disclaimer: string }>("/health"),
   runs: () => req<RunSummary[]>("/runs"),
   run: (id: string) => req<Report>(`/runs/${id}`),
+  returns: (id: string) =>
+    req<{ assets: AssetReturns[]; rows: number }>(`/runs/${id}/returns`),
   reportMd: async (id: string) => {
     const res = await fetch(`${BASE}/runs/${id}/report.md`, { headers: headers() });
     if (!res.ok) throw new Error(await res.text());
