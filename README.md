@@ -56,11 +56,11 @@ python 03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py   # 四口径实验；C0≡v1
 | `tests/` | 10 个测试文件，130 条；同环境同输入可全绿，跨环境以行为层对拍为准 |
 | `tools/` | `build_manifest.py`：MANIFEST 机器生成器（公开复算） |
 | `01_SEALED_PROTOCOL/` | 封板协议、切分门禁、变异电池、两代冒烟、哈希梯子 |
-| `02_COVERAGE_AUDIT/` | 覆盖度审计（当前 v1.6 整份未签字，H1=UNCERTAIN；旧代际见 git 历史） |
+| `02_COVERAGE_AUDIT/` | 覆盖度审计（当前 v1.8 整份未签字，H1=UNCERTAIN；v1.6 为未送达的内部迭代留档，v1.7 为上一代交付件；更早代际见 git 历史） |
 | `03_EXPERIMENTS/` | H1 Monte Carlo（v5）、F 门对拍、D 门 v2 实验（真实数据四口径敏感性 + 独立复核清单）、真实数据契约与溯源、合成夹具 |
 | `04_DELIVERY_HISTORY/` | 封板件 0 改动对拍基准 zip + 逐代 PATCH_NOTES |
 | `ROADMAP.md` | 升级计划（v1.0.x 工程修复 → F 门 → H1 修正 → D 门真实数据） |
-| `MANIFEST.md` | 全量逐文件哈希（164 条 + 自身 = 165；生成器在 `tools/`；D2-03 更新） |
+| `MANIFEST.md` | 全量逐文件哈希（169 条 + 自身 = 170；生成器在 `tools/`；v1.8 更新） |
 
 > **2026-12-05 瘦身**：蓝图 HTML ×5、平铺副本目录、构建脚本、两个非对拍 zip、
 > coverage 旧代际共 66 文件已删除，原件见 git 历史 commit `bbf310b`（不改写历史）。

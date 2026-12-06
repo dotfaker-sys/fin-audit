@@ -65,8 +65,11 @@ def test_two_gates_still_closed():
 
 
 def test_h1_status_not_upgraded():
-    v = (repo_root() / "02_COVERAGE_AUDIT" / "coverage_v1_6.md").read_text(encoding="utf-8")
-    assert "UNCERTAIN" in v
+    """H1 状态不得升级：当前代际与全部留档历史代际都必须维持 UNCERTAIN。"""
+    for name in ("coverage_v1_8.md", "coverage_v1_7.md", "coverage_v1_6.md"):
+        v = (repo_root() / "02_COVERAGE_AUDIT" / name).read_text(encoding="utf-8")
+        assert "UNCERTAIN" in v, f"{name} 缺少 UNCERTAIN（H1 状态不得升级）"
+        assert "暂不签字" in v or "不签字" in v, f"{name} 缺少不签字声明"
     status = (repo_root() / "STATUS.md").read_text(encoding="utf-8")
     assert "停止创新叙事" in status
 
