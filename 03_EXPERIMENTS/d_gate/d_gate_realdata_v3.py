@@ -70,7 +70,8 @@ def preflight():
     row = df[df["日期"] == "2020-07-20"]
     assert len(row) == 1, "300104 快照缺 2020-07-20 行"
     px = float(row.iloc[0]["close"])
-    assert abs(px - 0.18) <= 0.005, f"settle 绑定校验失败: {px}"
+    px_settle_declared = DELIST_TERM["300104"]["price"]
+    assert abs(px - px_settle_declared) <= 0.005, f"settle 绑定校验失败: {px} vs {px_settle_declared}"
     cal = [l.strip() for l in (SNAP / "trading_calendar_v2_window.txt").read_text().splitlines() if l.strip()]
     xc = json.loads((SNAP / "calendar_crosscheck.json").read_text(encoding="utf-8"))
     assert xc["dual_match"] and xc["snapshot_subset_of_calendar"], "日历双源/子集校验失败"
@@ -135,9 +136,24 @@ def evidence_ref(sym: str, state: str, d: str, row_idx):
 
 
 # ---------------------------------------------------------------- 状态-动作驱动引擎
+def derive_settle_cfg(syms):
+    """结算配置单一来源（round-10 F2/F3 修复）：只能来自 DELIST_DATE + DELIST_TERM，
+    经 lifecycle.termination_semantics 可识别性判定（kind=market_exit 且价格可核验）。
+    返回 {sym: (delist_ts, settle_px)}；引擎不再持有任何资产名/结算价字面量。"""
+    from fin_audit.lifecycle import termination_semantics
+    out = {}
+    for sym, term in DELIST_TERM.items():
+        if not term or sym not in syms:
+            continue
+        sem = termination_semantics(term)
+        if sem["identifiable"] and sem["settlement_kind"] == "market_exit":
+            out[sym] = (pd.Timestamp(DELIST_DATE[sym]), float(term["price"]))
+    return out
+
+
 def run_engine(spec: str, *, cal, closes, quotes, states,
                a1: bool, b1: bool, c1: bool, d1: bool, cn_markdown: bool,
-               collect: bool = False, syms=None):
+               collect: bool = False, syms=None, settle_cfg=None):
     """份额制引擎。腿处理由 (state → treatment_action) 与因素标志唯一决定。
 
     a1  缺失持仓腿冻结（份额保留/资本锁定）；a0=fill-zero（冻结价可退出/进入）
@@ -145,9 +161,11 @@ def run_engine(spec: str, *, cal, closes, quotes, states,
     c1  market_exit 结算；c0=v1 语义（腿冻结不结算）
     d1  无行情不可买卖；d0=无行情按冻结价可交易
     冻结腿锁定 = 无行情且已持有且 (a1 or d1)。"""
-    from fin_audit.lifecycle import (ACT_BLOCKED, DELISTED_UNKNOWN, NORMAL,
-                                     treatment_action)
+    from fin_audit.lifecycle import (ACT_BLOCKED, DELISTED_KNOWN,
+                                     DELISTED_UNKNOWN, NORMAL, treatment_action)
     syms = sorted(STOCKS) if syms is None else sorted(syms)
+    _scfg = derive_settle_cfg(syms) if settle_cfg is None else settle_cfg
+    scfg = {syms.index(s): v for s, v in _scfg.items() if s in syms}  # 引擎内按索引取用
     S, T = len(syms), len(cal)
     cal_ts = pd.DatetimeIndex(cal)
     P = np.full((T, S), np.nan)
@@ -166,7 +184,6 @@ def run_engine(spec: str, *, cal, closes, quotes, states,
     #（负向篡改测试依赖此性质）。计价：有真实行情用 P；冻结用 P_ff。
     Q_eff = np.array([[1 if states[sym][t] == "NORMAL" else 0
                        for sym in syms] for t in range(T)], dtype=bool)
-    delist_ts = {syms.index(s): pd.Timestamp(v) for s, v in DELIST_DATE.items() if s in syms}
     months = cal_ts.to_period("M")
     tradable_at_frozen = not d1          # d0：无行情按冻结价可交易
     exit_frozen = (not a1) and (not d1)  # a0+：fill-zero 退出约定
@@ -220,13 +237,14 @@ def run_engine(spec: str, *, cal, closes, quotes, states,
         leg_val = shares * price_t
         if int(((~Q_eff[t]) & (shares > 0)).sum()) > 0:
             frozen_days += 1
-        # market_exit 结算（c1；结算价绑定校验已在 preflight 完成）
+        # market_exit 结算（c1；结算配置单一来源 = DELIST_DATE + DELIST_TERM，
+        # 经 termination_semantics 可识别性判定——round-10 F2/F3 修复，引擎零资产/零价格字面量）
         settled = np.zeros(S)
         if c1:
-            for j, dd in delist_ts.items():
-                if (cal_ts[t] >= dd and shares[j] > 0 and syms[j] == "300104"
-                            and states[syms[j]][t] == "DELISTED_TERMINATION_KNOWN"):
-                    proceeds = shares[j] * 0.18
+            for j, (dd, spx) in scfg.items():
+                if (cal_ts[t] >= dd and shares[j] > 0
+                        and states[syms[j]][t] == DELISTED_KNOWN):
+                    proceeds = shares[j] * spx
                     cash += proceeds
                     settled[j] = proceeds
                     leg_val[j] = 0.0
@@ -243,7 +261,8 @@ def run_engine(spec: str, *, cal, closes, quotes, states,
         daily[t] = 0.0 if (V_prev is None or V_prev <= 0) else val / V_prev - 1.0
         V_prev = val
 
-        # ---- 逐资产日处理类别（T9 实际执行对拍用） ----
+        # ---- 逐资产日处理类别（T9 实际执行对拍用；round-10 F5 起同时供轨迹 action 列） ----
+        cls_by_j = {}
         for j, sym in enumerate(syms):
             if settled[j] > 0:
                 cls = "settle"
@@ -255,6 +274,7 @@ def run_engine(spec: str, *, cal, closes, quotes, states,
                 cls = "blocked"
             else:
                 cls = "flat"
+            cls_by_j[j] = cls
             if cls != "flat" or states[sym][t] != "NORMAL":
                 cls_log.append((dstr, syms[j], cls))
 
@@ -263,7 +283,7 @@ def run_engine(spec: str, *, cal, closes, quotes, states,
             if collect:
                 for j, sym in enumerate(syms):
                     st = states[sym][t]
-                    traj.append(_traj_row(TRAJ_SCHEMA, sym, dstr, st, "hold_eow",
+                    traj.append(_traj_row(TRAJ_SCHEMA, sym, dstr, st, cls_by_j[j],
                                           P[t, j] if Q[t, j] else np.nan, price_t[j],
                                           shares_before[j], shares[j], cash, cash,
                                           leg_pnl_adj[j],
@@ -275,7 +295,7 @@ def run_engine(spec: str, *, cal, closes, quotes, states,
             if collect:
                 for j, sym in enumerate(syms):
                     st = states[sym][t]
-                    traj.append(_traj_row(TRAJ_SCHEMA, sym, dstr, st, "hold",
+                    traj.append(_traj_row(TRAJ_SCHEMA, sym, dstr, st, cls_by_j[j],
                                           P[t, j] if Q[t, j] else np.nan, price_t[j],
                                           shares_before[j], shares[j], cash, cash,
                                           leg_pnl_adj[j],
@@ -539,7 +559,8 @@ def main() -> int:
             else:
                 fd_v3 = strategy_runs[cal_name][STRAT_SPECS[i2]]["frozen_days"]
             assert fd_v3 == v2_fd, f"v3 {cal_name} frozen_days 不符: {n} {fd_v3} vs {v2_fd}"
-        assert runs["F"]["bench"]["settle_day"] == "2020-07-21", runs["F"]["bench"]["settle_day"]
+        assert runs["F"]["bench"]["settle_day"] == str(DELIST_DATE["300104"]), \
+            runs["F"]["bench"]["settle_day"]
 
     # ---- 基底披露：engine-C0 vs replay-C0 ----
     sub_max = float(np.max(np.abs(np.array([runs["C0e"]["srs"][n] for n in STRAT_NAMES])
@@ -595,7 +616,8 @@ def main() -> int:
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     traj = runs["F"]["bench"]["traj"]
     tdf = pd.DataFrame(traj)
-    tdf.to_csv(HERE / "d_gate_v3_trajectory_F_bench.csv", index=False, encoding="utf-8")
+    tdf.to_csv(HERE / "d_gate_v3_trajectory_F_bench.csv", index=False,
+               encoding="utf-8", lineterminator="\n")
     (HERE / "d_gate_v3_blocked.json").write_text(
         json.dumps(result["blocked"], ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8", newline="\n")
@@ -606,7 +628,7 @@ def main() -> int:
              f"日历 {pf['calendar_days']} 交易日（双源一致）", "",
              "## 回归锚（全部通过）", "",
              "- C0 = replay_v1：逐策略日 SR 与 v1 JSON 差 < 1e-12",
-             "- v3 F/CL/CN ≡ v2 simulate：逐策略 SR 差 < 1e-12；F settle_day = 2020-07-21",
+             f"- v3 F/CL/CN ≡ v2 simulate：逐策略 SR 差 < 1e-12；F settle_day = {DELIST_DATE['300104']}",
              f"- engine-C0 vs replay-C0 基底差异：max |ΔSR| = {sub_max:.3e}（如实披露，见基底披露节）", "",
              "## 状态分布（严格 NORMAL）", "",
              "```", json.dumps(state_counts, ensure_ascii=False, indent=2), "```", "",
@@ -630,10 +652,15 @@ def main() -> int:
                          f"{'Y' if v['estimable'] else 'not estimable'} |")
     lines += ["", "## 口径纪律", "",
               "- F 门 NOT_OPEN；16 快照来源 UNKNOWN 保持 UNKNOWN；本报告统计读数为明确口径，非最终方法验证。",
-              "- 轨迹表：d_gate_v3_trajectory_F_bench.csv（16×611，schema fa.trajectory/1.0）；"
-              "已知限制（v3-critic M3 如实披露）：非调仓日 action 列为 hold/hold_eow，"
-              "状态→动作映射在该类行须经 state 列与处理矩阵间接审计；cash_before==cash_after"
-              "恒等（现金为组合级，逐日链经报告校验）， trajectories 的现金链不可逐行审计。",
+              "- 轨迹表：d_gate_v3_trajectory_F_bench.csv（16×611，schema fa.trajectory/1.0）。"
+              "action 列语义（round-10 F5 修正）：调仓日 = 预注册处理动作（treatment_action）；"
+              "非调仓日/末日 = 实际执行类别（settle/freeze/hold_tradable/flat，与 cls_log 同源）——"
+              "结算事件不再被 hold 掩蔽（修正前全表 settle 行数=0）。"
+              "cash_before==cash_after 恒等（现金为组合级，逐日链经报告校验），"
+              "trajectories 的现金链不可逐行审计（v3-critic M3 限制维持）。",
+              "- 结算配置单一来源（round-10 F2/F3 修复）：结算价与结算时点只能来自 "
+              "DELIST_DATE + DELIST_TERM（经 termination_semantics 可识别性判定），"
+              "引擎零资产名/零结算价字面量；preflight 绑定校验对快照行复核声明价。",
               "- T9 对拍范围：mom5/mom60/rev20 三对（v3-critic M3 扩充）＋错误注入检出。",
               "- BLOCKED 报告：d_gate_v3_blocked.json（窗口内应为空）。"]
     (HERE / "d_gate_realdata_v3_report.md").write_text(

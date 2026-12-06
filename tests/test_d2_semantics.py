@@ -158,8 +158,17 @@ def test_t8_hand_picked_pool_cannot_claim_survivorship_fixed():
     assert r3["allowed"] is False
 
 
-def test_t9_policy_consistency_strategy_vs_benchmark():
-    """T9 策略-基准口径一致：同一状态序列两路径处理动作逐日相同。"""
+def test_policy_signature_smoke_totality():
+    """冒烟级（round-10 F1 降级改名——本测试**不构成 T9**）。
+
+    历史：本测试原名 test_t9_policy_consistency_strategy_vs_benchmark，以
+    「同一 states 对象调两次 policy_signature 再断言相等」冒充策略-基准一致性——
+    对注入错误天然免疫（同函数调两次必相等），P0-3 验收条款要求移除或降级改名。
+    真实 T9 = 引擎级独立执行日志对拍 + 错误注入检出：
+    tests/test_d2_v3_engine.py::test_t9_error_injection_detected 与
+    d_gate_realdata_v3.t9_compare（mismatch=0、注入检出=1，常驻 CI）。
+    本测试只保留 policy_signature 全射性与 policies_consistent 判定函数的冒烟检查。
+    """
     from fin_audit.lifecycle import (classify_asset_day, treatment_action,
                                      policy_signature)
     dates = ["2024-01-0%d" % i for i in range(1, 6)] + ["2024-02-01"]
@@ -169,16 +178,14 @@ def test_t9_policy_consistency_strategy_vs_benchmark():
                                  termination={"kind": "cash_recovery", "price": 0.8}
                                  if d == "2024-02-01" else None)
               for d in dates]
-    sig_strat = policy_signature(states)
-    sig_bench = policy_signature(states)
-    assert sig_strat == sig_bench
-    # 签名必须由处理动作（而非状态名）构成——动作一致即口径一致
-    assert sig_strat == tuple(treatment_action(s) for s in states)
-    # 一致性检查函数：策略/基准动作序列不同必须报不一致
+    sig = policy_signature(states)
+    # 冒烟 1：签名必须由处理动作（而非状态名）构成
+    assert sig == tuple(treatment_action(s) for s in states)
+    # 冒烟 2：一致性检查函数本身行为正确（不同动作序列必须报不一致）
     from fin_audit.lifecycle import policies_consistent
-    assert policies_consistent(sig_strat, sig_bench) is True
-    mixed = sig_strat[:-1] + ("normal",)
-    assert policies_consistent(sig_strat, mixed) is False
+    assert policies_consistent(sig, sig) is True
+    mixed = sig[:-1] + ("normal",)
+    assert policies_consistent(sig, mixed) is False
 
 
 # ---------------------------------------------------------------- provenance（T10 + X3）

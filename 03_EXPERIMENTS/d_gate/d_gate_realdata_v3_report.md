@@ -123,6 +123,7 @@
 ## 口径纪律
 
 - F 门 NOT_OPEN；16 快照来源 UNKNOWN 保持 UNKNOWN；本报告统计读数为明确口径，非最终方法验证。
-- 轨迹表：d_gate_v3_trajectory_F_bench.csv（16×611，schema fa.trajectory/1.0）；已知限制（v3-critic M3 如实披露）：非调仓日 action 列为 hold/hold_eow，状态→动作映射在该类行须经 state 列与处理矩阵间接审计；cash_before==cash_after恒等（现金为组合级，逐日链经报告校验）， trajectories 的现金链不可逐行审计。
+- 轨迹表：d_gate_v3_trajectory_F_bench.csv（16×611，schema fa.trajectory/1.0）。action 列语义（round-10 F5 修正）：调仓日 = 预注册处理动作（treatment_action）；非调仓日/末日 = 实际执行类别（settle/freeze/hold_tradable/flat，与 cls_log 同源）——结算事件不再被 hold 掩蔽（修正前全表 settle 行数=0）。cash_before==cash_after 恒等（现金为组合级，逐日链经报告校验），trajectories 的现金链不可逐行审计（v3-critic M3 限制维持）。
+- 结算配置单一来源（round-10 F2/F3 修复）：结算价与结算时点只能来自 DELIST_DATE + DELIST_TERM（经 termination_semantics 可识别性判定），引擎零资产名/零结算价字面量；preflight 绑定校验对快照行复核声明价。
 - T9 对拍范围：mom5/mom60/rev20 三对（v3-critic M3 扩充）＋错误注入检出。
 - BLOCKED 报告：d_gate_v3_blocked.json（窗口内应为空）。

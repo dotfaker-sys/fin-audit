@@ -155,3 +155,61 @@ def test_state_action_matrix_totality():
         assert treatment_action(st) == act
     with pytest.raises(ValueError):
         treatment_action("NOT_A_STATE")
+
+
+def test_settle_cfg_single_sourced_from_evidence():
+    """round-10 F2/F3：结算配置只能来自 DELIST_DATE + DELIST_TERM（kind=market_exit
+    且价格可核验）；derive_settle_cfg 是唯一入口，引擎零资产名/零结算价字面量。"""
+    cfg = v3.derive_settle_cfg(["300104", "002450"])
+    assert set(cfg) == {"300104"}, "非 market_exit（002450 无可核验终止证据）不得进结算配置"
+    dd, px = cfg["300104"]
+    assert str(dd.date()) == v3.DELIST_DATE["300104"]
+    assert px == v3.DELIST_TERM["300104"]["price"]
+    # 空清单/无证据资产 → 空配置（不猜）
+    assert v3.derive_settle_cfg(["002450"]) == {}
+    assert v3.derive_settle_cfg([]) == {}
+
+
+def test_engine_settles_at_cfg_price_not_literal():
+    """round-10 F2/F3 行为证明：结算价来自 settle_cfg——自定义 0.5 与 1.0 两条路径
+    输出必须不同（若引擎仍用字面量，两者相同即失败）。"""
+    cal, closes, quotes = _mk_fixture()
+    states = _mk_states(cal, closes, quotes)
+    # 资产 BBB 自 cal[30] 起"退市"：窗口内无后续报价，注入 KNOWN 终止日
+    dd = cal[30]
+    tam = {k: list(v) for k, v in states.items()}
+    for i, d in enumerate(cal):
+        if pd.Timestamp(d) >= pd.Timestamp(dd) and d not in quotes["BBB"]:
+            tam["BBB"][i] = "DELISTED_TERMINATION_KNOWN"
+    common = dict(cal=cal, closes=closes, quotes=quotes, states=tam,
+                  a1=True, b1=True, c1=True, d1=True, cn_markdown=False,
+                  syms=list(quotes))
+    r05 = v3.run_engine("bench", settle_cfg={"BBB": (pd.Timestamp(dd), 0.5)}, **common)
+    r10 = v3.run_engine("bench", settle_cfg={"BBB": (pd.Timestamp(dd), 1.0)}, **common)
+    assert r05["settle_day"] == dd and r10["settle_day"] == dd
+    assert not np.allclose(r05["daily"], r10["daily"]), \
+        "不同结算价输出相同 → 引擎使用字面量而非 cfg（F2 回归）"
+
+
+def test_trajectory_action_is_processing_class():
+    """round-10 F5：非调仓日 action 列 = 实际执行类别（settle/freeze/hold_tradable/
+    flat/blocked），结算事件不得被 hold 掩蔽；调仓日 = 预注册处理动作。词表闭合。"""
+    cal, closes, quotes = _mk_fixture()
+    states = _mk_states(cal, closes, quotes)
+    dd = cal[30]
+    tam = {k: list(v) for k, v in states.items()}
+    for i, d in enumerate(cal):
+        if pd.Timestamp(d) >= pd.Timestamp(dd) and d not in quotes["BBB"]:
+            tam["BBB"][i] = "DELISTED_TERMINATION_KNOWN"
+    r = v3.run_engine("bench", cal=cal, closes=closes, quotes=quotes, states=tam,
+                      a1=True, b1=True, c1=True, d1=True, cn_markdown=False,
+                      collect=True, settle_cfg={"BBB": (pd.Timestamp(dd), 0.5)},
+                      syms=list(quotes))
+    vocab = {"settle", "freeze", "hold_tradable", "flat", "blocked",
+             "normal", "freeze_valuation", "not_held", "settle_termination"}
+    for row in r["traj"]:
+        assert row["action"] in vocab, f"动作词表外: {row['action']!r} @ {row['date']}/{row['asset_id']}"
+        assert row["action"] not in ("hold", "hold_eow"), "被掩蔽的动作标签回归"
+    settle_rows = [row for row in r["traj"] if row["action"] == "settle"]
+    assert settle_rows, "结算事件未出现在轨迹表（F5 回归）"
+    assert all(row["shares_after"] == 0.0 for row in settle_rows)

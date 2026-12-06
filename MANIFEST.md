@@ -10,7 +10,7 @@
 清单条目     190   (+ 本 MANIFEST = 包内 191)
 唯一内容     186
 同源组       3
-清单总字节   11,120,419
+清单总字节   11,206,413
 ```
 
 ## 逐文件清单
@@ -33,16 +33,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/selfcheck/coverage_v1_6_selfcheck.txt` | 6306 | 121 | `120782601b3685d2` | ② 覆盖度审计 | — |
@@ -63,19 +63,19 @@
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py` | 30253 | 568 | `073c5843ff8f387b` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_report.md` | 4488 | 59 | `5eb7344dc6f71ce7` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_result.json` | 12004 | 461 | `1bd96fffbec6d2ae` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/d_gate_realdata_v3.py` | 33176 | 649 | `0a8a3e6444d7330d` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_report.md` | 6777 | 128 | `9758fc6a5ef1df86` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_realdata_v3.py` | 34867 | 676 | `075f8bdfcfc895af` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_report.md` | 7186 | 129 | `2c328a8ae86f4e1c` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_result.json` | 25210 | 860 | `3127a5fe28c78e5d` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_status.md` | 5810 | 97 | `27101be3885c2cea` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG.md` | 9267 | 150 | `7dfbf1772ad3d004` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md` | 7906 | 88 | `3ffffba1da8741c3` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_2.md` | 13260 | 114 | `1fb64a73dc328457` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_v3_blocked.json` | 3 | 1 | `37517e5f3dc66819` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/d_gate_v3_trajectory_F_bench.csv` | 1543572 | 9777 | `ee1d925bc1eefb78` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_v3_trajectory_F_bench.csv` | 1620665 | 9777 | `1ef2ee37b182686c` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/data_provenance.json` | 18277 | 594 | `be5a3dacfdf61d8c` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/data_provenance.schema.json` | 7536 | 132 | `f45efe6335d53289` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/delisting_semantics.md` | 6445 | 117 | `bd2bedb723051c32` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/DEVIATION_AD_ALIAS_v3_3.md` | 3506 | 53 | `153790b95a92b93f` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/DEVIATION_AD_ALIAS_v3_3.md` | 4827 | 72 | `e61713549f3e5abd` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/evidence/kdx_400102_transfer_notice.pdf` | 1685279 | (binary) | `6eb338765f357ae5` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/evidence/kdx_eq_adjustment_plan_20230323.pdf` | 1113665 | (binary) | `a1186eebdf8c11c8` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/evidence/kdx_szse_delisting_4th_risk_20210507.pdf` | 210391 | (binary) | `35b1593215451dde` | ③ 验证实验 | — |
@@ -187,18 +187,18 @@
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
 | `NOTICE` | 2077 | 46 | `9d799a9d07dda886` | ⑧ 发布治理 | — |
 | `pyproject.toml` | 675 | 32 | `fed6c6db4aa32d13` | 总览/包根 | — |
-| `README.md` | 4659 | 74 | `6012cd3a55f34c6c` | ⑧ 发布治理 | — |
+| `README.md` | 4659 | 74 | `2d7dd7177e4781bb` | ⑧ 发布治理 | — |
 | `REPRODUCE.md` | 6706 | 132 | `c0562fa8e17b3dcb` | 总览/包根 | — |
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9188 | 111 | `5df76dfc655246c4` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `bc6be29bb8c9b169` | ⑧ 发布治理 | — |
-| `STATUS.md` | 18753 | 66 | `be4fad6ef2720950` | 总览/包根 | — |
+| `STATUS.md` | 20362 | 67 | `00611db02fac3790` | 总览/包根 | — |
 | `tests/conftest.py` | 1008 | 28 | `a034bca277313498` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_blueprint_claims.py` | 4537 | 88 | `54da6e83050428bf` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_cli_report.py` | 9587 | 203 | `14d457d377397a7a` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_d2_semantics.py` | 29279 | 542 | `6c2b518d15fa0fa6` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_d2_v3_engine.py` | 8019 | 157 | `460358514690857a` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_d2_semantics.py` | 29782 | 549 | `ee979c40bb0556c1` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_d2_v3_engine.py` | 11387 | 215 | `26f70224225d071e` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_input_contracts.py` | 5072 | 142 | `6f84107684a4c1b2` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_metrics_alignment.py` | 7602 | 171 | `d712c41defbd556b` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_panel_dgate.py` | 7927 | 170 | `f90659dcbbd17c5b` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -212,16 +212,16 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G004** · `ed529148e942ec12` · 3 个路径
+**G001** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G005** · `f7a2a23f2937ffd0` · 2 个路径
+**G002** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G006** · `661967c01a05f851` · 2 个路径
+**G003** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
@@ -273,19 +273,19 @@
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py` — `073c5843ff8f387bf1a39ca52e4b9e39eded0320a77cbf363b3051883d6b2b74`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_report.md` — `5eb7344dc6f71ce76b0b58b0ae139d60133fcbc5ccda0fcbd21bf5037e80d824`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v2_result.json` — `1bd96fffbec6d2ae2fda4eea572df8b1a9d75c4dbed9e771b68fb0db063826ba`
-- `03_EXPERIMENTS/d_gate/d_gate_realdata_v3.py` — `0a8a3e6444d7330d133ba8c8bee774e5a632e47ef30bb137e282fa37c06ae239`
-- `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_report.md` — `9758fc6a5ef1df86dd4f024cfca3fc103cf97389531eda510e71b1b25fc0c761`
+- `03_EXPERIMENTS/d_gate/d_gate_realdata_v3.py` — `075f8bdfcfc895afa950494ae66fac4f4c30cd1aeaf20be3822a309d53fc56bf`
+- `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_report.md` — `2c328a8ae86f4e1cd6e122e4bfc9f407631984a13ab10d4e757ec59786f55873`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_result.json` — `3127a5fe28c78e5d81cf014e400f10ad13c15af3baa9a43b30d3e71542f4611b`
 - `03_EXPERIMENTS/d_gate/d_gate_status.md` — `27101be3885c2cea984b77e9b479f1bcc3ea94f613ea36738d473dcd8d2d6ed2`
 - `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG.md` — `7dfbf1772ad3d004bfacc839d157c3fadc61c9d473fe6b9193d50a979a9572ec`
 - `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md` — `3ffffba1da8741c3a10c139c86b44562c5c39d08d20b1c8529ab60fffb293c94`
 - `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_2.md` — `1fb64a73dc3284573ed420799ddbcb6e926502b637d085f00eae19c8c203e8ba`
 - `03_EXPERIMENTS/d_gate/d_gate_v3_blocked.json` — `37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570`
-- `03_EXPERIMENTS/d_gate/d_gate_v3_trajectory_F_bench.csv` — `ee1d925bc1eefb783a62f8e6ec602f578c63e6149a53edccedb03c2ae8c67a75`
+- `03_EXPERIMENTS/d_gate/d_gate_v3_trajectory_F_bench.csv` — `1ef2ee37b182686c90a2c28ad5d40c2ddbaa34cafaab6c0e1144004e944426a8`
 - `03_EXPERIMENTS/d_gate/data_provenance.json` — `be5a3dacfdf61d8cdb1929f8c2f404834ec7b95e3f9b773699d98b2b62f73bc1`
 - `03_EXPERIMENTS/d_gate/data_provenance.schema.json` — `f45efe6335d532896de05862c746616b471a628cb8489848103d18add9a1ff4e`
 - `03_EXPERIMENTS/d_gate/delisting_semantics.md` — `bd2bedb723051c320fdfe99d3faeb88b8f811bbb65b424904ff8ea46f7635e4e`
-- `03_EXPERIMENTS/d_gate/DEVIATION_AD_ALIAS_v3_3.md` — `153790b95a92b93f4d6d6c30e6c36cbe92ffda83c30bb495714d8194f53d2196`
+- `03_EXPERIMENTS/d_gate/DEVIATION_AD_ALIAS_v3_3.md` — `e61713549f3e5abd978f4f3026148d4a66396d6fc06a7a9a369dbabce2cdda6d`
 - `03_EXPERIMENTS/d_gate/evidence/kdx_400102_transfer_notice.pdf` — `6eb338765f357ae5787d6018485e9233862fcf012d45566da340bf2d6ae2d390`
 - `03_EXPERIMENTS/d_gate/evidence/kdx_eq_adjustment_plan_20230323.pdf` — `a1186eebdf8c11c85254f8f72439340c2743dc0da07d24e38f715485405afe76`
 - `03_EXPERIMENTS/d_gate/evidence/kdx_szse_delisting_4th_risk_20210507.pdf` — `35b1593215451dde6933a69202e752bc32b98402e8f330c8cda4e2020acb63da`
@@ -397,18 +397,18 @@
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
 - `NOTICE` — `9d799a9d07dda8860c410e2a7fc5a74732cc3835ac171aff05ea04814944a171`
 - `pyproject.toml` — `fed6c6db4aa32d13664dadbcbea6f99361dad7ff0928feb3561412a05cef24f4`
-- `README.md` — `6012cd3a55f34c6cc520e397ff04c3994c46bb685b69d276cb2e43500659f69e`
+- `README.md` — `2d7dd7177e4781bbac5f29c822e314271163c810494b39342abbdb41b257a159`
 - `REPRODUCE.md` — `c0562fa8e17b3dcbd5779d40200528c334aad8f56917bb249b1c2e437bc0b6e5`
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5df76dfc655246c4b6281b5182460bcae5df72df0b4a2a5a518a7e8d713f0123`
 - `SECURITY.md` — `bc6be29bb8c9b169114f51b5553809cdd9d9a3083d4a7107204122f632b224de`
-- `STATUS.md` — `be4fad6ef2720950b97954d1fe4953ee516dc9fc2c469ada81d92b7b95987d13`
+- `STATUS.md` — `00611db02fac37902777ae722acbceef3a32d8d18b38d337a66813034ca37e2b`
 - `tests/conftest.py` — `a034bca277313498596fa68d4290d1534f2ce4c2dba26b71ce22a92edf15c4c2`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
 - `tests/test_blueprint_claims.py` — `54da6e83050428bf50d1d6f6ffa87fe7508cecbe8c1faf19f5397990b08f90db`
 - `tests/test_cli_report.py` — `14d457d377397a7ada0439bfa77dca383fe1b532fbebcbea51d9dd5b8a482000`
-- `tests/test_d2_semantics.py` — `6c2b518d15fa0fa67aa4600501f4de3f0d79452e4a241cfdfed745d60fd97bf5`
-- `tests/test_d2_v3_engine.py` — `460358514690857a56c867866c856df2f710490b4e47e86e2beab22c3f382852`
+- `tests/test_d2_semantics.py` — `ee979c40bb0556c120bff7a5f928888303b7792831eb6d8972f6e063ea802aed`
+- `tests/test_d2_v3_engine.py` — `26f70224225d071e29a3acae3029a94d22a1f5e2415e128de9f2bc391c6f8642`
 - `tests/test_input_contracts.py` — `6f84107684a4c1b22c7faa2b8439038470221bf824168c66a6650d62d6038d28`
 - `tests/test_metrics_alignment.py` — `d712c41defbd556b037b53a4a8f9bc97c2d67819f03919a94789475dc9307b8c`
 - `tests/test_panel_dgate.py` — `f90659dcbbd17c5b3872f7c0b16401f299375926f66234f02b0e9fab0d34c671`
