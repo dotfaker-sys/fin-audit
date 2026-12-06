@@ -137,6 +137,18 @@ def test_provenance_endpoint(verified_run):
     assert r.json()["fixture"] is False or r.json()["fixture"] is True   # 结构存在，不预设
 
 
+def test_env_pin_lives_in_package_init():
+    """round-16 根因回归钉：env 钉必须在 fin_audit/__init__.py。
+
+    缺陷史：round-14 在 web.py 加钉修了 web 路径；round-16 重写 web.py 时钉被丢，
+    裸启动服务器里封板电池子进程 GBK 输出 → 父进程解码崩 → d4_sealed EXCEPTION
+    （run 1f6c3a127b997b0e 实测）。根治层 = 包 __init__（CLI 裸 shell 同族一并覆盖）。
+    """
+    src = (repo_root() / "fin_audit" / "__init__.py").read_text(encoding="utf-8")
+    assert 'os.environ.setdefault("PYTHONUTF8", "1")' in src
+    assert 'os.environ.setdefault("PYTHONIOENCODING", "utf-8")' in src
+
+
 def test_gates_never_open_in_any_payload(verified_run):
     rep = client.get(f"/api/v1/runs/{verified_run['run_id']}").json()
     assert all(v != "OPEN" for v in rep["gates"].values())
