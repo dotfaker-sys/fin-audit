@@ -24,7 +24,8 @@ def run_sealed(script_rel: str, *, cwd: Path | None = None, args=()) -> subproce
         raise FileNotFoundError(p)
     work = Path(cwd) if cwd is not None else p.parent
     return subprocess.run([sys.executable, p.name, *map(str, args)],
-                          cwd=str(work), capture_output=True, text=True, timeout=300)
+                          cwd=str(work), capture_output=True, text=True,
+                          encoding="utf-8", timeout=300)
 
 
 def run_batteries() -> list[tuple[str, subprocess.CompletedProcess]]:

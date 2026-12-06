@@ -311,7 +311,39 @@ def main(argv=None) -> int:
                         "D2-01 起 Panel/契约走 strict=True（数据完整性违规阻断，"
                         "strict_mode 可观察）。默认行为不变（历史兼容，"
                         "但不得用于正式 D 门验收）")
+    g = sub.add_parser("ingest", help="把你的收益 CSV 转成离线审计契约（四件套+配置）")
+    g.add_argument("--returns", required=True,
+                   help="收益 CSV（wide: date+资产列 / long: asset,date,ret）")
+    g.add_argument("--out", required=True, help="契约输出目录")
+    g.add_argument("--eval-lag", type=int, default=1,
+                   help="eval_time 滞后的交易日数（默认 1=next-bar）")
+    g.add_argument("--calendar", default=None,
+                   help="交易日历 CSV（单 date 列；缺省用行情并集并提示）")
+    g.add_argument("--asset-meta", default=None,
+                   help="asset_meta CSV（缺省生成无生命周期占位）")
     args = ap.parse_args(argv)
+
+    if args.command == "ingest":
+        from .ingest import IngestError, build_contract, load_returns
+        try:
+            rets = load_returns(args.returns)
+            summary = build_contract(rets, args.out, eval_lag=args.eval_lag,
+                                     calendar_csv=args.calendar,
+                                     asset_meta_csv=args.asset_meta)
+        except IngestError as ex:
+            print(f"fin-audit ingest: 输入不合法: {ex}", file=sys.stderr)
+            return 2
+        print(f"fin-audit ingest: 资产 {summary['assets']}，观测 {summary['rows']} 行，"
+              f"日历 {summary['calendar_days']} 日（来源={summary['calendar_source']}），"
+              f"eval_lag={summary['eval_lag']}，尾部丢弃 {summary['dropped_tail_bars']} bar")
+        if summary["calendar_source"] != "provided":
+            print("  注意: 日历=行情日期并集——建议提供真实交易日历（非交易日对齐=error）",
+                  file=sys.stderr)
+        if summary["meta_source"] != "provided":
+            print("  注意: 未提供生命周期——幸存者偏差声明资格降级 HAND_PICKED_POOL_ONLY",
+                  file=sys.stderr)
+        print(f"  下一步: {summary['next_command']}")
+        return 0
 
     try:
         rep = run_verify(args.config, args.out, strict=args.strict)

@@ -74,7 +74,8 @@ def test_cross_cwd_repro_is_cwd_independent(tmp_path):
                 c = E / Path(s).parent; cmd = [sys.executable, Path(s).name]
             else:
                 c = cwd; cmd = [sys.executable, str(E / s)]
-            r = subprocess.run(cmd, cwd=str(c), capture_output=True, text=True, timeout=300)
+            r = subprocess.run(cmd, cwd=str(c), capture_output=True, text=True,
+                               encoding="utf-8", timeout=300)
             assert r.returncode == 0, f"{s} @ {c}: {r.stderr[-400:]}"
             outs.append(r.stdout.encode("utf-8"))
         assert outs[0] == outs[1] == outs[2], f"{s}: 跨 CWD stdout 不一致"
