@@ -1,6 +1,31 @@
 # fin-audit
 
-**验钞机，不是印钞机。**
+**验钞机，不是印钞机。** *(A banknote checker, not a money printer.)*
+
+**English (30 seconds):** fin-audit is a statistical-validity audit layer for financial backtests.
+It does not trade, predict, or produce alpha. You feed it a backtest's return series; it runs a
+five-station acceptance pipeline (leakage-safe splitting, multiple-testing correction, cross-seed
+aggregation) and emits a deterministic, SHA-256-accounted report stating whether the readings are
+internally consistent — while keeping honest, hard-pinned gate states for what it *cannot* answer
+(formula fidelity vs. first-hand papers: NOT_OPEN; real-market data acceptance: BLOCKED).
+
+Quickstart (Linux/macOS; Windows 10.0.19041+ needs no extra config):
+
+```bash
+git clone https://github.com/dotfaker-sys/fin-audit.git && cd fin-audit
+pip install -r REQUIREMENTS_LOCKED.txt && pip install -e .
+pytest -q                                    # 170 tests
+fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out /tmp/fa_out
+# → stages 5/5 · hash checked=22 mismatches=0 · gates F=NOT_OPEN D=BLOCKED D1=PENDING
+```
+
+Use **your own backtest returns** (CSV, wide `date,A,B,...` or long `asset,date,ret`):
+
+```bash
+fin-audit ingest --returns your_returns.csv --out my_contract   # 10-minute path
+fin-audit verify --config my_contract/verify_config.json --out my_report
+python tools/demo_audit.py                                      # 3-minute what-it-caught demo
+```
 
 一个金融回测统计有效性评估工具 / 现成方法的严格适配与证据验收层。它不输出买卖信号、不接实盘、不预测价格、不产生 alpha、不训练模型。输入是一组回测回报与实验配置，输出一份带 SHA-256 账目的判定报告：在防泄漏切分、多重检验校正、跨种子聚合之后，这批读数内部是否自洽。
 

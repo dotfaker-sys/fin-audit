@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fin-audit"
-version = "1.1.0"
+version = "1.2.0"
 description = "金融回测统计有效性评估工具 / 现成方法的严格适配层（不宣称统计方法创新）"
 requires-python = ">=3.10"
 dependencies = [

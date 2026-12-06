@@ -1,22 +1,23 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 279 条 + 本文件 = 包内 280 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 282 条 + 本文件 = 包内 283 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     279   (+ 本 MANIFEST = 包内 280)
-唯一内容     275
+清单条目     282   (+ 本 MANIFEST = 包内 283)
+唯一内容     278
 同源组       3
-清单总字节   13,765,995
+清单总字节   13,771,263
 ```
 
 ## 逐文件清单
 
 | 包内路径 | bytes | lines | sha256[:16] | 归属线 | 同源组 |
 |---|---:|---:|---|---|---|
+| `.dockerignore` | 100 | 9 | `7dd6359637c52bed` | 总览/包根 | — |
 | `.gitattributes` | 85 | 6 | `6480b7f765461794` | ⑧ 发布治理 | — |
 | `.github/workflows/ci.yml` | 1026 | 28 | `1627a2d243ef1f7d` | 总览/包根 | — |
 | `.gitignore` | 331 | 31 | `964a6600fafbe05f` | ⑧ 发布治理 | — |
@@ -33,16 +34,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_8.md` | 100240 | 832 | `6a4c1782e9835340` | ② 覆盖度审计 | — |
@@ -252,7 +253,8 @@
 | `04_DELIVERY_HISTORY/PATCH_NOTES_v7.md` | 8362 | 131 | `75b2e815a9171c3d` | ④ 交付史/可复算 | — |
 | `04_DELIVERY_HISTORY/rl_finance_audit_archive.zip` | 101754 | (binary) | `1430ad7aaacb63c9` | ④ 交付史/可复算 | — |
 | `CITATION.cff` | 786 | 21 | `86b18fdbfc466e4e` | ⑧ 发布治理 | — |
-| `fin_audit/__init__.py` | 382 | 9 | `036ebf06998b82a1` | ⑦ 适配层(v1.0.0) | — |
+| `Dockerfile` | 711 | 15 | `7e6fd7e84eb72e44` | 总览/包根 | — |
+| `fin_audit/__init__.py` | 382 | 9 | `1ce844b7ba8f658c` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/_paths.py` | 2208 | 53 | `6d51c48838e3abcf` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/aggregate.py` | 8809 | 194 | `0e50aa863bff90b4` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/cli.py` | 19452 | 378 | `7d218acce438ea63` | ⑦ 适配层(v1.0.0) | — |
@@ -269,8 +271,9 @@
 | `fin_audit/splitter.py` | 7707 | 172 | `297adc3ddef1367e` | ⑦ 适配层(v1.0.0) | — |
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
 | `NOTICE` | 2077 | 46 | `9d799a9d07dda886` | ⑧ 发布治理 | — |
-| `pyproject.toml` | 675 | 32 | `fed6c6db4aa32d13` | 总览/包根 | — |
-| `README.md` | 4862 | 74 | `be79f63558b436f2` | ⑧ 发布治理 | — |
+| `pyproject.toml` | 675 | 32 | `0dc2f327fec2d2b4` | 总览/包根 | — |
+| `README.md` | 6290 | 99 | `6dad7aa810836396` | ⑧ 发布治理 | — |
+| `RELEASE_NOTES.md` | 3029 | 38 | `881aa8f81d7e2e18` | 总览/包根 | — |
 | `REPRODUCE.md` | 6706 | 132 | `c0562fa8e17b3dcb` | 总览/包根 | — |
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9698 | 118 | `5a93e97b3777b44c` | ⑨ 升级计划 | — |
@@ -278,7 +281,7 @@
 | `STATUS.md` | 29339 | 74 | `6bda010750e22fa0` | 总览/包根 | — |
 | `tests/conftest.py` | 1412 | 36 | `cf86d15030cd0943` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_blueprint_claims.py` | 5141 | 94 | `8f35c10b5d2f9170` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_blueprint_claims.py` | 5141 | 94 | `f30f39126814e4fb` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_caliber_crosscheck.py` | 4194 | 83 | `bef5f2eeb6e337ed` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_cli_report.py` | 9623 | 203 | `c8b97d9e82de1a1d` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_d2_semantics.py` | 29782 | 549 | `ee979c40bb0556c1` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -301,21 +304,22 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G001** · `ed529148e942ec12` · 3 个路径
+**G004** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G002** · `f7a2a23f2937ffd0` · 2 个路径
+**G005** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G003** · `661967c01a05f851` · 2 个路径
+**G006** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
 ## 完整 SHA-256
 
+- `.dockerignore` — `7dd6359637c52bed09c36dccc5623e24bbe229eb9ced8166e065e7c49df0543b`
 - `.gitattributes` — `6480b7f765461794953744128327996df82757967aed15eb2861974d5619410f`
 - `.github/workflows/ci.yml` — `1627a2d243ef1f7dd43c8fdbab820e3b07efa4a18b5b94ab9b766e8a221da7a7`
 - `.gitignore` — `964a6600fafbe05fbc8a088d61d65184a6407e02f0dd155d563e81ef6e36f30f`
@@ -551,7 +555,8 @@
 - `04_DELIVERY_HISTORY/PATCH_NOTES_v7.md` — `75b2e815a9171c3d7c920e9a1d7a5e31016600e8fc48aa958e1e3667da5ca129`
 - `04_DELIVERY_HISTORY/rl_finance_audit_archive.zip` — `1430ad7aaacb63c9ca41ce64ef99e20f6a398efaea59786b21183c4546aa3555`
 - `CITATION.cff` — `86b18fdbfc466e4e719711fb9c85ca6bd259fb9433a30b04ea2e3bead04abc7f`
-- `fin_audit/__init__.py` — `036ebf06998b82a11b53a868c2270ac0b372a9e99a22cf5dc6cca83467c1b667`
+- `Dockerfile` — `7e6fd7e84eb72e442c406fcc06c1640aed747aa2d51a863d644222ce303c2a81`
+- `fin_audit/__init__.py` — `1ce844b7ba8f658c3d70e9278231f325f4d252b8927e247d04af88a2f2b985c6`
 - `fin_audit/_paths.py` — `6d51c48838e3abcf81ea52190606d5ac506942b24ee677ceaf38a57487955847`
 - `fin_audit/aggregate.py` — `0e50aa863bff90b43e5d684dd858f29f33b9c8f75891563af5cbcf857c72d2c9`
 - `fin_audit/cli.py` — `7d218acce438ea6325597bdc90e9bbe967dd40da456c81d8e32459e89772ed88`
@@ -568,8 +573,9 @@
 - `fin_audit/splitter.py` — `297adc3ddef1367e9eb430b9eb60f020bdbfb6810e6c38cece8c7b4d062ee07a`
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
 - `NOTICE` — `9d799a9d07dda8860c410e2a7fc5a74732cc3835ac171aff05ea04814944a171`
-- `pyproject.toml` — `fed6c6db4aa32d13664dadbcbea6f99361dad7ff0928feb3561412a05cef24f4`
-- `README.md` — `be79f63558b436f255387063ffe89e676fd0b9a277a661acc64f16d76f6e038f`
+- `pyproject.toml` — `0dc2f327fec2d2b4c6a9ea25e20d80fdd32e35c0bd724d2313f9b979b8d565d0`
+- `README.md` — `6dad7aa810836396bcf5e228a90f91982a5e939515bafeb5c4a6477f86ed40c1`
+- `RELEASE_NOTES.md` — `881aa8f81d7e2e181a05c3ceb22457b5e25d47a9e0ce8cf521e89a5cb225484e`
 - `REPRODUCE.md` — `c0562fa8e17b3dcbd5779d40200528c334aad8f56917bb249b1c2e437bc0b6e5`
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5a93e97b3777b44c8fa3a60aad4c8ee0367dc2c6d8ceb9e85c92b016e2cec67e`
@@ -577,7 +583,7 @@
 - `STATUS.md` — `6bda010750e22fa0b9fb13cc0e014255f2ff91b2d24426b88e2ea73072292221`
 - `tests/conftest.py` — `cf86d15030cd0943c5c5483b7a4d627e00156987c35c419c28a7030556e683f3`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
-- `tests/test_blueprint_claims.py` — `8f35c10b5d2f9170b75334cfb7ac369cef7c962d64e03ff8ab765c0dcfe80cec`
+- `tests/test_blueprint_claims.py` — `f30f39126814e4fbbdeb34ec910df14e0a38a29b604f78824ad0e36f2043203f`
 - `tests/test_caliber_crosscheck.py` — `bef5f2eeb6e337ed826ed0a4ce8798004bd06d83121ae1b0d4708d71e06d3a2e`
 - `tests/test_cli_report.py` — `c8b97d9e82de1a1d9f757e2f42b374c3a0e456c9732cfa969920ff23bf71da7c`
 - `tests/test_d2_semantics.py` — `ee979c40bb0556c120bff7a5f928888303b7792831eb6d8972f6e063ea802aed`
