@@ -57,6 +57,7 @@ PAGE = """<!doctype html><html lang="zh"><head><meta charset="utf-8">
  <input type="file" name="file" accept=".csv" required>
  <label>eval_lag（eval_time 滞后交易日数，默认 1 = next-bar）</label>
  <input type="number" name="eval_lag" value="1" min="1" max="10">
+ <input type="hidden" name="source" value="web">
  <button type="submit">生成审计报告</button>
 </form></fieldset>
 <p class="muted">数据不足默认审计配置（&lt;33 交易日/资产）会响亮拒绝——审计参数绝不静默缩水。
@@ -97,6 +98,7 @@ def create_app() -> FastAPI:
 
     @app.post("/audit")
     def audit(file: UploadFile = File(...), eval_lag: int = Form(1),
+              source: str = Form(""),
               bg: BackgroundTasks = BackgroundTasks()):
         if not file.filename or not file.filename.lower().endswith(".csv"):
             raise HTTPException(400, "请上传 .csv 文件")
@@ -110,6 +112,9 @@ def create_app() -> FastAPI:
         with JOBS_LOCK:
             JOBS[job_id] = {"state": "running", "dir": str(work)}
         bg.add_task(_run_job, job_id, work, int(eval_lag))
+        if source == "web":                     # 表单提交：直接落到自动刷新的任务页
+            from fastapi.responses import RedirectResponse
+            return RedirectResponse(f"/jobs/{job_id}", status_code=303)
         return JSONResponse({"job_id": job_id}, status_code=202)
 
     @app.get("/jobs/{job_id}/status")
