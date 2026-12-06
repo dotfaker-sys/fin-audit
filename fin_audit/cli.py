@@ -321,7 +321,24 @@ def main(argv=None) -> int:
                    help="交易日历 CSV（单 date 列；缺省用行情并集并提示）")
     g.add_argument("--asset-meta", default=None,
                    help="asset_meta CSV（缺省生成无生命周期占位）")
+    s = sub.add_parser("serve", help="启动本地 Web 工作台（可选依赖 [web]）")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
     args = ap.parse_args(argv)
+
+    if args.command == "serve":
+        try:
+            import uvicorn
+        except ImportError:
+            print("fin-audit serve: 需要 web 可选依赖 —— pip install -e '.[web]'",
+                  file=sys.stderr)
+            return 2
+        import socket
+        from .web import create_app
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sk:
+            sk.bind((args.host, args.port))
+        uvicorn.run(create_app(), host=args.host, port=args.port, log_level="info")
+        return 0
 
     if args.command == "ingest":
         from .ingest import IngestError, build_contract, load_returns

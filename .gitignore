@@ -27,5 +27,8 @@ Thumbs.db
 
 # Generated audit output
 fa_out/
-report.json
-report.md
+fa_out_demo/
+verify_out/
+fin_audit_report/
+web_jobs/
+ci_out/

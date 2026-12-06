@@ -28,10 +28,13 @@ def test_version_is_100_and_all_modules_present():
     expected = {"__init__.py", "_paths.py", "splitter.py", "guards.py",
                 "metrics.py", "prereg.py", "panel.py", "d_gate.py",
                 "aggregate.py", "ebh.py", "cli.py", "report.py",
-                "lifecycle.py", "provenance.py", "ingest.py"}
+                "lifecycle.py", "provenance.py", "ingest.py", "web.py"}
     # round-13 修订（用户裁定采纳工程）：ingest.py —— 把用户收益 CSV 转成
     # 离线契约（fin-audit ingest），采纳层非"顺手加文件"；验收 = 契约被
     # Panel.from_dir 原样读回 + verify 端到端（tests/test_ingest.py）。
+    # round-14 修订：web.py —— 最小 Web 工作台（总作战计划第六阶段 v0.2 预览；
+    # 可选依赖 [web]，审计核心锁定不动）；验收 = tests/test_web.py 上传→五站→
+    # 门状态硬钉展示；CLI serve 子命令懒加载 uvicorn。
     actual = {p.name for p in (repo_root() / "fin_audit").glob("*.py")}
     assert actual == expected, f"模块白名单不符: {actual ^ expected}"
 

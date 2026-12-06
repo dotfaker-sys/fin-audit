@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 282 条 + 本文件 = 包内 283 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 399 条 + 本文件 = 包内 400 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     282   (+ 本 MANIFEST = 包内 283)
-唯一内容     278
-同源组       3
-清单总字节   13,771,263
+清单条目     399   (+ 本 MANIFEST = 包内 400)
+唯一内容     327
+同源组       11
+清单总字节   14,077,057
 ```
 
 ## 逐文件清单
@@ -19,8 +19,8 @@
 |---|---:|---:|---|---|---|
 | `.dockerignore` | 100 | 9 | `7dd6359637c52bed` | 总览/包根 | — |
 | `.gitattributes` | 85 | 6 | `6480b7f765461794` | ⑧ 发布治理 | — |
-| `.github/workflows/ci.yml` | 1026 | 28 | `1627a2d243ef1f7d` | 总览/包根 | — |
-| `.gitignore` | 331 | 31 | `964a6600fafbe05f` | ⑧ 发布治理 | — |
+| `.github/workflows/ci.yml` | 1121 | 29 | `1502609e93f8ffee` | 总览/包根 | — |
+| `.gitignore` | 370 | 34 | `7957c79ef8173719` | ⑧ 发布治理 | — |
 | `00_START_HERE.md` | 9946 | 150 | `308ee7d0badc36d5` | 总览/包根 | — |
 | `01_SEALED_PROTOCOL/audit/d4_check.py` | 5674 | 115 | `42a42a3cff3ffc4f` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/audit/d4_v2.py` | 3203 | 66 | `1069d1c1dc2f0e1f` | ① 协议封板 | — |
@@ -34,16 +34,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_8.md` | 100240 | 832 | `6a4c1782e9835340` | ② 覆盖度审计 | — |
@@ -257,7 +257,7 @@
 | `fin_audit/__init__.py` | 382 | 9 | `1ce844b7ba8f658c` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/_paths.py` | 2208 | 53 | `6d51c48838e3abcf` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/aggregate.py` | 8809 | 194 | `0e50aa863bff90b4` | ⑦ 适配层(v1.0.0) | — |
-| `fin_audit/cli.py` | 19452 | 378 | `7d218acce438ea63` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/cli.py` | 20169 | 395 | `8388d219f4099e90` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/d_gate.py` | 8680 | 198 | `b7e467d9089c7e79` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/ebh.py` | 5427 | 119 | `c752b92842464c74` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/guards.py` | 2288 | 48 | `f336ddc94d32a3b9` | ⑦ 适配层(v1.0.0) | — |
@@ -269,19 +269,20 @@
 | `fin_audit/provenance.py` | 10360 | 212 | `9a2e2658b022fa84` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/report.py` | 13553 | 298 | `dfa01ad7049cf296` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/splitter.py` | 7707 | 172 | `297adc3ddef1367e` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/web.py` | 9107 | 175 | `9b8b10c5d37f66eb` | ⑦ 适配层(v1.0.0) | — |
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
 | `NOTICE` | 2077 | 46 | `9d799a9d07dda886` | ⑧ 发布治理 | — |
-| `pyproject.toml` | 675 | 32 | `0dc2f327fec2d2b4` | 总览/包根 | — |
-| `README.md` | 6290 | 99 | `6dad7aa810836396` | ⑧ 发布治理 | — |
+| `pyproject.toml` | 759 | 33 | `197a164f0e935ad1` | 总览/包根 | — |
+| `README.md` | 6442 | 100 | `781eb214196ec5ea` | ⑧ 发布治理 | — |
 | `RELEASE_NOTES.md` | 3029 | 38 | `881aa8f81d7e2e18` | 总览/包根 | — |
 | `REPRODUCE.md` | 6706 | 132 | `c0562fa8e17b3dcb` | 总览/包根 | — |
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9698 | 118 | `5a93e97b3777b44c` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `bc6be29bb8c9b169` | ⑧ 发布治理 | — |
-| `STATUS.md` | 29339 | 74 | `6bda010750e22fa0` | 总览/包根 | — |
+| `STATUS.md` | 31213 | 76 | `61428e80866d7caf` | 总览/包根 | — |
 | `tests/conftest.py` | 1412 | 36 | `cf86d15030cd0943` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_blueprint_claims.py` | 5141 | 94 | `f30f39126814e4fb` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_blueprint_claims.py` | 5428 | 97 | `c625374dd5586ff4` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_caliber_crosscheck.py` | 4194 | 83 | `bef5f2eeb6e337ed` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_cli_report.py` | 9623 | 203 | `c8b97d9e82de1a1d` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_d2_semantics.py` | 29782 | 549 | `ee979c40bb0556c1` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -297,32 +298,240 @@
 | `tests/test_spa_hansen.py` | 2251 | 58 | `1a3d2990fe330f76` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_splitter_equivalence.py` | 5609 | 113 | `b21bfdbb2e3e9e5c` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_trading_calendar.py` | 3787 | 91 | `7332c591127b8cfe` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_web.py` | 3397 | 88 | `2b7e75ba88eec90c` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tools/build_manifest.py` | 5860 | 156 | `7ff7da7559f48b05` | ⑧ 复算工具 | — |
 | `tools/demo_audit.py` | 3910 | 73 | `2a175d3c2d6bf30a` | ⑧ 复算工具 | — |
+| `web_jobs/0c8fe58014ed/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/0da3947fed12/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/0da3947fed12/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/0da3947fed12/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/0da3947fed12/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/0da3947fed12/contract/verify_config.json` | 288 | 18 | `d6e4c52c9f52e399` | 总览/包根 | — |
+| `web_jobs/0da3947fed12/report/report.json` | 12685 | 263 | `1a35764bfe1dd482` | 总览/包根 | — |
+| `web_jobs/0da3947fed12/report/report.md` | 3963 | 106 | `4348ff44ce3a8009` | 总览/包根 | — |
+| `web_jobs/0da3947fed12/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/0e1bf1ec4689/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/1fd7d254ea99/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/1fd7d254ea99/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/1fd7d254ea99/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/1fd7d254ea99/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/1fd7d254ea99/contract/verify_config.json` | 288 | 18 | `5acfc6121926d28a` | 总览/包根 | — |
+| `web_jobs/1fd7d254ea99/report/report.json` | 12685 | 263 | `6375afa79c0183f8` | 总览/包根 | — |
+| `web_jobs/1fd7d254ea99/report/report.md` | 3963 | 106 | `34ae26bcdc0536e7` | 总览/包根 | — |
+| `web_jobs/1fd7d254ea99/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/2ba93bc2369b/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/2ba93bc2369b/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/2ba93bc2369b/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/2ba93bc2369b/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/2ba93bc2369b/contract/verify_config.json` | 288 | 18 | `6a4df032ebdecd83` | 总览/包根 | — |
+| `web_jobs/2ba93bc2369b/report/report.json` | 12685 | 263 | `c3a5ccc73fa26c18` | 总览/包根 | — |
+| `web_jobs/2ba93bc2369b/report/report.md` | 3963 | 106 | `12b13cea4df6206b` | 总览/包根 | — |
+| `web_jobs/2ba93bc2369b/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/2e10d5b760cd/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/2e10d5b760cd/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/2e10d5b760cd/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/2e10d5b760cd/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/2e10d5b760cd/contract/verify_config.json` | 288 | 18 | `aa951f7636eef771` | 总览/包根 | — |
+| `web_jobs/2e10d5b760cd/report/report.json` | 12685 | 263 | `15b4ba8e6c7a0766` | 总览/包根 | — |
+| `web_jobs/2e10d5b760cd/report/report.md` | 3963 | 106 | `0087ac73ffd7880e` | 总览/包根 | — |
+| `web_jobs/2e10d5b760cd/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/2f2085a075b9/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/2f2085a075b9/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/2f2085a075b9/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/2f2085a075b9/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/2f2085a075b9/contract/verify_config.json` | 288 | 18 | `4f56d5fe85d302b4` | 总览/包根 | — |
+| `web_jobs/2f2085a075b9/report/report.json` | 12685 | 263 | `f42459cbe14f5ae7` | 总览/包根 | — |
+| `web_jobs/2f2085a075b9/report/report.md` | 3963 | 106 | `9590ae32a5860333` | 总览/包根 | — |
+| `web_jobs/2f2085a075b9/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/355ee551cb60/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/463c2f1643ca/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/463c2f1643ca/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/463c2f1643ca/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/463c2f1643ca/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/463c2f1643ca/contract/verify_config.json` | 288 | 18 | `8df2dddf1526da73` | 总览/包根 | — |
+| `web_jobs/463c2f1643ca/report/report.json` | 12685 | 263 | `9b99fa62fd156ae5` | 总览/包根 | — |
+| `web_jobs/463c2f1643ca/report/report.md` | 3963 | 106 | `950be724107e2036` | 总览/包根 | — |
+| `web_jobs/463c2f1643ca/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/61721d8d82b9/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/76f06f468649/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/8ac957d3d268/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/8ac957d3d268/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/8ac957d3d268/contract/returns.csv` | 3017 | 79 | `c1dc959cef6297f7` | 总览/包根 | G013 |
+| `web_jobs/8ac957d3d268/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/8ac957d3d268/contract/verify_config.json` | 288 | 18 | `4986225ca10ed019` | 总览/包根 | — |
+| `web_jobs/8ac957d3d268/report/report.json` | 12705 | 263 | `8eb5e50193c87173` | 总览/包根 | — |
+| `web_jobs/8ac957d3d268/report/report.md` | 3987 | 106 | `6b55ca67cb75081e` | 总览/包根 | — |
+| `web_jobs/8ac957d3d268/uploaded.csv` | 1219 | 41 | `704ce88bfe07f0c4` | 总览/包根 | G014 |
+| `web_jobs/8bdbac89aa7f/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/8bdbac89aa7f/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/8bdbac89aa7f/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/8bdbac89aa7f/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/8bdbac89aa7f/contract/verify_config.json` | 288 | 18 | `dce38ac4e9bdcffa` | 总览/包根 | — |
+| `web_jobs/8bdbac89aa7f/report/report.json` | 12685 | 263 | `234d164055d6201c` | 总览/包根 | — |
+| `web_jobs/8bdbac89aa7f/report/report.md` | 3963 | 106 | `bb3a088a36aad980` | 总览/包根 | — |
+| `web_jobs/8bdbac89aa7f/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/90c2c0cea805/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/90c2c0cea805/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/90c2c0cea805/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/90c2c0cea805/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/90c2c0cea805/contract/verify_config.json` | 288 | 18 | `f8590a225314ebcc` | 总览/包根 | — |
+| `web_jobs/90c2c0cea805/report/report.json` | 12685 | 263 | `c129c113d34ca063` | 总览/包根 | — |
+| `web_jobs/90c2c0cea805/report/report.md` | 3963 | 106 | `48875aa59908eaf1` | 总览/包根 | — |
+| `web_jobs/90c2c0cea805/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/9bead1ca18a4/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/9f955cbf1043/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/a88326a37ad8/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/ad23dd0b53bb/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/ad23dd0b53bb/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/ad23dd0b53bb/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/ad23dd0b53bb/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/ad23dd0b53bb/contract/verify_config.json` | 288 | 18 | `9f49a4072748e94b` | 总览/包根 | — |
+| `web_jobs/ad23dd0b53bb/report/report.json` | 12685 | 263 | `a8b794a7dfe0a406` | 总览/包根 | — |
+| `web_jobs/ad23dd0b53bb/report/report.md` | 3963 | 106 | `cce63d553ea8a929` | 总览/包根 | — |
+| `web_jobs/ad23dd0b53bb/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/af46cdc601db/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/af46cdc601db/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/af46cdc601db/contract/returns.csv` | 3017 | 79 | `c1dc959cef6297f7` | 总览/包根 | G013 |
+| `web_jobs/af46cdc601db/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/af46cdc601db/contract/verify_config.json` | 288 | 18 | `2408dad87d0f85d1` | 总览/包根 | — |
+| `web_jobs/af46cdc601db/report/report.json` | 12699 | 263 | `2b2c6b549e3d5ccb` | 总览/包根 | — |
+| `web_jobs/af46cdc601db/report/report.md` | 3981 | 106 | `59c7879dd460f6f8` | 总览/包根 | — |
+| `web_jobs/af46cdc601db/uploaded.csv` | 1219 | 41 | `704ce88bfe07f0c4` | 总览/包根 | G014 |
+| `web_jobs/be4574be04a7/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/c3bc3941cc6a/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/c3bc3941cc6a/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/c3bc3941cc6a/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/c3bc3941cc6a/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/c3bc3941cc6a/contract/verify_config.json` | 288 | 18 | `6f482b6b7c1d3974` | 总览/包根 | — |
+| `web_jobs/c3bc3941cc6a/report/report.json` | 12685 | 263 | `973a2d1df21fb69f` | 总览/包根 | — |
+| `web_jobs/c3bc3941cc6a/report/report.md` | 3963 | 106 | `235a6ebf75f43eb7` | 总览/包根 | — |
+| `web_jobs/c3bc3941cc6a/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/c92e52ba7a52/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
+| `web_jobs/ee073357c435/contract/asset_meta.csv` | 176 | 3 | `a2afa48cba9a6293` | 总览/包根 | G008 |
+| `web_jobs/ee073357c435/contract/env_manifest.json` | 485 | 11 | `55a79fd8ba4e7132` | 总览/包根 | G009 |
+| `web_jobs/ee073357c435/contract/returns.csv` | 3015 | 79 | `da83ac655673ef48` | 总览/包根 | G010 |
+| `web_jobs/ee073357c435/contract/trading_calendar.csv` | 445 | 41 | `7765cd6dc25068d2` | 总览/包根 | G011 |
+| `web_jobs/ee073357c435/contract/verify_config.json` | 288 | 18 | `7644673e13f20943` | 总览/包根 | — |
+| `web_jobs/ee073357c435/report/report.json` | 12685 | 263 | `d648715e44f19860` | 总览/包根 | — |
+| `web_jobs/ee073357c435/report/report.md` | 3963 | 106 | `17d9c48471710ac6` | 总览/包根 | — |
+| `web_jobs/ee073357c435/uploaded.csv` | 1212 | 41 | `7283cf2dd15a5a31` | 总览/包根 | G012 |
+| `web_jobs/ee4e345859f3/uploaded.csv` | 41 | 3 | `4bd1d792de9a1fca` | 总览/包根 | G007 |
 
 ## 同源分组
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G004** · `ed529148e942ec12` · 3 个路径
+**G001** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G005** · `f7a2a23f2937ffd0` · 2 个路径
+**G002** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G006** · `661967c01a05f851` · 2 个路径
+**G003** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
+
+**G007** · `4bd1d792de9a1fca` · 11 个路径
+  - `web_jobs/0c8fe58014ed/uploaded.csv`
+  - `web_jobs/0e1bf1ec4689/uploaded.csv`
+  - `web_jobs/355ee551cb60/uploaded.csv`
+  - `web_jobs/61721d8d82b9/uploaded.csv`
+  - `web_jobs/76f06f468649/uploaded.csv`
+  - `web_jobs/9bead1ca18a4/uploaded.csv`
+  - `web_jobs/9f955cbf1043/uploaded.csv`
+  - `web_jobs/a88326a37ad8/uploaded.csv`
+  - `web_jobs/be4574be04a7/uploaded.csv`
+  - `web_jobs/c92e52ba7a52/uploaded.csv`
+  - `web_jobs/ee4e345859f3/uploaded.csv`
+
+**G008** · `a2afa48cba9a6293` · 13 个路径
+  - `web_jobs/0da3947fed12/contract/asset_meta.csv`
+  - `web_jobs/1fd7d254ea99/contract/asset_meta.csv`
+  - `web_jobs/2ba93bc2369b/contract/asset_meta.csv`
+  - `web_jobs/2e10d5b760cd/contract/asset_meta.csv`
+  - `web_jobs/2f2085a075b9/contract/asset_meta.csv`
+  - `web_jobs/463c2f1643ca/contract/asset_meta.csv`
+  - `web_jobs/8ac957d3d268/contract/asset_meta.csv`
+  - `web_jobs/8bdbac89aa7f/contract/asset_meta.csv`
+  - `web_jobs/90c2c0cea805/contract/asset_meta.csv`
+  - `web_jobs/ad23dd0b53bb/contract/asset_meta.csv`
+  - `web_jobs/af46cdc601db/contract/asset_meta.csv`
+  - `web_jobs/c3bc3941cc6a/contract/asset_meta.csv`
+  - `web_jobs/ee073357c435/contract/asset_meta.csv`
+
+**G009** · `55a79fd8ba4e7132` · 13 个路径
+  - `web_jobs/0da3947fed12/contract/env_manifest.json`
+  - `web_jobs/1fd7d254ea99/contract/env_manifest.json`
+  - `web_jobs/2ba93bc2369b/contract/env_manifest.json`
+  - `web_jobs/2e10d5b760cd/contract/env_manifest.json`
+  - `web_jobs/2f2085a075b9/contract/env_manifest.json`
+  - `web_jobs/463c2f1643ca/contract/env_manifest.json`
+  - `web_jobs/8ac957d3d268/contract/env_manifest.json`
+  - `web_jobs/8bdbac89aa7f/contract/env_manifest.json`
+  - `web_jobs/90c2c0cea805/contract/env_manifest.json`
+  - `web_jobs/ad23dd0b53bb/contract/env_manifest.json`
+  - `web_jobs/af46cdc601db/contract/env_manifest.json`
+  - `web_jobs/c3bc3941cc6a/contract/env_manifest.json`
+  - `web_jobs/ee073357c435/contract/env_manifest.json`
+
+**G010** · `da83ac655673ef48` · 11 个路径
+  - `web_jobs/0da3947fed12/contract/returns.csv`
+  - `web_jobs/1fd7d254ea99/contract/returns.csv`
+  - `web_jobs/2ba93bc2369b/contract/returns.csv`
+  - `web_jobs/2e10d5b760cd/contract/returns.csv`
+  - `web_jobs/2f2085a075b9/contract/returns.csv`
+  - `web_jobs/463c2f1643ca/contract/returns.csv`
+  - `web_jobs/8bdbac89aa7f/contract/returns.csv`
+  - `web_jobs/90c2c0cea805/contract/returns.csv`
+  - `web_jobs/ad23dd0b53bb/contract/returns.csv`
+  - `web_jobs/c3bc3941cc6a/contract/returns.csv`
+  - `web_jobs/ee073357c435/contract/returns.csv`
+
+**G011** · `7765cd6dc25068d2` · 13 个路径
+  - `web_jobs/0da3947fed12/contract/trading_calendar.csv`
+  - `web_jobs/1fd7d254ea99/contract/trading_calendar.csv`
+  - `web_jobs/2ba93bc2369b/contract/trading_calendar.csv`
+  - `web_jobs/2e10d5b760cd/contract/trading_calendar.csv`
+  - `web_jobs/2f2085a075b9/contract/trading_calendar.csv`
+  - `web_jobs/463c2f1643ca/contract/trading_calendar.csv`
+  - `web_jobs/8ac957d3d268/contract/trading_calendar.csv`
+  - `web_jobs/8bdbac89aa7f/contract/trading_calendar.csv`
+  - `web_jobs/90c2c0cea805/contract/trading_calendar.csv`
+  - `web_jobs/ad23dd0b53bb/contract/trading_calendar.csv`
+  - `web_jobs/af46cdc601db/contract/trading_calendar.csv`
+  - `web_jobs/c3bc3941cc6a/contract/trading_calendar.csv`
+  - `web_jobs/ee073357c435/contract/trading_calendar.csv`
+
+**G012** · `7283cf2dd15a5a31` · 11 个路径
+  - `web_jobs/0da3947fed12/uploaded.csv`
+  - `web_jobs/1fd7d254ea99/uploaded.csv`
+  - `web_jobs/2ba93bc2369b/uploaded.csv`
+  - `web_jobs/2e10d5b760cd/uploaded.csv`
+  - `web_jobs/2f2085a075b9/uploaded.csv`
+  - `web_jobs/463c2f1643ca/uploaded.csv`
+  - `web_jobs/8bdbac89aa7f/uploaded.csv`
+  - `web_jobs/90c2c0cea805/uploaded.csv`
+  - `web_jobs/ad23dd0b53bb/uploaded.csv`
+  - `web_jobs/c3bc3941cc6a/uploaded.csv`
+  - `web_jobs/ee073357c435/uploaded.csv`
+
+**G013** · `c1dc959cef6297f7` · 2 个路径
+  - `web_jobs/8ac957d3d268/contract/returns.csv`
+  - `web_jobs/af46cdc601db/contract/returns.csv`
+
+**G014** · `704ce88bfe07f0c4` · 2 个路径
+  - `web_jobs/8ac957d3d268/uploaded.csv`
+  - `web_jobs/af46cdc601db/uploaded.csv`
 
 ## 完整 SHA-256
 
 - `.dockerignore` — `7dd6359637c52bed09c36dccc5623e24bbe229eb9ced8166e065e7c49df0543b`
 - `.gitattributes` — `6480b7f765461794953744128327996df82757967aed15eb2861974d5619410f`
-- `.github/workflows/ci.yml` — `1627a2d243ef1f7dd43c8fdbab820e3b07efa4a18b5b94ab9b766e8a221da7a7`
-- `.gitignore` — `964a6600fafbe05fbc8a088d61d65184a6407e02f0dd155d563e81ef6e36f30f`
+- `.github/workflows/ci.yml` — `1502609e93f8ffee95f6e304486d2991cd2f03a2cf7573a517d5fc5257b45121`
+- `.gitignore` — `7957c79ef81737191f497be11d16a021fccd4ec884572bb309e0f7b37675ff9b`
 - `00_START_HERE.md` — `308ee7d0badc36d5e34b2619e022b0c1c68b1a335a0c0bcf82b5c147f89278d9`
 - `01_SEALED_PROTOCOL/audit/d4_check.py` — `42a42a3cff3ffc4f1284ed93976eed3b489c7d9aa3708754616a484dcb7394ca`
 - `01_SEALED_PROTOCOL/audit/d4_v2.py` — `1069d1c1dc2f0e1fb937730a29700490051f22079a18f067e6451d222846b5d7`
@@ -559,7 +768,7 @@
 - `fin_audit/__init__.py` — `1ce844b7ba8f658c3d70e9278231f325f4d252b8927e247d04af88a2f2b985c6`
 - `fin_audit/_paths.py` — `6d51c48838e3abcf81ea52190606d5ac506942b24ee677ceaf38a57487955847`
 - `fin_audit/aggregate.py` — `0e50aa863bff90b43e5d684dd858f29f33b9c8f75891563af5cbcf857c72d2c9`
-- `fin_audit/cli.py` — `7d218acce438ea6325597bdc90e9bbe967dd40da456c81d8e32459e89772ed88`
+- `fin_audit/cli.py` — `8388d219f4099e90f82f6bef00a03675be1d1c070c98d7b4a3a2af48aa116db7`
 - `fin_audit/d_gate.py` — `b7e467d9089c7e798e6c9adbcdd81524e5846b2166e040cb1dd6bffbdb925021`
 - `fin_audit/ebh.py` — `c752b92842464c74c04ce933b0a11698b6c182f1959a84d537695a97b9c6e2a8`
 - `fin_audit/guards.py` — `f336ddc94d32a3b91020f6cee5278ebf28bca11fd653bd5c356c8b12ce161617`
@@ -571,19 +780,20 @@
 - `fin_audit/provenance.py` — `9a2e2658b022fa8423c2dfb021269f8e5df90f752703bce7958ec15d43ecb73f`
 - `fin_audit/report.py` — `dfa01ad7049cf296e605102d2cbe13217931a18f5db7af6361c22eea7f86f15d`
 - `fin_audit/splitter.py` — `297adc3ddef1367e9eb430b9eb60f020bdbfb6810e6c38cece8c7b4d062ee07a`
+- `fin_audit/web.py` — `9b8b10c5d37f66eb845116e98e52ccf425ebd9ec4d4e95d0a9a37053a6dd0110`
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
 - `NOTICE` — `9d799a9d07dda8860c410e2a7fc5a74732cc3835ac171aff05ea04814944a171`
-- `pyproject.toml` — `0dc2f327fec2d2b4c6a9ea25e20d80fdd32e35c0bd724d2313f9b979b8d565d0`
-- `README.md` — `6dad7aa810836396bcf5e228a90f91982a5e939515bafeb5c4a6477f86ed40c1`
+- `pyproject.toml` — `197a164f0e935ad1f47f62d70a6e7822180cbe3b69172f273535e3188e227ee8`
+- `README.md` — `781eb214196ec5eaecbd1bd7aaa9137b195e166801e2f416b4209f3c5041321a`
 - `RELEASE_NOTES.md` — `881aa8f81d7e2e181a05c3ceb22457b5e25d47a9e0ce8cf521e89a5cb225484e`
 - `REPRODUCE.md` — `c0562fa8e17b3dcbd5779d40200528c334aad8f56917bb249b1c2e437bc0b6e5`
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5a93e97b3777b44c8fa3a60aad4c8ee0367dc2c6d8ceb9e85c92b016e2cec67e`
 - `SECURITY.md` — `bc6be29bb8c9b169114f51b5553809cdd9d9a3083d4a7107204122f632b224de`
-- `STATUS.md` — `6bda010750e22fa0b9fb13cc0e014255f2ff91b2d24426b88e2ea73072292221`
+- `STATUS.md` — `61428e80866d7caf61df20d9a5d0614f79fb4e0ea9f758e352c3a143c1c79866`
 - `tests/conftest.py` — `cf86d15030cd0943c5c5483b7a4d627e00156987c35c419c28a7030556e683f3`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
-- `tests/test_blueprint_claims.py` — `f30f39126814e4fbbdeb34ec910df14e0a38a29b604f78824ad0e36f2043203f`
+- `tests/test_blueprint_claims.py` — `c625374dd5586ff4e7b0395b1190093d2220b54843c558129b1f8afc8ac39a32`
 - `tests/test_caliber_crosscheck.py` — `bef5f2eeb6e337ed826ed0a4ce8798004bd06d83121ae1b0d4708d71e06d3a2e`
 - `tests/test_cli_report.py` — `c8b97d9e82de1a1d9f757e2f42b374c3a0e456c9732cfa969920ff23bf71da7c`
 - `tests/test_d2_semantics.py` — `ee979c40bb0556c120bff7a5f928888303b7792831eb6d8972f6e063ea802aed`
@@ -599,8 +809,124 @@
 - `tests/test_spa_hansen.py` — `1a3d2990fe330f768980b325c567f6174f21a35b8f701e2985daad0a8cd9d6d1`
 - `tests/test_splitter_equivalence.py` — `b21bfdbb2e3e9e5cf122f8d227d5746c73efee68416a0b037695f4c5b5816c37`
 - `tests/test_trading_calendar.py` — `7332c591127b8cfee3f203855b502847a0ad9b4a44e20642eeda73e83ef2caad`
+- `tests/test_web.py` — `2b7e75ba88eec90c42a77812a7b97a7b5899e291542715ea6d5eb44bfd32b3ca`
 - `tools/build_manifest.py` — `7ff7da7559f48b05592de72c37325fd4feb2643fcb28380f734efb6747b75458`
 - `tools/demo_audit.py` — `2a175d3c2d6bf30ae8bb31a43568c30b06b765becea87a275cbb0ca58674242a`
+- `web_jobs/0c8fe58014ed/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/0da3947fed12/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/0da3947fed12/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/0da3947fed12/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/0da3947fed12/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/0da3947fed12/contract/verify_config.json` — `d6e4c52c9f52e3999cec5e1222e325eada9f35f45f8a3bd930a943bd3bcc84a6`
+- `web_jobs/0da3947fed12/report/report.json` — `1a35764bfe1dd482da88f5a164ca270a17c63fead516fb1481d1084640af813b`
+- `web_jobs/0da3947fed12/report/report.md` — `4348ff44ce3a800923fd65c264b1c16462cf0921f6efb7810d369cb55690f295`
+- `web_jobs/0da3947fed12/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/0e1bf1ec4689/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/1fd7d254ea99/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/1fd7d254ea99/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/1fd7d254ea99/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/1fd7d254ea99/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/1fd7d254ea99/contract/verify_config.json` — `5acfc6121926d28a2a23f8d0aad6b65db6d161b5617ae6b3af1d2585d7847d44`
+- `web_jobs/1fd7d254ea99/report/report.json` — `6375afa79c0183f8e8aa117b15e346bcb079fda6cb03fe6c72a62e3b62d6b508`
+- `web_jobs/1fd7d254ea99/report/report.md` — `34ae26bcdc0536e7f618ff79f97edb48318828ec9fdea74dd860e21e5f79ef77`
+- `web_jobs/1fd7d254ea99/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/2ba93bc2369b/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/2ba93bc2369b/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/2ba93bc2369b/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/2ba93bc2369b/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/2ba93bc2369b/contract/verify_config.json` — `6a4df032ebdecd83957a7e11bbb367cbfe88f640e843ee2363c769a650ae9f22`
+- `web_jobs/2ba93bc2369b/report/report.json` — `c3a5ccc73fa26c18bd82126398835558954f80fa7ca24fbc0d0a594c6d992fb4`
+- `web_jobs/2ba93bc2369b/report/report.md` — `12b13cea4df6206bbadb40085d0a33b77b6ba0998b8194ff06ea398bf029b75f`
+- `web_jobs/2ba93bc2369b/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/2e10d5b760cd/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/2e10d5b760cd/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/2e10d5b760cd/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/2e10d5b760cd/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/2e10d5b760cd/contract/verify_config.json` — `aa951f7636eef77110c1258cbe285c5940dc2a2b2bb830f081908a09b3b27309`
+- `web_jobs/2e10d5b760cd/report/report.json` — `15b4ba8e6c7a07666125abe314ff427aed85a0674e27e130668a5f1faeae9801`
+- `web_jobs/2e10d5b760cd/report/report.md` — `0087ac73ffd7880e34b3b50cbd91b5ef825bfa66b6b96e8d62bb81f60ea0c80c`
+- `web_jobs/2e10d5b760cd/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/2f2085a075b9/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/2f2085a075b9/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/2f2085a075b9/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/2f2085a075b9/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/2f2085a075b9/contract/verify_config.json` — `4f56d5fe85d302b444b339837457a3fed9559ee30560aff34c09cb5426ffb13b`
+- `web_jobs/2f2085a075b9/report/report.json` — `f42459cbe14f5ae7c6df57649c5583232695f3cc3c2b34b90b50cca69626f371`
+- `web_jobs/2f2085a075b9/report/report.md` — `9590ae32a58603336e5261bbe7fdfe3a26244bd8f69191160c3c666efbd987f0`
+- `web_jobs/2f2085a075b9/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/355ee551cb60/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/463c2f1643ca/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/463c2f1643ca/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/463c2f1643ca/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/463c2f1643ca/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/463c2f1643ca/contract/verify_config.json` — `8df2dddf1526da737493f0f56fee14293cedbb402f0e723f8a7f1cf054e7ef7c`
+- `web_jobs/463c2f1643ca/report/report.json` — `9b99fa62fd156ae529b5e62a5b3026b332e993cd1b487c9181e3e3b03f469dc9`
+- `web_jobs/463c2f1643ca/report/report.md` — `950be724107e20363eb9322c02af4f5d2d6f8cba8b2203c36ea2356069b5174f`
+- `web_jobs/463c2f1643ca/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/61721d8d82b9/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/76f06f468649/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/8ac957d3d268/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/8ac957d3d268/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/8ac957d3d268/contract/returns.csv` — `c1dc959cef6297f79ef7956877c8cdddda8f8140bc7e387b49fbf66768bbfbc0`
+- `web_jobs/8ac957d3d268/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/8ac957d3d268/contract/verify_config.json` — `4986225ca10ed01900d811bb926e8b2dc8f14fed85776a70dc15e78641fc9464`
+- `web_jobs/8ac957d3d268/report/report.json` — `8eb5e50193c87173eb57b166436a14410ac0f914737ab0f59dd8136a3b2a01f3`
+- `web_jobs/8ac957d3d268/report/report.md` — `6b55ca67cb75081ea05d1a09e8fcf945b146c07547e8212f1136a06b4e9f45db`
+- `web_jobs/8ac957d3d268/uploaded.csv` — `704ce88bfe07f0c4b28f85f6949837e5f7f3ff2489807b168981498da9cb1080`
+- `web_jobs/8bdbac89aa7f/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/8bdbac89aa7f/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/8bdbac89aa7f/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/8bdbac89aa7f/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/8bdbac89aa7f/contract/verify_config.json` — `dce38ac4e9bdcffaa5dceab2e54bc0fac6c87a26d850861ea772bb1f05fb9a16`
+- `web_jobs/8bdbac89aa7f/report/report.json` — `234d164055d6201c5eb7b2e632257118e3bc1f7bb9ca6b928735643dfa5c1851`
+- `web_jobs/8bdbac89aa7f/report/report.md` — `bb3a088a36aad9806fc3df94a0d97e75522ef96e6efe0fe8c088e4ea0e4fcff8`
+- `web_jobs/8bdbac89aa7f/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/90c2c0cea805/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/90c2c0cea805/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/90c2c0cea805/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/90c2c0cea805/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/90c2c0cea805/contract/verify_config.json` — `f8590a225314ebcc7dee6985d9584c945b7c67760f3f4642cdc71c7a641fc73a`
+- `web_jobs/90c2c0cea805/report/report.json` — `c129c113d34ca063f53abd0ad4759843651abf5cf7b7f7564efa4b7b4ad44878`
+- `web_jobs/90c2c0cea805/report/report.md` — `48875aa59908eaf141650656305b6f556a3c43659f94079346e34a79ac34c2bc`
+- `web_jobs/90c2c0cea805/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/9bead1ca18a4/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/9f955cbf1043/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/a88326a37ad8/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/ad23dd0b53bb/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/ad23dd0b53bb/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/ad23dd0b53bb/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/ad23dd0b53bb/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/ad23dd0b53bb/contract/verify_config.json` — `9f49a4072748e94bd4ba1737588912c8cdf7b5c4572f98c9c495ae1265820ced`
+- `web_jobs/ad23dd0b53bb/report/report.json` — `a8b794a7dfe0a406f0f9d5dc98943e5b6882765bbe5c334be4b2c805d856ae9d`
+- `web_jobs/ad23dd0b53bb/report/report.md` — `cce63d553ea8a92991ad8cb85e364f71faefc4addb5f89626949e26f9455b9f3`
+- `web_jobs/ad23dd0b53bb/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/af46cdc601db/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/af46cdc601db/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/af46cdc601db/contract/returns.csv` — `c1dc959cef6297f79ef7956877c8cdddda8f8140bc7e387b49fbf66768bbfbc0`
+- `web_jobs/af46cdc601db/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/af46cdc601db/contract/verify_config.json` — `2408dad87d0f85d1baa2879f654888ec5bf0ada4df43cb1cfeecaa272775f0fa`
+- `web_jobs/af46cdc601db/report/report.json` — `2b2c6b549e3d5ccb318c0148be4b68ec819c719aa397db8c7beb93dec2e3415f`
+- `web_jobs/af46cdc601db/report/report.md` — `59c7879dd460f6f81606a441b79a61a8698013ee5786ce3e5223756081e3fa4d`
+- `web_jobs/af46cdc601db/uploaded.csv` — `704ce88bfe07f0c4b28f85f6949837e5f7f3ff2489807b168981498da9cb1080`
+- `web_jobs/be4574be04a7/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/c3bc3941cc6a/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/c3bc3941cc6a/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/c3bc3941cc6a/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/c3bc3941cc6a/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/c3bc3941cc6a/contract/verify_config.json` — `6f482b6b7c1d39746b2091166f60f95d91b7a8350dd015b7a8cbe0f010fe5325`
+- `web_jobs/c3bc3941cc6a/report/report.json` — `973a2d1df21fb69f7e36804777f6f2ae288fa4194af5648ebb433ef1ac427fc4`
+- `web_jobs/c3bc3941cc6a/report/report.md` — `235a6ebf75f43eb7d01c9565df926b47879604f6f07a408fab1094669ea88cae`
+- `web_jobs/c3bc3941cc6a/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/c92e52ba7a52/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
+- `web_jobs/ee073357c435/contract/asset_meta.csv` — `a2afa48cba9a6293d71a34a01e64f59accfedce656ac151564aab0fd2e0b114b`
+- `web_jobs/ee073357c435/contract/env_manifest.json` — `55a79fd8ba4e7132c5c3616a3e1e1b70669fd640d5f27b26a7e969971c169726`
+- `web_jobs/ee073357c435/contract/returns.csv` — `da83ac655673ef483efeeea899069d1aa184cdc9e32ab6a2b616c15020dd39c9`
+- `web_jobs/ee073357c435/contract/trading_calendar.csv` — `7765cd6dc25068d2d70f57aba2dbc062d6f91668961540a9b52b81c58b4fcb7a`
+- `web_jobs/ee073357c435/contract/verify_config.json` — `7644673e13f20943adfd404b329e0b625db1111c5b39dde4bb033f60c409ca51`
+- `web_jobs/ee073357c435/report/report.json` — `d648715e44f1986093f04d29e32f32fc97ae8f1fc1814bc8fc4bec27b567bf2d`
+- `web_jobs/ee073357c435/report/report.md` — `17d9c48471710ac652332e9c9cdf7f786780a892223df91ce8eda6730a5da380`
+- `web_jobs/ee073357c435/uploaded.csv` — `7283cf2dd15a5a31d0ca1bb96058b1055212fe6d7aa1a8e0ed529615086dc2dc`
+- `web_jobs/ee4e345859f3/uploaded.csv` — `4bd1d792de9a1fca592a50e02c64d077a7f3b34068e99c74e0af4e252b2b17e2`
 
 
 ## 状态与边界
