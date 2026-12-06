@@ -1,0 +1,354 @@
+{
+ "schema": "fin_audit_data_provenance/v2",
+ "created_at": "2026-12-06",
+ "prereg_ref": "D_GATE_REPLICATION_PREREG_v1.md（D2-03.2b 复算数据集）",
+ "dataset": {
+  "window": [
+   "2018-07-02",
+   "2020-12-31"
+  ],
+  "adjust_method": "qfq",
+  "price_unit": "CNY",
+  "return_calc": "close_to_close",
+  "corporate_actions": "implicit_in_adjusted_prices",
+  "transform_steps": [
+   {
+    "step": 1,
+    "operation": "column_rename",
+    "input": "tencent qfqday 数组 [date, open, close, high, low, volume]",
+    "output": "CSV 列 date,open,high,low,close,volume（列序重排）",
+    "params": {
+     "source_fields": [
+      "date",
+      "open",
+      "close",
+      "high",
+      "low",
+      "volume"
+     ]
+    },
+    "script": "03_EXPERIMENTS/d_gate/build_realdata_tencent_v1.py"
+   },
+   {
+    "step": 2,
+    "operation": "hash_verify",
+    "input": "CSV 字节",
+    "output": "provenance.json file_sha256 逐资产",
+    "params": {
+     "algorithm": "sha256"
+    },
+    "script": "03_EXPERIMENTS/d_gate/build_realdata_tencent_v1.py"
+   }
+  ]
+ },
+ "assets": [
+  {
+   "symbol": "000002",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/000002.csv",
+   "file_sha256": "485033e0309d98a7d0e0eeb3ca3dd37b548b8a8175a8745728210ef01485d605",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sz000002_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "000333",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/000333.csv",
+   "file_sha256": "f9eceb73cfdb6a5fce3d18e3c1ef7c6c86781bb1b8e627c7dff7a19c921c5ff3",
+   "rows": 571,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sz000333_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "000858",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/000858.csv",
+   "file_sha256": "8b92e600b38d4cf63cf3591158cdba5b34413680b68e5e86bf7584ba6bc46c31",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sz000858_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "002415",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/002415.csv",
+   "file_sha256": "4fb192d70ff3529d9c5574b218ceb60e54dfa64399c86ee230f5d601682c86a5",
+   "rows": 609,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sz002415_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "601012",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/601012.csv",
+   "file_sha256": "4f3aa04e88ef600c0220143d33aefa95e5d9f34104851621ab1d9f2af0b96dae",
+   "rows": 605,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh601012_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "300750",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/300750.csv",
+   "file_sha256": "4bcef9b0ab0d3b44b27bf623ab0092223e332238a037b1f1bde391ad70e0019a",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sz300750_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "601398",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/601398.csv",
+   "file_sha256": "99b010fd748960ba93d92e80f74d3bfa4e6cbfcf516ce1154c07a07c231a89f8",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh601398_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "600030",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/600030.csv",
+   "file_sha256": "236fa43cb4a36d687fa9a7d98768004a7d2227334ce9ff0dac506c55bd6b2eb6",
+   "rows": 600,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh600030_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "600036",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/600036.csv",
+   "file_sha256": "0d820787628154248abc9b21124504109f44437ad1ef956b5b7aae121c0cc07c",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh600036_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "600276",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/600276.csv",
+   "file_sha256": "681a84598f8e7a371498a257766fc6e47bb028eb900ed0390f0a47f5fa86ea5a",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh600276_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "600519",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/600519.csv",
+   "file_sha256": "2768e264f104b9d8906cbd75468f197869a35a4d37647898d159770b678242dd",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh600519_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "600900",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/600900.csv",
+   "file_sha256": "6a6165b9eacc33f269d59bb26fc69f6dc5e676ab405bc52fa4d85d476179db4e",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh600900_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "601318",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/601318.csv",
+   "file_sha256": "3d6caa41a497f0b78d7c681b0a2bc8cb6959746a78e20cd0a845543d5a8e84f5",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh601318_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "601888",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/601888.csv",
+   "file_sha256": "e4e15fcdbe0d675a4be572daf44ab3e0b2e19dd2311c64e0ae5f0d9e5cdbd62a",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sh601888_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "300104",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/300104.csv",
+   "file_sha256": "b2f7f79151d65cbb70c890c9791cdc82f2c70c268d1583d73175375d6b742ed9",
+   "rows": 225,
+   "date_range": [
+    "2018-07-02",
+    "2020-07-20"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sz300104_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  },
+  {
+   "symbol": "002450",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/realdata_tencent_v1/002450.csv",
+   "file_sha256": "63ae2ca6d9cf3894f0f718595a089f4a28489055bb98647c30fb891fab74d20d",
+   "rows": 155,
+   "date_range": [
+    "2018-11-06",
+    "2019-07-05"
+   ],
+   "fields_mapping": {},
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证链：tencent 原始响应字节（fetch_store/tencent/sz002450_qfq.json，FETCH_MANIFEST 记 SHA-256）→ 本 CSV 确定性转换；仅含实际有行情的交易日（停牌/退市日无行，缺失语义由 lifecycle 状态机承担）。"
+  }
+ ],
+ "unknown_policy": {
+  "statement": "UNKNOWN 表示来源无法核实。UNKNOWN 条目不得事后猜测补全；新建 provenance 文件不得把未知历史变成已知历史。含 UNKNOWN 来源资产的结果必须整体标注'来源未核实'。",
+  "unknown_count": 0
+ }
+}

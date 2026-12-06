@@ -27,7 +27,14 @@ STORE = HERE / "fetch_store"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) fin-audit-fetch/1.0"}
 WINDOW = ("2018-07-02", "2020-12-31")
 COUNT = 700                      # 窗口 611 交易日，请求 700 行上限
-PILOT = ["sz000002", "sz300104"]  # round-11 试点：万科A（有分红→口径敏感）+ 乐视网（退市股）
+# round-12：全 16 股（B 案裁定——腾讯重抓建复算数据集，来源接口级可核验、
+# 口径统一；现快照库保持哈希锚定不动，两数据集读数并行报告）
+CODES = ["000002", "000333", "000858", "002415", "601012", "300750",
+         "601398", "600030", "600036", "600276", "600519", "600900",
+         "601318", "601888", "300104", "002450"]
+assert len(CODES) == 16
+def pfx(code: str) -> str:
+    return "sh" if code.startswith("6") else "sz"
 CALIBERS = {"qfq": "qfq", "hfq": "hfq", "raw": ""}   # raw=不复权（尾随逗号由 url 组装处理）
 URL_TPL = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
            "?param={sym},day,{beg},{end},{count},{adj}")
@@ -62,7 +69,8 @@ def main() -> int:
                 "endpoint_template": URL_TPL.strip(),
                 "files": []}
     entries = []
-    for sym in PILOT:
+    for code in CODES:
+        sym = pfx(code) + code
         for cal in ("qfq", "hfq", "raw"):
             url, raw, key, nrows = fetch_one(sym, cal)
             fname = f"{sym}_{cal}.json"
@@ -80,7 +88,8 @@ def main() -> int:
 
     # ---- 出生证：v2 provenance（qfq 为工作口径；hfq/raw 为口径实验探针，见交叉件） ----
     cal_last = {}
-    for sym in PILOT:
+    for code in CODES:
+        sym = pfx(code) + code
         raw_bytes = (t_dir / f"{sym}_qfq.json").read_bytes()
         j = json.loads(raw_bytes)
         data = j["data"][sym]["qfqday"]
@@ -91,11 +100,12 @@ def main() -> int:
                  "新建 provenance 文件不得把未知历史变成已知历史。"
                  "含 UNKNOWN 来源资产的结果必须整体标注'来源未核实'。")
     assets = []
-    for sym, code in (("sz000002", "000002"), ("sz300104", "300104")):
+    for code in CODES:
+        sym = pfx(code) + code
         fname = f"{sym}_qfq.json"
         first, last, nrows = cal_last[sym]
         assets.append({
-            "symbol": code, "market": "SZSE",
+            "symbol": code, "market": "SSE" if sym.startswith("sh") else "SZSE",
             "source": "tencent.ifzq.fqkline", "source_verifiable": True,
             "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
             "interface_version": "HTTP API（2026-12-06 实测）",
