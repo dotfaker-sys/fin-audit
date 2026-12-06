@@ -13,6 +13,17 @@
 
 FROM python:3.12-slim
 
+# ---- Web 前端构建阶段（round-16 全功能展示层）----
+FROM node:20-alpine AS webbuild
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web ./
+RUN npm run build
+
+# ---- 审计运行阶段（round-15 规范不变）----
+FROM python:3.12-slim
+
 ENV PYTHONUTF8=1 \
     PYTHONIOENCODING=utf-8 \
     PYTHONUNBUFFERED=1 \
@@ -28,6 +39,7 @@ RUN pip install --no-cache-dir -r REQUIREMENTS_LOCKED.txt
 
 # ---- 整仓复制（要求 2）----
 COPY . .
+COPY --from=webbuild /web/dist ./web/dist
 
 # ---- editable 安装：--no-deps 防止 pyproject 的宽松区间松动锁定组合；
 #      审计引擎以仓库本体运行（repo_root/封板件路径锚定与源码一致）----

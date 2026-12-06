@@ -5,5 +5,5 @@
 """
 from ._paths import repo_root, sealed_root, artifact, out_path
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __all__ = ["repo_root", "sealed_root", "artifact", "out_path"]

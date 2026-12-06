@@ -25,7 +25,7 @@ Use **your own backtest returns** (CSV, wide `date,A,B,...` or long `asset,date,
 fin-audit ingest --returns your_returns.csv --out my_contract   # 10-minute path
 fin-audit verify --config my_contract/verify_config.json --out my_report
 python tools/demo_audit.py                                      # 3-minute what-it-caught demo
-fin-audit serve --port 8000                                     # pip install -e ".[web]" 本地 Web 工作台（上传 CSV → 五站 → 门状态）
+fin-audit serve --port 8000                                     # pip install -e ".[web]" 全功能 Web 工作台（React SPA + /api/v1：Dashboard/New Run/Run Detail，门状态硬钉）
 ```
 
 一个金融回测统计有效性评估工具 / 现成方法的严格适配与证据验收层。它不输出买卖信号、不接实盘、不预测价格、不产生 alpha、不训练模型。输入是一组回测回报与实验配置，输出一份带 SHA-256 账目的判定报告：在防泄漏切分、多重检验校正、跨种子聚合之后，这批读数内部是否自洽。

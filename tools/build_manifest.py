@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BINARY_SUFFIX = {".zip", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf"}
-SKIP_PARTS = {".git", ".pytest_cache", "__pycache__"}
+SKIP_PARTS = {".git", ".pytest_cache", "__pycache__", "node_modules"}
 SKIP_DIRS = {"fin_audit.egg-info", "build", "dist"}
 # 运行输出目录（.gitignore 同步排除）：CLI 跑批产物不入交付清单，
 # 否则 MANIFEST（=交付包台账）与 git 包内容不一致（D2-03 实测教训；

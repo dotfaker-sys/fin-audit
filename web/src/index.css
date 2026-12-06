@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 设计规范：正文 Inter（本地回退 system-ui）；run_id/hash 用 JetBrains Mono（本地回退等宽栈） */
+body {
+  font-family: Inter, system-ui, "Segoe UI", sans-serif;
+}

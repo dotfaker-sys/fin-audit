@@ -31,4 +31,7 @@ fa_out_demo/
 verify_out/
 fin_audit_report/
 web_jobs/
+web_runs/
+web/node_modules/
+web/dist/
 ci_out/
