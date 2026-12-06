@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 165 条 + 本文件 = 包内 166 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 167 条 + 本文件 = 包内 168 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     165   (+ 本 MANIFEST = 包内 166)
-唯一内容     161
+清单条目     167   (+ 本 MANIFEST = 包内 168)
+唯一内容     163
 同源组       3
-清单总字节   9,236,115
+清单总字节   9,337,720
 ```
 
 ## 逐文件清单
@@ -44,7 +44,9 @@
 | `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
+| `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/selfcheck/coverage_v1_6_selfcheck.txt` | 6306 | 121 | `120782601b3685d2` | ② 覆盖度审计 | — |
+| `02_COVERAGE_AUDIT/selfcheck/coverage_v1_7_selfcheck.txt` | 7722 | 122 | `06c3b3a49aa7252f` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/source_research/result.md` | 53861 | 380 | `f753b8533b6fbb0f` | ② 覆盖度审计 | — |
 | `03_EXPERIMENTS/cli_fixture/README.md` | 2128 | 41 | `392453b4e2c35503` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/cli_fixture/verify_config.json` | 241 | 18 | `4d074dd350f46152` | ③ 验证实验 | — |
@@ -169,7 +171,7 @@
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9188 | 111 | `5df76dfc655246c4` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `bc6be29bb8c9b169` | ⑧ 发布治理 | — |
-| `STATUS.md` | 17043 | 66 | `f90473a82cc7c68f` | 总览/包根 | — |
+| `STATUS.md` | 17291 | 66 | `74fb095b55cd96bf` | 总览/包根 | — |
 | `tests/conftest.py` | 1008 | 28 | `a034bca277313498` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_blueprint_claims.py` | 4537 | 88 | `54da6e83050428bf` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -229,7 +231,9 @@
 - `01_SEALED_PROTOCOL/src_axis/T1.py` — `ed529148e942ec1282d601ac8f8c9b6dbc91938c09c0e6a6c1d236f5430f6ef4`
 - `01_SEALED_PROTOCOL/src_axis/T2.py` — `ed529148e942ec1282d601ac8f8c9b6dbc91938c09c0e6a6c1d236f5430f6ef4`
 - `02_COVERAGE_AUDIT/coverage_v1_6.md` — `9f358c9deb673f65e7fd1ccb03964dc64d5bfdb9ecc40b57e15e8ff5cc511d96`
+- `02_COVERAGE_AUDIT/coverage_v1_7.md` — `9615815b604ab864affac376233681c3641d229c14e758b11787eb95a1de7f4e`
 - `02_COVERAGE_AUDIT/selfcheck/coverage_v1_6_selfcheck.txt` — `120782601b3685d24b5902f5a767ab91c6d7486d16b0d6bee37ad3333420cab5`
+- `02_COVERAGE_AUDIT/selfcheck/coverage_v1_7_selfcheck.txt` — `06c3b3a49aa7252f5282bc14970a71bea995bfddfced59a473dc901a5dd7d6c6`
 - `02_COVERAGE_AUDIT/source_research/result.md` — `f753b8533b6fbb0f38a0e6bfd226e76b016ee5f0ae35645314b00398798279b7`
 - `03_EXPERIMENTS/cli_fixture/README.md` — `392453b4e2c355033ca4e83f51fba5139d6a73d71a1cc26490fff9dbce6bea3d`
 - `03_EXPERIMENTS/cli_fixture/verify_config.json` — `4d074dd350f461520cf749c09cfdda8a4737830225e31f49897767fd4d344f5b`
@@ -354,7 +358,7 @@
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5df76dfc655246c4b6281b5182460bcae5df72df0b4a2a5a518a7e8d713f0123`
 - `SECURITY.md` — `bc6be29bb8c9b169114f51b5553809cdd9d9a3083d4a7107204122f632b224de`
-- `STATUS.md` — `f90473a82cc7c68fb2f6224dc5c1f086ab0302f3abd81dc1aaf8c889ba96880a`
+- `STATUS.md` — `74fb095b55cd96bf287caf5f12c380725a063082c8c7d655349b2fa1390ae1bc`
 - `tests/conftest.py` — `a034bca277313498596fa68d4290d1534f2ce4c2dba26b71ce22a92edf15c4c2`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
 - `tests/test_blueprint_claims.py` — `54da6e83050428bf50d1d6f6ffa87fe7508cecbe8c1faf19f5397990b08f90db`
