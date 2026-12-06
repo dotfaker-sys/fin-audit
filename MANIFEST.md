@@ -10,7 +10,7 @@
 清单条目     174   (+ 本 MANIFEST = 包内 175)
 唯一内容     170
 同源组       3
-清单总字节   9,480,943
+清单总字节   9,482,164
 ```
 
 ## 逐文件清单
@@ -171,10 +171,10 @@
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
 | `NOTICE` | 2077 | 46 | `9d799a9d07dda886` | ⑧ 发布治理 | — |
 | `pyproject.toml` | 675 | 32 | `fed6c6db4aa32d13` | 总览/包根 | — |
-| `README.md` | 4731 | 74 | `43dc97cb882f24ee` | ⑧ 发布治理 | — |
+| `README.md` | 4746 | 74 | `f745719329238b72` | ⑧ 发布治理 | — |
 | `REPRODUCE.md` | 6706 | 132 | `c0562fa8e17b3dcb` | 总览/包根 | — |
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
-| `ROADMAP.md` | 9188 | 111 | `5df76dfc655246c4` | ⑨ 升级计划 | — |
+| `ROADMAP.md` | 9698 | 118 | `5a93e97b3777b44c` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `bc6be29bb8c9b169` | ⑧ 发布治理 | — |
 | `STATUS.md` | 20715 | 69 | `3840e251846d5be7` | 总览/包根 | — |
 | `tests/conftest.py` | 1008 | 28 | `a034bca277313498` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -183,7 +183,7 @@
 | `tests/test_cli_report.py` | 9587 | 203 | `14d457d377397a7a` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_d2_semantics.py` | 29279 | 542 | `6c2b518d15fa0fa6` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_dind_audit.py` | 2387 | 56 | `68af7f8889191b1d` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_h1_ledger.py` | 4070 | 91 | `a4f56808bcafe082` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_h1_ledger.py` | 4766 | 102 | `8e79fff954ea8fec` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_input_contracts.py` | 5072 | 142 | `6f84107684a4c1b2` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_metrics_alignment.py` | 7602 | 171 | `d712c41defbd556b` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_panel_dgate.py` | 7927 | 170 | `f90659dcbbd17c5b` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -365,10 +365,10 @@
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
 - `NOTICE` — `9d799a9d07dda8860c410e2a7fc5a74732cc3835ac171aff05ea04814944a171`
 - `pyproject.toml` — `fed6c6db4aa32d13664dadbcbea6f99361dad7ff0928feb3561412a05cef24f4`
-- `README.md` — `43dc97cb882f24ee218d31c1f655660a6e204edced59f746e1379e350d5c7f66`
+- `README.md` — `f745719329238b7284d9b851f1d679c7eef7c0f5c0781e69f163fd866a0ce29a`
 - `REPRODUCE.md` — `c0562fa8e17b3dcbd5779d40200528c334aad8f56917bb249b1c2e437bc0b6e5`
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
-- `ROADMAP.md` — `5df76dfc655246c4b6281b5182460bcae5df72df0b4a2a5a518a7e8d713f0123`
+- `ROADMAP.md` — `5a93e97b3777b44c8fa3a60aad4c8ee0367dc2c6d8ceb9e85c92b016e2cec67e`
 - `SECURITY.md` — `bc6be29bb8c9b169114f51b5553809cdd9d9a3083d4a7107204122f632b224de`
 - `STATUS.md` — `3840e251846d5be7b3a0e2527e860c9016604673fe7d0248d2445871f8231179`
 - `tests/conftest.py` — `a034bca277313498596fa68d4290d1534f2ce4c2dba26b71ce22a92edf15c4c2`
@@ -377,7 +377,7 @@
 - `tests/test_cli_report.py` — `14d457d377397a7ada0439bfa77dca383fe1b532fbebcbea51d9dd5b8a482000`
 - `tests/test_d2_semantics.py` — `6c2b518d15fa0fa67aa4600501f4de3f0d79452e4a241cfdfed745d60fd97bf5`
 - `tests/test_dind_audit.py` — `68af7f8889191b1d324bd7354cbb2d73be038c62406cb551e64173adc2476829`
-- `tests/test_h1_ledger.py` — `a4f56808bcafe082d9b6b89094d33c30d780e6a703db129c077b79675dead61e`
+- `tests/test_h1_ledger.py` — `8e79fff954ea8fec21d5eb4b1df7d2cd2a078a0a6171a9109db90256b9a7db7f`
 - `tests/test_input_contracts.py` — `6f84107684a4c1b22c7faa2b8439038470221bf824168c66a6650d62d6038d28`
 - `tests/test_metrics_alignment.py` — `d712c41defbd556b037b53a4a8f9bc97c2d67819f03919a94789475dc9307b8c`
 - `tests/test_panel_dgate.py` — `f90659dcbbd17c5b3872f7c0b16401f299375926f66234f02b0e9fab0d34c671`

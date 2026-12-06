@@ -89,3 +89,14 @@ def test_ledger_evidence_hashes_match_files():
     for name, expect in EVIDENCE.items():
         got = _sha16(f"03_EXPERIMENTS/h1/{name}")
         assert got == expect, f"{name} 哈希漂移：账本 {expect} vs 本体 {got}（须回填账本或查漂移）"
+
+
+def test_roadmap_demotes_h1_candidate():
+    """第九轮裁定：ROADMAP v1.2 封存（H1 与主叙事解耦）+ 账本指针；主方法候选移交 v1.3。"""
+    r = _read("ROADMAP.md")
+    assert "封存（2026-12-06，第九轮审查裁定" in r, "v1.2 缺少封存声明"
+    assert "H1_STATUS_LEDGER.md" in r, "封存声明须指向统一账本"
+    assert "主方法候选移交" in r, "封存声明须写明主方法候选移交"
+    assert "当前主方法候选" in r and "v1.3" in r, "版本序列须标明 v1.3 为当前主方法候选"
+    # 封存不得反向升级：不得宣称 H1 翻案已完成或已证实
+    assert "H1 翻案完成" not in r and "H1 已证实" not in r
