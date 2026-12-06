@@ -43,7 +43,8 @@ export default function Runs() {
         {isLoading && <div className="text-sm text-gray-500">Loading…</div>}
         {runs && runs.length === 0 && <div className="text-sm text-gray-500">无匹配记录。</div>}
         {runs && runs.length > 0 && (
-          <table className="w-full text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] text-xs">
             <thead className="text-gray-500">
               <tr>
                 <th className="pb-2 text-left">run_id</th>
@@ -61,7 +62,7 @@ export default function Runs() {
               {runs.map((r) => (
                 <tr key={r.run_id} className="border-t border-gray-800/70 hover:bg-gray-900/40">
                   <td className="py-1.5">
-                    <Link to={`/runs/${r.run_id}`} className="text-blue-400 hover:underline">{r.run_id}</Link>
+                    <Link to={`/runs/${r.run_id}`} className="text-gray-200 hover:underline">{r.run_id}</Link>
                   </td>
                   <td className="py-1.5 text-gray-400">{r.created_at.replace("T", " ")}</td>
                   <td className="py-1.5 text-gray-400">{r.data_kind}</td>
@@ -70,21 +71,22 @@ export default function Runs() {
                     <span className="mx-1 text-gray-600">/</span>
                     <span className="text-red-300">{r.gates.D}</span>
                     <span className="mx-1 text-gray-600">/</span>
-                    <span className="text-amber-300">{r.gates.D1}</span>
+                    <span className="text-gray-500">{r.gates.D1}</span>
                   </td>
                   <td className="max-w-[280px] truncate py-1.5 text-gray-500" title={r.verdict}>{r.verdict}</td>
-                  <td className={`py-1.5 text-right ${r.stages_pass === r.stages_total ? "text-emerald-400" : "text-amber-400"}`}>
+                  <td className={`py-1.5 text-right ${r.stages_pass === r.stages_total ? "text-gray-200" : "text-gray-500"}`}>
                     {r.stages_pass}/{r.stages_total}
                   </td>
-                  <td className={`py-1.5 text-right ${r.hash_ok ? "text-emerald-400" : "text-red-400"}`}>
+                  <td className={`py-1.5 text-right ${r.hash_ok ? "text-gray-200" : "text-white"}`}>
                     {r.hash_ok ? "ok" : "MISMATCH"}·{r.hash_checked}
                   </td>
-                  <td className={`py-1.5 text-right ${r.rc === 0 ? "text-emerald-400" : "text-red-400"}`}>{r.rc}</td>
+                  <td className={`py-1.5 text-right ${r.rc === 0 ? "text-gray-200" : "text-white"}`}>{r.rc}</td>
                   <td className="py-1.5 text-right text-gray-500">{r.strict ? "ON" : "off"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Panel>
     </div>

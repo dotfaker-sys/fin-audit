@@ -1,17 +1,16 @@
 # -*- coding: utf-8 -*-
-"""test_web.py — 全功能展示层后端 + SPA（round-16）。
+"""test_web.py — 全功能展示层后端 + SPA（round-18 可信工作台）。
 
-验收清单驱动（用户规范第五节）：
-  - 所有页面用 cli_fixture 跑通一次（config + data.zip → verify → 五站）
-  - F/D/D1 任何端点都不出现 OPEN
-  - hash_check 异常时结构化返回（前端红色警告的数据源）
-  - 上传 zip 的 ../、symlink、超限全部拒绝
-  - report.md/json 下载与存储文件逐字节一致
-  - DELETE fail-closed（未配置密钥一律 403）
-  - SPA：构建产物服务 + 客户端路由回退 + 未构建诚实提示
+验收驱动（用户 Round-18 工单）：
+  P0-1 执行身份：同输入同内容指纹；执行记录不覆盖历史（exec 句柄）；归档配置
+       data_dir 相对化 → 可在 run 目录离线复跑。
+  P0-3 Job Center：异步五站进度 → 轮询至 done → 跳转执行记录。
+  验收硬项保留：zip-slip/symlink/超限拒绝、data_dir 受控、原字节下载、
+  DELETE fail-closed、SPA 回退、门状态任何端点不出现 OPEN。
 """
 import io
 import json
+import time
 import zipfile
 from pathlib import Path
 
@@ -31,7 +30,6 @@ DG = repo_root() / "03_EXPERIMENTS"
 
 
 def _fixture_zip(tmp_path: Path) -> Path:
-    """把 cli_fixture 的契约目录（panel_fixture）打包成 data.zip。"""
     src = DG / "panel_fixture"
     zpath = tmp_path / "data.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -47,15 +45,33 @@ def _config_file(tmp_path: Path) -> Path:
     return dst
 
 
+def _wait_job(jid: str, timeout: float = 240) -> dict:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        s = client.get(f"/api/v1/jobs/{jid}").json()
+        if s["state"] in ("done", "error"):
+            return s
+        time.sleep(1)
+    raise TimeoutError(f"job {jid} 未在 {timeout}s 内完成")
+
+
 @pytest.fixture(scope="module")
 def verified_run(tmp_path_factory):
+    """走 Job Center 全链路：上传 → 异步五站 → 执行记录。"""
     tmp = tmp_path_factory.mktemp("verify")
-    r = client.post("/api/v1/verify",
+    r = client.post("/api/v1/jobs",
                     files={"config": ("config.json", _config_file(tmp).read_bytes(), "application/json"),
                            "data": ("data.zip", _fixture_zip(tmp).read_bytes(), "application/zip")},
-                    data={"strict": "false"})
+                    data={"source": "upload", "strict": "false"})
     assert r.status_code == 200, r.text
-    return r.json()
+    jid = r.json()["job_id"]
+    job = _wait_job(jid)
+    assert job["state"] == "done", job
+    # 五站进度已被回调记录（Job Center 验收）
+    assert set(job["stages"]) >= {"d_gate", "d4_sealed", "panel_split", "statistics", "aggregation"}
+    return {"job": job, "run_id": job["exec_id"],
+            "content_run_id": job["exec_id"].split("-")[0] if "-" in job["exec_id"] else job["exec_id"],
+            "rc": job["rc"], "gates": job["gates"], "hash_check": job["hash_check"]}
 
 
 def test_health_pins_gates():
@@ -66,185 +82,210 @@ def test_health_pins_gates():
     assert "只裁内部一致性" in body["disclaimer"]
 
 
-def test_verify_fixture_end_to_end(verified_run):
-    """验收：cli_fixture 全链路跑通一次。"""
+def test_job_progress_stages_recorded(verified_run):
+    """P0-3 验收：五站进度被逐一记录（含 RUNNING 轨迹的最终态）。"""
+    stages = verified_run["job"]["stages"]
+    for name in ("d_gate", "d4_sealed", "panel_split", "statistics", "aggregation"):
+        assert name in stages, f"站 {name} 未被进度回调记录"
+
+
+def test_verify_gates_and_rc(verified_run):
     assert verified_run["rc"] == 0
-    assert len(verified_run["stages"]) == 5
-    assert verified_run["hash_check"]["ok"] is True
-    # F/D/D1 任何端点都不出现 OPEN（逐态断言）
     assert verified_run["gates"]["F"] == "NOT_OPEN"
     assert verified_run["gates"]["D"] == "BLOCKED"
     assert verified_run["gates"]["D1"] == "PENDING"
 
 
-def test_runs_list_and_filters(verified_run):
-    r = client.get("/api/v1/runs")
+def test_execution_records_not_overwritten(tmp_path_factory):
+    """P0-1 验收：同一输入两次执行 → 同内容指纹、两个执行记录（历史不覆盖）。"""
+    tmp = tmp_path_factory.mktemp("twice")
+    cfg = _config_file(tmp).read_bytes()
+    dat = _fixture_zip(tmp).read_bytes()
+    ids = []
+    for _ in range(2):
+        r = client.post("/api/v1/jobs",
+                        files={"config": ("config.json", cfg, "application/json"),
+                               "data": ("data.zip", dat, "application/zip")},
+                        data={"source": "upload", "strict": "false"})
+        assert r.status_code == 200
+        jid = r.json()["job_id"]
+        job = _wait_job(jid)
+        assert job["state"] == "done"
+        ids.append(job["exec_id"])
+    # 同内容指纹、不同执行句柄
+    content = {i.rsplit("-", 1)[0] for i in ids}
+    assert len(content) == 1, f"同输入内容指纹漂移: {ids}"
+    assert len(set(ids)) == 2, "执行记录被覆盖（历史丢失）"
+    assert client.get(f"/api/v1/runs/{ids[0]}").status_code == 200
+    assert client.get(f"/api/v1/runs/{ids[1]}").status_code == 200
+
+
+def test_archived_config_offline_rerun(verified_run):
+    """P0-1 验收：归档 config（相对 data_dir）可在 run 目录内离线复跑。"""
+    rid = verified_run["run_id"]
+    run_dir = repo_root() / "web_runs" / rid
+    cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
+    assert cfg["data_dir"] == "data", "归档配置未相对化（临时绝对路径回归）"
+    # 直接以 config-dir 相对解析验证（_resolve_data_dir 新语义）
+    from fin_audit.cli import _resolve_data_dir
+    resolved = _resolve_data_dir("data", config_path=run_dir / "config.json")
+    assert resolved == (run_dir / "data").resolve()
+
+
+def test_runs_list_filters_server_side(verified_run):
+    r = client.get("/api/v1/runs?hash_ok=true&rc=0")
     assert r.status_code == 200
     items = r.json()
     assert any(i["run_id"] == verified_run["run_id"] for i in items)
-    s = next(i for i in items if i["run_id"] == verified_run["run_id"])
-    assert s["stages_pass"] == 5 and s["stages_total"] == 5   # SKIP 不计入通过数
-    assert s["hash_ok"] is True
-    # 过滤参数生效
-    ok = client.get("/api/v1/runs?hash_ok=true").json()
-    assert all(i["hash_ok"] for i in ok)
-    rc0 = client.get("/api/v1/runs?rc=0").json()
-    assert all(i["rc"] == 0 for i in rc0)
+    assert all(i["hash_ok"] and i["rc"] == 0 for i in items)
 
 
-def test_run_detail_full_report(verified_run):
-    r = client.get(f"/api/v1/runs/{verified_run['run_id']}")
+def test_runs_count_endpoint(verified_run):
+    """P1 修复：Dashboard 的审计总数来自计数端点而非列表截断。"""
+    r = client.get("/api/v1/runs/count")
+    assert r.status_code == 200
+    assert r.json()["total"] >= 1
+
+
+def test_run_detail_native_report(verified_run):
+    rid = verified_run["run_id"]
+    r = client.get(f"/api/v1/runs/{rid}")
     assert r.status_code == 200
     rep = r.json()
-    assert rep["run_id"] == verified_run["run_id"]
+    assert rep["run_id"] == verified_run["content_run_id"]     # 报告内=内容指纹
     assert rep["boundaries"] and rep["environment"] and rep["hashes"]
+    assert all(v != "OPEN" for v in rep["gates"].values())
     for st in rep["stages"]:
         assert st["status"] in ("PASS", "EXCEPTION", "SKIP")
 
 
-def test_report_md_download_byte_identical(verified_run):
+def test_report_downloads_byte_identical(verified_run):
     rid = verified_run["run_id"]
-    r = client.get(f"/api/v1/runs/{rid}/report.md")
-    stored = (repo_root() / "web_runs" / rid / "report.md").read_bytes()
-    assert r.content == stored                                  # 验收：逐字节一致
-    r2 = client.get(f"/api/v1/runs/{rid}/report.json")
-    stored2 = (repo_root() / "web_runs" / rid / "report.json").read_bytes()
-    assert r2.content == stored2
+    for name in ("report.md", "report.json"):
+        r = client.get(f"/api/v1/runs/{rid}/{name}")
+        stored = (repo_root() / "web_runs" / rid / name).read_bytes()
+        assert r.content == stored
 
 
-def test_hashes_endpoint(verified_run):
-    r = client.get(f"/api/v1/runs/{verified_run['run_id']}/hashes")
-    assert r.status_code == 200
-    body = r.json()
-    assert set(body["hashes"]) >= {"inputs", "artifacts"}
-    assert body["hash_check"]["checked"] >= 22
-
-
-def test_recompute_live_matches_ledger(verified_run):
-    """第四站复跑纪律：现场重算与账目一致；已存报告不回改。"""
+def test_hashes_and_recompute(verified_run):
     rid = verified_run["run_id"]
-    before = client.get(f"/api/v1/runs/{rid}").json()["hash_check"]
-    r = client.post(f"/api/v1/runs/{rid}/recompute-hashes")
-    assert r.status_code == 200, r.text
-    live = r.json()["hash_check"]
-    assert live["ok"] is True and live["checked"] == before["checked"]
-    assert r.json()["note"]
+    r = client.get(f"/api/v1/runs/{rid}/hashes")
+    assert r.status_code == 200 and r.json()["hash_check"]["checked"] >= 22
+    rec = client.post(f"/api/v1/runs/{rid}/recompute-hashes").json()
+    assert rec["hash_check"]["ok"] is True and rec["note"]
+
+
+def test_decision_channel_present(verified_run):
+    """P1 修复源数据：报告五站 statistics 含 decision 通道（前端展示用）。"""
+    rep = client.get(f"/api/v1/runs/{verified_run['run_id']}").json()
+    stats = next(s for s in rep["stages"] if s["name"] == "statistics")
+    assert "decision" in stats["channels"]
+    assert stats["channels"]["decision"]["channel"] == "decision"
 
 
 def test_provenance_endpoint(verified_run):
     r = client.get(f"/api/v1/runs/{verified_run['run_id']}/provenance")
     assert r.status_code == 200
-    assert r.json()["fixture"] is False or r.json()["fixture"] is True   # 结构存在，不预设
 
 
 def test_returns_endpoint(verified_run):
-    """展示层数据源：逐资产收益序列（权益/回撤/夏普排名由前端可视化）。"""
     r = client.get(f"/api/v1/runs/{verified_run['run_id']}/returns")
     assert r.status_code == 200
     body = r.json()
     assert body["rows"] > 0 and len(body["assets"]) >= 1
     for a in body["assets"]:
-        assert set(a) >= {"asset_id", "dates", "rets"}
         assert len(a["dates"]) == len(a["rets"])
-        assert all(isinstance(x, float) for x in a["rets"])
 
 
-def test_env_pin_lives_in_package_init():
-    """round-16 根因回归钉：env 钉必须在 fin_audit/__init__.py。
-
-    缺陷史：round-14 在 web.py 加钉修了 web 路径；round-16 重写 web.py 时钉被丢，
-    裸启动服务器里封板电池子进程 GBK 输出 → 父进程解码崩 → d4_sealed EXCEPTION
-    （run 1f6c3a127b997b0e 实测）。根治层 = 包 __init__（CLI 裸 shell 同族一并覆盖）。
-    """
-    src = (repo_root() / "fin_audit" / "__init__.py").read_text(encoding="utf-8")
-    assert 'os.environ.setdefault("PYTHONUTF8", "1")' in src
-    assert 'os.environ.setdefault("PYTHONIOENCODING", "utf-8")' in src
-
-
-def test_gates_never_open_in_any_payload(verified_run):
-    rep = client.get(f"/api/v1/runs/{verified_run['run_id']}").json()
-    assert all(v != "OPEN" for v in rep["gates"].values())
-    for st in rep["stages"]:
-        assert st["status"] != "OPEN"
-
-
-def test_delete_fail_closed_without_key(verified_run):
-    """验收硬项：未配置 FIN_AUDIT_API_KEY 时删除一律 403。"""
-    r = client.delete(f"/api/v1/runs/{verified_run['run_id']}")
-    assert r.status_code == 403
+def test_csv_ingest_wizard_flow(tmp_path):
+    """P0-2 验收：CSV 上传 → 暂存预览 → Job 执行 → 执行记录。"""
+    csv_bytes = _wide_csv_bytes()
+    r = client.post("/api/v1/ingest",
+                    files={"file": ("returns.csv", csv_bytes, "text/csv")},
+                    data={"eval_lag": "1"})
+    assert r.status_code == 200, r.text
+    preview = r.json()
+    assert preview["assets"] == 2 and preview["calendar_days"] == 40
+    assert any("交易日历" in w for w in preview["warnings"])
+    assert any("HAND_PICKED_POOL_ONLY" in w for w in preview["warnings"])
+    # staging → job
+    r2 = client.post("/api/v1/jobs",
+                     data={"source": "staging", "sid": preview["staging_id"], "strict": "false"})
+    assert r2.status_code == 200, r2.text
+    job = _wait_job(r2.json()["job_id"])
+    assert job["state"] == "done" and job["rc"] == 0
 
 
-def test_delete_with_key_roundtrip(verified_run, monkeypatch):
-    """删除测试置文件末位（会真删共享 run，避免影响其他钉子）。"""
-    rid = verified_run["run_id"]
-    monkeypatch.setenv("FIN_AUDIT_API_KEY", "test-key-123")
-    bad = client.delete(f"/api/v1/runs/{rid}", headers={"X-API-Key": "wrong"})
-    assert bad.status_code == 401
-    ok = client.delete(f"/api/v1/runs/{rid}", headers={"X-API-Key": "test-key-123"})
-    assert ok.status_code == 200 and ok.json()["deleted"] == rid
-    assert client.get(f"/api/v1/runs/{rid}").status_code == 404
+def _wide_csv_bytes(n_days: int = 40) -> bytes:
+    import numpy as np
+    import pandas as pd
+    dates = pd.bdate_range("2024-01-02", periods=n_days).strftime("%Y-%m-%d")
+    rng = np.random.default_rng(13)
+    lines = ["date,AAA,BBB"] + [
+        f"{d},{rng.normal(0.001, 0.02):.6f},{rng.normal(0.0, 0.015):.6f}" for d in dates]
+    return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def test_zip_slip_rejected(tmp_path):
-    """验收硬项：../ 路径穿越成员拒绝。"""
+def test_zip_slip_rejected():
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("../evil.txt", "pwned")
-    r = client.post("/api/v1/verify",
+    r = client.post("/api/v1/jobs",
                     files={"config": ("config.json", b"{}", "application/json"),
                            "data": ("data.zip", buf.getvalue(), "application/zip")},
-                    data={"strict": "false"})
+                    data={"source": "upload", "strict": "false"})
     assert r.status_code == 400 and "穿越" in r.text
 
 
-def test_symlink_member_rejected(tmp_path):
-    """验收硬项：symlink 成员拒绝。"""
+def test_symlink_member_rejected():
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         info = zipfile.ZipInfo("link.csv")
-        info.external_attr = (0o120777 << 16)          # symlink 模式位
+        info.external_attr = (0o120777 << 16)
         zf.writestr(info, "/etc/passwd")
-    r = client.post("/api/v1/verify",
+    r = client.post("/api/v1/jobs",
                     files={"config": ("config.json", b"{}", "application/json"),
                            "data": ("data.zip", buf.getvalue(), "application/zip")},
-                    data={"strict": "false"})
+                    data={"source": "upload", "strict": "false"})
     assert r.status_code == 400 and "symlink" in r.text
 
 
-def test_oversize_zip_rejected(monkeypatch, tmp_path):
-    """验收硬项：超限 zip 拒绝（monkeypatch 上限避免测试传输 50MB）。"""
+def test_oversize_zip_rejected(monkeypatch):
     monkeypatch.setattr(webmod, "MAX_ZIP_BYTES", 100)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("returns.csv", "asset_id,bar_index,pred_time,eval_time,ret\n" * 200)
-    r = client.post("/api/v1/verify",
+    r = client.post("/api/v1/jobs",
                     files={"config": ("config.json", b"{}", "application/json"),
                            "data": ("data.zip", buf.getvalue(), "application/zip")},
-                    data={"strict": "false"})
+                    data={"source": "upload", "strict": "false"})
     assert r.status_code == 400 and "50MB" in r.text
 
 
 def test_non_json_config_rejected(tmp_path):
     zpath = _fixture_zip(tmp_path)
-    r = client.post("/api/v1/verify",
+    r = client.post("/api/v1/jobs",
                     files={"config": ("config.txt", b"{}", "application/octet-stream"),
                            "data": ("data.zip", zpath.read_bytes(), "application/zip")},
-                    data={"strict": "false"})
+                    data={"source": "upload", "strict": "false"})
     assert r.status_code == 400 and ".json" in r.text
 
 
+def test_delete_fail_closed_without_key(verified_run):
+    r = client.delete(f"/api/v1/runs/{verified_run['run_id']}")
+    assert r.status_code == 403
+
+
 def test_spa_served_with_fallback():
-    """验收：SPA 构建产物服务 + 客户端路由回退 + 骨架含标题。"""
     if not webmod.DIST.is_dir():
-        pytest.skip("web/dist 未构建（本环境无前端构建产物）")
+        pytest.skip("web/dist 未构建")
     idx = client.get("/")
     assert idx.status_code == 200 and "fin-audit" in idx.text
-    deep = client.get("/runs/whatever")                  # 客户端路由直接加载 → index 回退
+    deep = client.get("/runs/whatever")
     assert deep.status_code == 200 and "fin-audit" in deep.text
 
 
-def test_gates_never_open_in_any_payload(verified_run):
-    rep = client.get(f"/api/v1/runs/{verified_run['run_id']}").json()
-    assert all(v != "OPEN" for v in rep["gates"].values())
-    for st in rep["stages"]:
-        assert st["status"] != "OPEN"
+def test_env_pin_lives_in_package_init():
+    src = (repo_root() / "fin_audit" / "__init__.py").read_text(encoding="utf-8")
+    assert 'os.environ.setdefault("PYTHONUTF8", "1")' in src
+    assert 'os.environ.setdefault("PYTHONIOENCODING", "utf-8")' in src

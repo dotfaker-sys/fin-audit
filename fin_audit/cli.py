@@ -44,9 +44,19 @@ __all__ = ["main", "run_verify"]
 STAGE_ORDER = ("d_gate", "d4_sealed", "panel_split", "statistics", "aggregation")
 
 
-def _resolve_data_dir(raw: str) -> Path:
+def _resolve_data_dir(raw: str, config_path: str | Path | None = None) -> Path:
+    """解析 data_dir；round-18 新增 **config-dir 相对优先**：
+    归档配置（web_runs/<exec>/config.json，data_dir="data"）以**配置文件所在目录**
+    为基准解析——同一份归档配置可离线复跑。历史解析顺序（绝对 → 包根 → cwd）
+    全部保留，既有配置行为不变。"""
     p = Path(raw)
-    cands = [p] if p.is_absolute() else [repo_root() / p, Path.cwd() / p]
+    if p.is_absolute():
+        cands = [p]
+    else:
+        cands = []
+        if config_path is not None:
+            cands.append(Path(config_path).resolve().parent / p)
+        cands += [repo_root() / p, Path.cwd() / p]
     for c in cands:
         if c.is_dir():
             return c.resolve()
@@ -94,8 +104,12 @@ def _stage(name: str, status: str, summary: str, **extra) -> dict:
 
 
 def run_verify(config_path: str | Path, out_dir: str | Path,
-               *, strict: bool = False) -> dict:
+               *, strict: bool = False, progress=None) -> dict:
     """执行完整流水线，返回报告 dict 并落盘 report.json / report.md。
+
+    progress（round-18 Job Center）：可选回调 ``progress(stage_name, status)``，
+    每站落账前调用一次（含 SKIP 站）——Web 任务中心据此展示实时进度；
+    默认 None 时行为与历史版本一致（不改变报告内容）。
 
     strict（v1.1.0 D2-01 模式边界，用户裁定）：
     * True  —— 正式审计路径：契约冲突不静默吞（ProtocolContractError 的
@@ -108,9 +122,10 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
                且此路径不得用于正式 D 门验收。
     """
     cfg, cfg_raw = _load_config(config_path)
-    data_dir = _resolve_data_dir(str(cfg["data_dir"]))
+    data_dir = _resolve_data_dir(str(cfg["data_dir"]), config_path=config_path)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    _emit = (lambda name, status: progress(name, status)) if progress else (lambda *a: None)
 
     alpha = float(cfg.get("alpha", 0.05))
     reps = int(cfg.get("reps", 500))
@@ -133,6 +148,7 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
             contract_blocked = True
     else:
         cr = dg.validate_protocol_contract(data_dir, strict=False)
+    _emit("d_gate", "RUNNING")
     stages.append(_stage(
         "d_gate", "PASS" if cr.ok else "EXCEPTION",
         f"冻结字段机器解析 {len(cr.frozen_fields)} 项；例外 {len(cr.exceptions)}；"
@@ -151,6 +167,7 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
     ok_seal, seal_bad = sealed_hashes_unchanged()
     battery_ok = all(x.returncode == 0 for _, x in procs)
     smoke_ok = smoke.returncode == 0 and "ALL GREEN" in smoke.stdout
+    _emit("d4_sealed", "RUNNING")
     stages.append(_stage(
         "d4_sealed", "PASS" if (battery_ok and smoke_ok and ok_seal) else "EXCEPTION",
         f"门禁/两代电池 rc={[x.returncode for _, x in procs]}；"
@@ -174,6 +191,7 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
     else:
         pan = pn.Panel.from_dir(data_dir, fixture=True, strict=False)
     if strict_blocked is not None:
+        _emit("panel_split", "RUNNING")
         stages.append(_stage(
             "panel_split", "EXCEPTION",
             f"strict 正式审计路径数据完整性阻断: {strict_blocked['error']}",
@@ -181,13 +199,16 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
             error_kind=strict_blocked["kind"],
             note="strict fail-closed：数据完整性违规阻断，后续站不产出任何读数；"
                  "本报告不是成功验收"))
+        _emit("statistics", "RUNNING")
         stages.append(_stage("statistics", "SKIP", "前置站阻断，未执行"))
+        _emit("aggregation", "RUNNING")
         stages.append(_stage("aggregation", "SKIP", "前置站阻断，未执行"))
     else:
         cov = pan.coverage_table()
         cmp_id = str(cov.iloc[0]["asset_id"]) if len(cov) else ""
         cmp = pan.compare_with_sealed(cmp_id, t0, t1, e) if cmp_id else {}
         split = pan.audit_asset(cmp_id, t0, t1, e) if cmp_id else {}
+        _emit("panel_split", "RUNNING")
         stages.append(_stage(
             "panel_split", "PASS" if cmp.get("all_equal") else "EXCEPTION",
             f"资产 {len(cov)} 个；废弃 {len(pan.discarded())}；"
@@ -222,6 +243,7 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
                  pbo_remainder=pbo.remainder,
                  ddof_consistent=mt.ddof_declaration().consistent),
             eb)
+        _emit("statistics", "RUNNING")
         stages.append(_stage(
             "statistics", "PASS",
             f"描述性通道 {len(channels.descriptive)} 字段；决策通道 k*={eb.k_star} "
@@ -234,6 +256,7 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
         # ---------------- 站 5：rliable 多种子聚合 ----------------
         score_dict = {"contract_assets": R.T}     # (num_runs=T, num_tasks=n_assets)
         agg = ag.aggregate_scores(score_dict, reps=reps, seed=seed)
+        _emit("aggregation", "RUNNING")
         stages.append(_stage(
             "aggregation", "PASS",
             f"IQM={ {k: round(v, 6) for k, v in agg.point.items()} }；"
@@ -323,7 +346,7 @@ def main(argv=None) -> int:
                    help="asset_meta CSV（缺省生成无生命周期占位）")
     s = sub.add_parser("serve", help="启动本地 Web 工作台（可选依赖 [web]）")
     s.add_argument("--host", default="127.0.0.1")
-    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--port", type=int, default=8300)
     args = ap.parse_args(argv)
 
     if args.command == "serve":

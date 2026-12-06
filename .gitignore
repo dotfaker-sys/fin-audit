@@ -35,3 +35,12 @@ web_runs/
 web/node_modules/
 web/dist/
 ci_out/
+
+# Web runtime state (round-18) - jobs/runs/staging are server-local, never repo artifacts
+web_jobs/
+web_runs/
+web_staging/
+
+# verify/demo runtime outputs
+03_EXPERIMENTS/d_gate/verify_out_*/
+fa_out_demo_*

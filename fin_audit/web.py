@@ -1,41 +1,31 @@
 # -*- coding: utf-8 -*-
-"""web.py — 全功能展示层后端（round-16；总作战计划第六阶段推进）。
+"""web.py — 全功能展示层后端（round-18 可信工作台升级）。
 
 架构原则（不变）：**Web 只做壳，统计仍由 CLI 完成，门状态永不改成 OPEN。**
-  * 五站流水线 = run_verify()（与 CLI 同一函数）；Web 层零统计代码；
-  * 三扇门由 report.py 的 GATE_STATES 常量硬钉，任何 API/页面都改不了；
-  * 报告的权威形态 = 可复算的 report.json/md（本服务按字节原样下载）。
 
-API 全集（/api/v1）：
-  GET  /health                     服务、版本、门状态
-  POST /verify                     multipart: config(json) + data(zip) + strict → 触发 CLI
-  GET  /runs                       历史列表（?limit=&hash_ok=&rc=）
-  GET  /runs/{rid}                 完整 report.json
-  GET  /runs/{rid}/report.md|.json 原字节下载
-  GET  /runs/{rid}/hashes          哈希账目与自检
-  POST /runs/{rid}/recompute-hashes 现场重算（不改已存报告——第四站纪律）
-  GET  /runs/{rid}/provenance      数据溯源
-  DELETE /runs/{rid}               管理删除（fail-closed：需 FIN_AUDIT_API_KEY）
+round-18 关键变更（用户工单 P0）：
+  1. **执行身份修复**：归档 config 的 data_dir 一律写相对路径 ``data``（配合
+     cli._resolve_data_dir 的 config-dir 相对解析）——同输入 ⇒ 同内容指纹
+     ⇒ 同 run_id，且保存配置可在 run 目录内离线复跑；
+  2. **执行记录不覆盖历史**：存储键 = ``<content_run_id>-<seq:03d>``（执行句柄），
+     报告内 run_id 仍是内容指纹；历史保留每次执行；
+  3. **Job Center**：POST /api/v1/jobs 异步执行 + 每站进度回调（cli.run_verify
+     新增 progress 钩子）+ 任务持久化（web_jobs/<jid>/job.json）+ 浏览器刷新可恢复；
+  4. **CSV 接入向导**：POST /api/v1/ingest 直接接 ingest.build_contract（预览 +
+     暂存），随后由 Job 执行；
+  5. **隐私**：web_runs/web_staging/web_jobs 不入 Docker 构建上下文与 MANIFEST。
 
-安全（验收清单硬项）：
-  * data.zip 上限 50MB；解压防御 zip-slip（绝对路径/.. 组合/盘符）；
-  * symlink 成员拒绝（external_attr 高位检查）；条目数/总解压尺寸上限；
-  * 解压后 data_dir 强制指向受控解压目录（不信任上传 config 里的路径）；
-  * DELETE 在未配置 FIN_AUDIT_API_KEY 时一律 403（不提供"未鉴权删除"）。
-
-存储：web_runs/<report.run_id>/（**run_id 由报告内容确定性派生**——同输入同
-  run_id，重跑覆盖；历史因此反映"不同输入"的轨迹，属设计语义）。每 run 存
-  report.json/md + meta.json(rc/created_at/strict) + config.json + data/（原样
-  契约，供 recompute 与第三方复算）。
-
-前端：web/dist（Vite 构建）；未构建时 SPA 路由返回诚实的"未构建"提示页。
+安全不变：zip-slip/symlink/超限拒绝、data_dir 受控覆盖、DELETE fail-closed、
+原字节报告下载。门状态硬钉不变。
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import shutil
 import threading
+import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,17 +36,24 @@ try:                                     # 可选依赖：审计核心不 import
 except ImportError as _e:                # pragma: no cover
     raise ImportError("web 界面需要可选依赖：pip install -e .[web]") from _e
 
-from .ingest import IngestError
+from .ingest import IngestError, build_contract, load_returns
 from .report import verify_hashes
 
 HERE = Path(__file__).resolve().parent          # fin_audit/
 REPO = HERE.parent                              # 仓库根
-RUNS_ROOT = REPO / "web_runs"
-DIST = HERE.parent / "web" / "dist"
+RUNS_ROOT = REPO / "web_runs"                   # 执行记录（每 exec 一目录）
+STAGING_ROOT = REPO / "web_staging"             # CSV 接入暂存
+JOBS_ROOT = REPO / "web_jobs"                   # 任务工作区 + job.json
+DIST = REPO / "web" / "dist"
+
 MAX_ZIP_BYTES = 50 * 1024 * 1024
 MAX_MEMBERS = 2000
 MAX_TOTAL_UNCOMPRESSED = 200 * 1024 * 1024
 DISCLAIMER = "绿灯只裁内部一致性，不代表公式验真或真实金融有效性。"
+
+JOBS: dict[str, dict] = {}
+JOBS_LOCK = threading.Lock()
+
 NOT_BUILT_PAGE = (
     "<!doctype html><meta charset='utf-8'><title>fin-audit</title>"
     "<body style='font-family:system-ui;padding:2rem;background:#0b1220;color:#e5e7eb'>"
@@ -67,12 +64,11 @@ NOT_BUILT_PAGE = (
 
 def create_app() -> FastAPI:
     app = FastAPI(title="fin-audit API", docs_url="/api/docs", redoc_url=None)
-    RUNS_ROOT.mkdir(exist_ok=True)
+    for d in (RUNS_ROOT, STAGING_ROOT, JOBS_ROOT):
+        d.mkdir(exist_ok=True)
 
-    # ---------- 帮助函数 ----------
+    # ================= 帮助函数 =================
     def require_write_key(x_api_key: str | None, *, destructive: bool) -> None:
-        """写操作鉴权：配置了 FIN_AUDIT_API_KEY 则必须匹配；DELETE 额外要求
-        必须配置过密钥（fail-closed，不提供未鉴权删除）。"""
         expected = os.environ.get("FIN_AUDIT_API_KEY", "")
         if destructive and not expected:
             raise HTTPException(403, "删除功能需要配置 FIN_AUDIT_API_KEY 环境变量"
@@ -80,43 +76,7 @@ def create_app() -> FastAPI:
         if expected and (x_api_key or "") != expected:
             raise HTTPException(401, "X-API-Key 不匹配")
 
-    def run_dir(rid: str) -> Path:
-        if not rid or "/" in rid or "\\" in rid or rid.startswith("."):
-            raise HTTPException(400, "非法 run_id")
-        d = RUNS_ROOT / rid
-        if not d.is_dir():
-            raise HTTPException(404, "run 不存在")
-        return d
-
-    def _load_report(rid: str) -> dict:
-        return json.loads((run_dir(rid) / "report.json").read_text(encoding="utf-8"))
-
-    def _rc_of(report: dict, strict: bool) -> int:
-        if not report["hash_check"]["ok"]:
-            return 3
-        if strict and any(s.get("status") == "EXCEPTION" for s in report["stages"]):
-            return 4
-        return 0
-
-    def _summary(d: Path) -> dict:
-        rep = json.loads((d / "report.json").read_text(encoding="utf-8"))
-        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
-        return {
-            "run_id": d.name,
-            "created_at": meta["created_at"],
-            "data_kind": rep["provenance"].get("data_kind", "UNKNOWN"),
-            "gates": {g: rep["gates"][g] for g in ("F", "D", "D1")},
-            "stages_pass": sum(1 for s in rep["stages"] if s["status"] == "PASS"),
-            "stages_total": len(rep["stages"]),
-            "hash_ok": rep["hash_check"]["ok"],
-            "hash_checked": rep["hash_check"]["checked"],
-            "rc": meta["rc"],
-            "verdict": rep["verdict"],
-            "strict": meta.get("strict", False),
-        }
-
     def _safe_extract(zf: zipfile.ZipFile, dest: Path) -> None:
-        """验收硬项：zip-slip / symlink / 超限全部拒绝（fail-closed）。"""
         names = zf.namelist()
         if len(names) > MAX_MEMBERS:
             raise HTTPException(400, f"zip 条目数 {len(names)} 超上限 {MAX_MEMBERS}")
@@ -132,9 +92,10 @@ def create_app() -> FastAPI:
             total += info.file_size
             if total > MAX_TOTAL_UNCOMPRESSED:
                 raise HTTPException(400, f"zip 解压总量超上限 {MAX_TOTAL_UNCOMPRESSED} 字节")
+        root = dest.resolve()
         for info in zf.infolist():
             target = (dest / info.filename).resolve()
-            if not str(target).startswith(str(dest.resolve())):
+            if not str(target).startswith(str(root)):
                 raise HTTPException(400, f"解压路径越界（拒绝）：{info.filename}")
             if info.is_dir():
                 target.mkdir(parents=True, exist_ok=True)
@@ -143,7 +104,126 @@ def create_app() -> FastAPI:
             with zf.open(info) as src, open(target, "wb") as dst:
                 shutil.copyfileobj(src, dst, 1 << 20)
 
-    # ---------- API v1 ----------
+    def _exec_id_for(content_rid: str) -> str:
+        """执行句柄 = <内容指纹>-<序号>：同输入同指纹、历史不覆盖。"""
+        seq = 1 + sum(1 for d in RUNS_ROOT.iterdir()
+                      if d.is_dir() and d.name.startswith(content_rid + "-"))
+        return f"{content_rid}-{seq:03d}"
+
+    def _persist_run(work: Path, *, strict: bool, rc: int,
+                     config_name: str, data_name: str) -> str:
+        """把 job 工作区归档为执行记录：report + config（执行时已相对化）+ data/。"""
+        rep = json.loads((work / "report" / "report.json").read_text(encoding="utf-8"))
+        content_rid = rep["run_id"]
+        exec_dir = RUNS_ROOT / _exec_id_for(content_rid)
+        exec_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy(work / "report" / "report.json", exec_dir / "report.json")
+        shutil.copy(work / "report" / "report.md", exec_dir / "report.md")
+        shutil.copy(work / "config.json", exec_dir / "config.json")   # 与执行同一份（相对 data）
+        if (work / "data").is_dir():
+            shutil.copytree(work / "data", exec_dir / "data", dirs_exist_ok=True)
+        (exec_dir / "meta.json").write_text(json.dumps(
+            {"created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             "content_run_id": content_rid, "rc": rc, "strict": strict,
+             "config_name": config_name, "data_name": data_name},
+            ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return exec_dir.name
+
+    def _summary(d: Path) -> dict:
+        rep = json.loads((d / "report.json").read_text(encoding="utf-8"))
+        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        return {
+            "run_id": d.name,
+            "content_run_id": meta.get("content_run_id", rep["run_id"]),
+            "created_at": meta["created_at"],
+            "data_kind": rep["provenance"].get("data_kind", "UNKNOWN"),
+            "gates": {g: rep["gates"][g] for g in ("F", "D", "D1")},
+            "stages_pass": sum(1 for s in rep["stages"] if s["status"] == "PASS"),
+            "stages_total": len(rep["stages"]),
+            "hash_ok": rep["hash_check"]["ok"],
+            "hash_checked": rep["hash_check"]["checked"],
+            "rc": meta["rc"],
+            "verdict": rep["verdict"],
+            "strict": meta.get("strict", False),
+        }
+
+    def _load_report(rid: str) -> dict:
+        return json.loads((_exec_dir(rid) / "report.json").read_text(encoding="utf-8"))
+
+    def _exec_dir(rid: str) -> Path:
+        if not rid or "/" in rid or "\\" in rid or rid.startswith(".") or "-" not in rid:
+            raise HTTPException(400, "非法 run_id")
+        d = RUNS_ROOT / rid
+        if not d.is_dir():
+            raise HTTPException(404, "run 不存在")
+        return d
+
+    def _persist_job(jid: str) -> None:
+        with JOBS_LOCK:
+            job = dict(JOBS.get(jid, {}))
+        if job.get("dir"):
+            job.pop("dir", None)
+        (JOBS_ROOT / jid).mkdir(exist_ok=True)
+        (JOBS_ROOT / jid / "job.json").write_text(
+            json.dumps(job, ensure_ascii=False, indent=1, default=str) + "\n",
+            encoding="utf-8")
+
+    def _job_public(job: dict) -> dict:
+        keys = ("job_id", "state", "created_at", "label", "stages", "current_stage",
+                "error", "exec_id", "gates", "hash_check", "strict", "rc")
+        return {k: job.get(k) for k in keys if k in job}
+
+    def _run_job(jid: str) -> None:
+        with JOBS_LOCK:
+            job = JOBS[jid]
+            job_dir = Path(job["dir"])
+            strict = job["strict"]
+            job["stages"] = {}
+        def progress(name: str, status: str) -> None:
+            with JOBS_LOCK:
+                JOBS[jid]["stages"][name] = status
+                JOBS[jid]["current_stage"] = name
+            _persist_job(jid)
+        try:
+            from .cli import run_verify
+            report = run_verify(job_dir / "config.json", job_dir / "report",
+                                strict=strict, progress=progress)
+            rc = 0 if report["hash_check"]["ok"] else 3
+            if strict and rc == 0 and any(s["status"] == "EXCEPTION" for s in report["stages"]):
+                rc = 4
+            exec_id = _persist_run(job_dir, strict=strict, rc=rc,
+                                   config_name=job.get("config_name", ""),
+                                   data_name=job.get("data_name", ""))
+            with JOBS_LOCK:
+                # 完成态回写：进度账目从 RUNNING 升级为各站终态（report 为准）
+                JOBS[jid].update(state="done", exec_id=exec_id, rc=rc,
+                                 gates={g: report["gates"][g] for g in ("F", "D", "D1")},
+                                 hash_check=report["hash_check"])
+                JOBS[jid]["stages"] = {s["name"]: s["status"] for s in report["stages"]}
+            _persist_job(jid)
+        except (IngestError, ValueError, FileNotFoundError, json.JSONDecodeError) as ex:
+            with JOBS_LOCK:
+                JOBS[jid].update(state="error", error=f"结构错误: {ex}")
+            _persist_job(jid)
+        except Exception as ex:                     # noqa: BLE001 - 任务级兜底
+            with JOBS_LOCK:
+                JOBS[jid].update(state="error", error=f"{type(ex).__name__}: {ex}")
+            _persist_job(jid)
+
+    def _start_job(work: Path, *, strict: bool, label: str,
+                   config_name: str, data_name: str) -> str:
+        jid = f"JOB-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+        with JOBS_LOCK:
+            JOBS[jid] = {"job_id": jid, "state": "running", "dir": str(work),
+                         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                         "label": label, "strict": strict, "stages": {},
+                         "config_name": config_name, "data_name": data_name}
+        _persist_job(jid)
+        t = threading.Thread(target=_run_job, args=(jid,), daemon=True)
+        t.start()
+        return jid
+
+    # ================= API v1 =================
     @app.get("/api/v1/health")
     def health():
         from . import __version__
@@ -151,66 +231,119 @@ def create_app() -> FastAPI:
                 "gates": {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"},
                 "disclaimer": DISCLAIMER}
 
-    @app.post("/api/v1/verify")
-    def verify(config: UploadFile = File(...), data: UploadFile = File(...),
-               strict: str = Form("false"),
-               x_api_key: str | None = Header(default=None, alias="X-API-Key")):
+    # ---- CSV 接入向导（P0-2）----
+    @app.post("/api/v1/ingest")
+    def ingest(file: UploadFile = File(...), eval_lag: int = Form(1)):
+        if not file.filename or not file.filename.lower().endswith(".csv"):
+            raise HTTPException(400, "请上传 .csv 文件")
+        raw = file.file.read()
+        if len(raw) > MAX_ZIP_BYTES:
+            raise HTTPException(400, "CSV 超过 50MB")
+        sid = uuid.uuid4().hex[:12]
+        stage = STAGING_ROOT / sid
+        stage.mkdir(parents=True, exist_ok=True)
+        (stage / "uploaded.csv").write_bytes(raw)
+        try:
+            rets = load_returns(stage / "uploaded.csv")
+            summary = build_contract(rets, stage / "contract", eval_lag=eval_lag)
+        except IngestError as ex:
+            shutil.rmtree(stage, ignore_errors=True)
+            raise HTTPException(400, f"输入不合法: {ex}")
+        preview = {
+            "staging_id": sid, "assets": summary["assets"],
+            "rows": summary["rows"], "calendar_days": summary["calendar_days"],
+            "eval_lag": summary["eval_lag"],
+            "dropped_tail_bars": summary["dropped_tail_bars"],
+            "calendar_source": summary["calendar_source"],
+            "meta_source": summary["meta_source"],
+            "warnings": [
+                *(["日历=行情日期并集——建议提供真实交易日历（非交易日对齐=error）"]
+                  if summary["calendar_source"] != "provided" else []),
+                *(["未提供生命周期元数据——幸存者偏差声明资格降级 HAND_PICKED_POOL_ONLY"]
+                  if summary["meta_source"] != "provided" else []),
+            ],
+            "next": f"POST /api/v1/jobs {{staging_id: '{sid}', strict: true|false}}",
+        }
+        return preview
+
+    # ---- Job Center（P0-3）----
+    @app.post("/api/v1/jobs")
+    def start_job(source: str = Form(...), sid: str | None = Form(None),
+                  config: UploadFile | None = File(None), data: UploadFile | None = File(None),
+                  strict: str = Form("true"), x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=False)
-        if not (config.filename or "").endswith(".json"):
-            raise HTTPException(400, "config 必须是 .json")
-        if not (data.filename or "").endswith(".zip"):
-            raise HTTPException(400, "data 必须是 .zip（契约目录打包）")
-        raw_cfg = config.file.read()
-        raw_zip = data.file.read()
-        if len(raw_zip) > MAX_ZIP_BYTES:
-            raise HTTPException(400, f"data.zip 超过 50MB（{len(raw_zip)} 字节）——拒绝")
-        try:
-            cfg = json.loads(raw_cfg.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as e:
-            raise HTTPException(400, f"config.json 无法解析: {e}")
-        if not isinstance(cfg, dict):
-            raise HTTPException(400, "config.json 顶层必须是 JSON 对象")
         strict_bool = strict.lower() in ("1", "true", "yes")
+        if source == "staging":
+            if not sid:
+                raise HTTPException(400, "staging 流程需要 sid")
+            stage = STAGING_ROOT / sid
+            if not (stage / "contract" / "verify_config.json").is_file():
+                raise HTTPException(404, "staging 不存在或已过期")
+            work = JOBS_ROOT / f"JOB-{uuid.uuid4().hex[:8]}"
+            work.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(stage / "contract", work / "data")
+            cfg = json.loads((stage / "contract" / "verify_config.json").read_text(encoding="utf-8"))
+            cfg["data_dir"] = "data"                 # 执行与归档同一份配置：相对本目录（离线可复跑）
+            cfg["data_dir_note"] = ("相对本执行目录（round-18 执行身份修复）；"
+                                    "离线复跑：cd 到本目录后 fin-audit verify --config config.json --out report")
+            (work / "config.json").write_text(
+                json.dumps(cfg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            jid = _start_job(work, strict=strict_bool, label=f"CSV 接入审计（staging {sid}）",
+                             config_name="staged config", data_name="uploaded.csv")
+            return {"job_id": jid}
+        if source == "upload":
+            if not config or not data:
+                raise HTTPException(400, "upload 流程需要 config 与 data 文件")
+            if not (config.filename or "").endswith(".json"):
+                raise HTTPException(400, "config 必须是 .json")
+            if not (data.filename or "").endswith(".zip"):
+                raise HTTPException(400, "data 必须是 .zip")
+            raw_zip = data.file.read()
+            if len(raw_zip) > MAX_ZIP_BYTES:
+                raise HTTPException(400, "data.zip 超过 50MB")
+            work = JOBS_ROOT / f"JOB-{uuid.uuid4().hex[:8]}"
+            work.mkdir(parents=True, exist_ok=True)
+            try:
+                cfg = json.loads(config.file.read().decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as e:
+                raise HTTPException(400, f"config.json 无法解析: {e}")
+            if not isinstance(cfg, dict):
+                raise HTTPException(400, "config.json 顶层必须是 JSON 对象")
+            (work / "data").mkdir()
+            with zipfile.ZipFile(io.BytesIO(raw_zip)) as zf:
+                _safe_extract(zf, work / "data")
+            cfg["data_dir"] = "data"                 # 执行与归档同一份配置：相对本目录（离线可复跑）
+            cfg["data_dir_note"] = ("相对本执行目录（round-18 执行身份修复）；"
+                                    "离线复跑：cd 到本目录后 fin-audit verify --config config.json --out report")
+            (work / "config.json").write_text(
+                json.dumps(cfg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            jid = _start_job(work, strict=strict_bool, label="契约目录审计",
+                             config_name=config.filename, data_name=data.filename)
+            return {"job_id": jid}
+        raise HTTPException(400, "source 必须是 staging 或 upload")
 
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        tmp = RUNS_ROOT / f"_incoming_{stamp}_{uuid_hex()}"
-        tmp.mkdir(parents=True, exist_ok=True)
-        try:
-            data_dir = tmp / "data"
-            data_dir.mkdir()
-            with zipfile.ZipFile(io_bytes(raw_zip)) as zf:      # noqa: SIM115 - 立即使用
-                _safe_extract(zf, data_dir)
-            cfg["data_dir"] = str(data_dir)                    # 受控覆盖：不信任上传路径
-            cfg_path = tmp / "config.json"
-            cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=1) + "\n",
-                                encoding="utf-8")
-            from .cli import run_verify
-            report = run_verify(cfg_path, tmp / "report", strict=strict_bool)
-        except HTTPException:
-            shutil.rmtree(tmp, ignore_errors=True)
-            raise
-        except (IngestError, ValueError, FileNotFoundError, json.JSONDecodeError) as ex:
-            shutil.rmtree(tmp, ignore_errors=True)
-            raise HTTPException(400, f"结构错误: {ex}")
+    @app.get("/api/v1/jobs")
+    def jobs_list():
+        with JOBS_LOCK:
+            items = [_job_public(JOBS[k]) for k in sorted(JOBS, reverse=True)]
+        # 磁盘上已完成但内存已清的任务（服务器重启后仍可查）
+        for jf in sorted(JOBS_ROOT.glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            j = json.loads(jf.read_text(encoding="utf-8"))
+            if all(i["job_id"] != j.get("job_id") for i in items):
+                items.append(_job_public(j))
+        return items[:50]
 
-        rid = report["run_id"]
-        report_dir = tmp / "report"
-        for f in ("report.json", "report.md"):
-            shutil.move(str(report_dir / f), str(tmp / f))
-        report_dir.rmdir()
-        dest = RUNS_ROOT / rid
-        if dest.exists():
-            shutil.rmtree(dest)                                # 同输入同 run_id：重跑覆盖
-        tmp.rename(dest)
-        (dest / "meta.json").write_text(json.dumps(
-            {"created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-             "rc": _rc_of(report, strict_bool), "strict": strict_bool,
-             "config_name": config.filename, "data_name": data.filename},
-            ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        s = _summary(dest)
-        return {"run_id": rid, "rc": s["rc"], "gates": s["gates"],
-                "stages": report["stages"], "hash_check": report["hash_check"]}
+    @app.get("/api/v1/jobs/{jid}")
+    def job_detail(jid: str):
+        with JOBS_LOCK:
+            if jid in JOBS:
+                return _job_public(JOBS[jid])
+        jf = JOBS_ROOT / jid / "job.json"
+        if jf.is_file():
+            return json.loads(jf.read_text(encoding="utf-8"))
+        raise HTTPException(404, "任务不存在")
 
+    # ---- 执行记录 ----
     @app.get("/api/v1/runs")
     def runs(limit: int = 20, hash_ok: str | None = None, rc: int | None = None):
         items = []
@@ -219,7 +352,7 @@ def create_app() -> FastAPI:
                 continue
             try:
                 s = _summary(d)
-            except Exception:                               # noqa: BLE001 - 损坏条目跳过
+            except Exception:                    # noqa: BLE001 - 损坏条目跳过
                 continue
             if hash_ok is not None and s["hash_ok"] != (hash_ok.lower() == "true"):
                 continue
@@ -227,6 +360,13 @@ def create_app() -> FastAPI:
                 continue
             items.append(s)
         return items[:max(1, min(limit, 100))]
+
+    @app.get("/api/v1/runs/count")
+    def runs_count():
+        total = sum(1 for d in RUNS_ROOT.iterdir()
+                    if d.is_dir() and not d.name.startswith("_")
+                    and (d / "report.json").is_file())
+        return {"total": total}
 
     @app.get("/api/v1/runs/{rid}")
     def run_detail(rid: str):
@@ -248,7 +388,7 @@ def create_app() -> FastAPI:
     @app.post("/api/v1/runs/{rid}/recompute-hashes")
     def recompute(rid: str, x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=False)
-        d = run_dir(rid)
+        d = _exec_dir(rid)
         rep = _load_report(rid)
         live = verify_hashes(rep["hashes"], data_dir=d / "data",
                              config_path=d / "config.json")
@@ -262,10 +402,8 @@ def create_app() -> FastAPI:
 
     @app.get("/api/v1/runs/{rid}/returns")
     def returns_matrix(rid: str):
-        """展示层专用：契约内的逐资产收益序列（权益曲线/回撤由前端可视化，
-        展示口径算术不构成审计结论——统计裁决仍归五站流水线）。"""
         import pandas as pd
-        d = run_dir(rid)
+        d = _exec_dir(rid)
         p = d / "data" / "returns.csv"
         if not p.is_file():
             raise HTTPException(404, "该 run 未存档 returns 数据")
@@ -284,11 +422,11 @@ def create_app() -> FastAPI:
     @app.delete("/api/v1/runs/{rid}")
     def delete_run(rid: str, x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=True)
-        d = run_dir(rid)
+        d = _exec_dir(rid)
         shutil.rmtree(d)
         return {"deleted": rid}
 
-    # ---------- SPA（构建产物；未构建时诚实提示） ----------
+    # ---------- SPA ----------
     @app.get("/{spa_path:path}", include_in_schema=False)
     def spa(spa_path: str):
         if not DIST.is_dir():
@@ -301,23 +439,12 @@ def create_app() -> FastAPI:
 
 
 def _report_file(rid: str, name: str, media: str) -> FileResponse:
-    d = RUNS_ROOT / rid
-    if not d.is_dir() or "/" in rid or "\\" in rid:
-        raise HTTPException(404, "run 不存在")
-    p = d / name
+    if not rid or "/" in rid or "\\" in rid:
+        raise HTTPException(400, "非法 run_id")
+    p = REPO / "web_runs" / rid / name
     if not p.is_file():
         raise HTTPException(404, "报告文件缺失")
     return FileResponse(p, media_type=media, filename=name)   # 原字节，不重编码
-
-
-def io_bytes(b: bytes):
-    import io
-    return io.BytesIO(b)
-
-
-def uuid_hex() -> str:
-    import uuid
-    return uuid.uuid4().hex[:8]
 
 
 app = create_app()

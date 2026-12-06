@@ -23,7 +23,16 @@ verify_out*
 fin_audit_report
 ci_out
 web_jobs
+web_runs
+web_staging
 data
+
+# 隐私（round-18 P0：本地密钥与运行材料不入构建上下文）
+.env
+.env.*
+*.pem
+*.key
+credentials*
 
 # Docker 自身文件（避免构建上下文自包含）
 Dockerfile

@@ -1,45 +1,50 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { GateState } from "../api/client";
 
-/** 门状态徽章（语义色：NOT_OPEN/BLOCKED=红，PENDING=琥珀，OPEN 不允许出现） */
+/** 门状态徽章（黑白语义：阻断态=白框白字最醒目；等待态=灰虚线框；OPEN 不允许出现） */
 export function GateBadge({ gate, state, size = "md" }: { gate: string; state: GateState | string; size?: "sm" | "md" | "lg" }) {
-  const color =
-    state === "NOT_OPEN" || state === "BLOCKED"
-      ? "border-red-800/80 bg-red-950/50 text-red-300"
-      : state === "PENDING"
-      ? "border-amber-800/80 bg-amber-950/40 text-amber-300"
-      : "border-gray-700 bg-gray-800 text-gray-300";
+  const blocked = state === "NOT_OPEN" || state === "BLOCKED";
+  const style: CSSProperties = blocked
+    ? { color: "#ffffff", border: "1px solid #d9d9d9" }
+    : state === "PENDING"
+    ? { color: "#8c8c8c", border: "1px dashed #595959" }
+    : { color: "#8c8c8c", border: "1px solid #333333" };
   const sz = size === "lg" ? "px-4 py-2 text-base" : size === "sm" ? "px-2 py-0.5 text-[10px]" : "px-3 py-1.5 text-sm";
   return (
-    <div className={`rounded border font-mono font-semibold ${color} ${sz}`}>
-      <span className="mr-1 opacity-70">{gate}</span>
+    <div className={`rounded font-mono font-semibold ${sz}`} style={style}>
+      <span style={{ opacity: 0.6, marginRight: 6 }}>{gate}</span>
       {state}
     </div>
   );
 }
 
-/** 站/任务状态徽章：PASS 绿、EXCEPTION 红、SKIP 灰（SKIP 不计通过数） */
+/** 站/任务状态徽章（黑白：PASS=灰白、EXCEPTION=纯白加亮框、SKIP=暗灰） */
 export function StatusPill({ status }: { status: string }) {
-  const cls =
-    status === "PASS"
-      ? "bg-emerald-950/60 text-emerald-400 border-emerald-900/60"
-      : status === "EXCEPTION"
-      ? "bg-red-950/60 text-red-400 border-red-900/60"
-      : "bg-gray-800/60 text-gray-500 border-gray-700/60";
-  return <span className={`inline-block rounded border px-2 py-0.5 font-mono text-xs ${cls}`}>{status}</span>;
+  const style: CSSProperties =
+    status === "EXCEPTION"
+      ? { color: "#ffffff", border: "1px solid #e0e0e0" }
+      : status === "PASS"
+      ? { color: "#d9d9d9", border: "1px solid #333333" }
+      : { color: "#595959", border: "1px solid #262626" };
+  return (
+    <span className="inline-block rounded px-2 py-0.5 font-mono text-xs" style={style}>
+      {status}
+    </span>
+  );
 }
 
-/** 金融终端风 KPI 卡：大数字 + 标签 + 注脚 */
-export function StatCard({ label, value, sub, mono = true, accent }: {
-  label: string; value: ReactNode; sub?: string; mono?: boolean; accent?: "green" | "red" | "amber" | "blue";
+/** KPI 卡：大数字 + 标签 + 注脚（黑白层级：白=需注意，灰=常态） */
+export function StatCard({ label, value, sub, mono = true, tone }: {
+  label: string; value: ReactNode; sub?: string; mono?: boolean; tone?: "strong" | "warn";
 }) {
-  const ac = accent === "green" ? "text-emerald-400" : accent === "red" ? "text-red-400"
-    : accent === "amber" ? "text-amber-300" : accent === "blue" ? "text-blue-400" : "text-gray-100";
+  const color = tone === "strong" ? "#ffffff" : tone === "warn" ? "#8c8c8c" : "#d9d9d9";
   return (
-    <div className="rounded border border-gray-800 bg-[#111827] p-3">
-      <div className="text-[10px] uppercase tracking-wider text-gray-500">{label}</div>
-      <div className={`mt-1 text-2xl font-semibold tabular-nums ${mono ? "font-mono" : ""} ${ac}`}>{value}</div>
-      {sub && <div className="mt-0.5 text-[11px] leading-4 text-gray-500">{sub}</div>}
+    <div className="rounded border p-3" style={{ borderColor: "#262626", background: "#141414" }}>
+      <div className="text-[10px] uppercase tracking-wider" style={{ color: "#595959" }}>{label}</div>
+      <div className={`mt-1 text-2xl font-semibold tabular-nums ${mono ? "font-mono" : ""}`} style={{ color }}>
+        {value}
+      </div>
+      {sub && <div className="mt-0.5 text-[11px] leading-4" style={{ color: "#595959" }}>{sub}</div>}
     </div>
   );
 }
@@ -49,9 +54,9 @@ export function Panel({ title, right, children, className = "" }: {
   title: string; right?: ReactNode; children: ReactNode; className?: string;
 }) {
   return (
-    <section className={`rounded border border-gray-800 bg-[#111827] ${className}`}>
-      <div className="flex items-center justify-between border-b border-gray-800 px-4 py-2.5">
-        <h2 className="text-sm font-semibold text-gray-300">{title}</h2>
+    <section className={`rounded border ${className}`} style={{ borderColor: "#262626", background: "#141414" }}>
+      <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: "1px solid #262626" }}>
+        <h2 className="text-sm font-semibold" style={{ color: "#d9d9d9" }}>{title}</h2>
         {right}
       </div>
       <div className="p-4">{children}</div>
@@ -62,9 +67,9 @@ export function Panel({ title, right, children, className = "" }: {
 /** 值对（mono 键值网格行） */
 export function KV({ k, v }: { k: string; v: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-gray-800/60 py-1 last:border-0">
-      <span className="shrink-0 text-xs text-gray-500">{k}</span>
-      <span className="break-all text-right font-mono text-xs text-gray-300">{v}</span>
+    <div className="flex items-baseline justify-between gap-4 py-1" style={{ borderBottom: "1px solid #1f1f1f" }}>
+      <span className="shrink-0 text-xs" style={{ color: "#595959" }}>{k}</span>
+      <span className="break-all text-right font-mono text-xs" style={{ color: "#d9d9d9" }}>{v}</span>
     </div>
   );
 }

@@ -3,23 +3,24 @@ import { createChart, ColorType, LineStyle } from "lightweight-charts";
 import type { AssetReturns } from "../api/client";
 
 
-const PALETTE = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#a855f7", "#06b6d4", "#e2e8f0"];
+/** 黑白灰阶调色板（多资产靠明度区分；保持纯黑白 UI） */
+const PALETTE = ["#ffffff", "#b8b8b8", "#8a8a8a", "#5f5f5f", "#d4d4d4", "#3f3f3f", "#9c9c9c"];
 
 const DARK = {
   layout: {
     background: { type: ColorType.Solid, color: "transparent" },
-    textColor: "#9aa4b2",
+    textColor: "#8c8c8c",
     fontFamily: "JetBrains Mono, ui-monospace, monospace",
   },
   grid: {
-    vertLines: { color: "#1c2534" },
-    horzLines: { color: "#1c2534" },
+    vertLines: { color: "#1e1e1e" },
+    horzLines: { color: "#1e1e1e" },
   },
-  rightPriceScale: { borderColor: "#2a3547" },
-  timeScale: { borderColor: "#2a3547" },
+  rightPriceScale: { borderColor: "#2e2e2e" },
+  timeScale: { borderColor: "#2e2e2e" },
   crosshair: {
-    vertLine: { color: "#4b5b74", labelBackgroundColor: "#1a5fb4" },
-    horzLine: { color: "#4b5b74", labelBackgroundColor: "#1a5fb4" },
+    vertLine: { color: "#5a5a5a", labelBackgroundColor: "#2e2e2e" },
+    horzLine: { color: "#5a5a5a", labelBackgroundColor: "#2e2e2e" },
   },
 };
 
@@ -50,7 +51,20 @@ export function EquityChart({ assets }: { assets: AssetReturns[] }) {
     chart.timeScale().fitContent();
     return () => chart.remove();
   }, [assets]);
-  return <div ref={ref} className="h-[320px] w-full" />;
+  return (
+    <div>
+      <div ref={ref} className="h-[320px] w-full" />
+      <div className="flex flex-wrap gap-4 pt-2 text-xs">
+        {assets.slice(0, 7).map((a, i) => (
+          <span key={a.asset_id} className="flex items-center gap-1.5">
+            <span className="inline-block h-1 w-4 rounded" style={{ background: PALETTE[i % PALETTE.length] }} />
+            <span className="font-mono text-gray-400">{a.asset_id}</span>
+          </span>
+        ))}
+        {assets.length > 7 && <span className="text-gray-600">+{assets.length - 7} 条未显示</span>}
+      </div>
+    </div>
+  );
 }
 
 /** 等权组合回撤（展示口径：1 - eq/peak；非审计结论） */
@@ -75,12 +89,12 @@ export function DrawdownChart({ assets }: { assets: AssetReturns[] }) {
     });
     const chart = createChart(ref.current, { ...DARK, height: 160, autoSize: true });
     const s = chart.addAreaSeries({
-      lineColor: "#ef4444", lineWidth: 1,
-      topColor: "rgba(239,68,68,0.25)", bottomColor: "rgba(239,68,68,0.02)",
+      lineColor: "#c8c8c8", lineWidth: 1,
+      topColor: "rgba(200,200,200,0.16)", bottomColor: "rgba(200,200,200,0.02)",
       priceLineVisible: false, lastValueVisible: false,
     });
     s.setData(dd);
-    s.createPriceLine({ price: 0, color: "#6b7280", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false });
+    s.createPriceLine({ price: 0, color: "#595959", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false });
     chart.timeScale().fitContent();
     return () => chart.remove();
   }, [assets]);
@@ -106,10 +120,11 @@ export function SRBars({ assets }: { assets: AssetReturns[] }) {
           <div key={r.id} className="flex items-center gap-2 text-xs">
             <span className="w-24 shrink-0 truncate font-mono text-gray-400">{r.id}</span>
             <div className="relative h-3.5 flex-1 rounded-sm bg-gray-900">
-              <div className={`absolute inset-y-0 rounded-sm ${pos ? "bg-emerald-600/70" : "bg-red-600/70"}`}
-                   style={{ width: `${pct}%` }} />
+              <div className="absolute inset-y-0 rounded-sm"
+                   style={{ width: `${pct}%`, background: pos ? "#d4d4d4" : "#4a4a4a" }} />
             </div>
-            <span className={`w-16 shrink-0 text-right font-mono tabular-nums ${pos ? "text-emerald-400" : "text-red-400"}`}>
+            <span className="w-16 shrink-0 text-right font-mono tabular-nums"
+                  style={{ color: pos ? "#d9d9d9" : "#595959" }}>
               {r.sr >= 0 ? "+" : ""}{r.sr.toFixed(3)}
             </span>
           </div>

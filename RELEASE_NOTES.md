@@ -1,3 +1,13 @@
+# RELEASE NOTES — v1.5.0（2026-12-06，最新）
+
+## v1.3 → v1.5（round-16~18：全功能 Web 层 + 可信工作台）
+- v1.3：全功能 Web 层（React SPA + /api/v1；Dashboard/New Run/Run Detail；zip-slip/symlink/超限拒绝；DELETE fail-closed）
+- v1.4：金融终端风 UI（lightweight-charts 权益/回撤/夏普排名；Returns 展示端点；Runs 筛选页）
+- v1.5：可信工作流三 P0 —— ①执行身份修复（归档配置相对化：同输入同指纹、历史不覆盖、离线可复跑）②New Run 数据接入向导（CSV 上传→预览→语义提示→执行；ingest 进 Web）③Job Center（异步五站进度、任务持久化、刷新可恢复、失败原因可定位）；另修 Runs 筛选服务端化、总数计数端点、decision channel 上屏、哈希重算入口、Docker 隐私排除（web_runs/.env/keys）、端口统一 8300
+- 已知边界不变：门状态硬钉 F=NOT_OPEN/D=BLOCKED/D1=PENDING；Web 层零统计代码
+
+---
+
 # RELEASE NOTES — v1.2.0（2026-12-06）
 
 > 分支线合并：`d2_03_1`（D2-03.1 执行链修复 + 真实数据层）并入 `main`（round-9 研究记录线）。

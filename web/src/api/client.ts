@@ -66,9 +66,38 @@ export interface AssetReturns {
 export const api = {
   health: () => req<{ service: string; version: string; gates: Record<string, string>; disclaimer: string }>("/health"),
   runs: () => req<RunSummary[]>("/runs"),
+  runCount: () => req<{ total: number }>("/runs/count"),
   run: (id: string) => req<Report>(`/runs/${id}`),
   returns: (id: string) =>
     req<{ assets: AssetReturns[]; rows: number }>(`/runs/${id}/returns`),
+  ingest: async (file: File, evalLag: number) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("eval_lag", String(evalLag));
+    const res = await fetch(`${BASE}/ingest`, { method: "POST", headers: headers(), body: fd });
+    if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+    return res.json() as Promise<{
+      staging_id: string; assets: number; rows: number; calendar_days: number;
+      eval_lag: number; dropped_tail_bars: number; calendar_source: string;
+      meta_source: string; warnings: string[];
+    }>;
+  },
+  startJobStaging: (stagingId: string, strict: boolean) =>
+    req<{ job_id: string }>("/jobs", {
+      method: "POST",
+      body: (() => { const fd = new FormData(); fd.append("source", "staging"); fd.append("sid", stagingId); fd.append("strict", String(strict)); return fd; })(),
+    }),
+  startJobUpload: (config: File, data: File, strict: boolean) =>
+    req<{ job_id: string }>("/jobs", {
+      method: "POST",
+      body: (() => { const fd = new FormData(); fd.append("source", "upload"); fd.append("config", config); fd.append("data", data); fd.append("strict", String(strict)); return fd; })(),
+    }),
+  jobs: () => req<Array<{ job_id: string; state: string; created_at: string; label?: string; exec_id?: string; rc?: number; error?: string; current_stage?: string }>>("/jobs"),
+  job: (id: string) => req<{
+    job_id: string; state: "running" | "done" | "error"; created_at: string; label?: string;
+    stages?: Record<string, string>; current_stage?: string; error?: string;
+    exec_id?: string; rc?: number; gates?: Report["gates"]; hash_check?: Report["hash_check"];
+  }>(`/jobs/${id}`),
   reportMd: async (id: string) => {
     const res = await fetch(`${BASE}/runs/${id}/report.md`, { headers: headers() });
     if (!res.ok) throw new Error(await res.text());
