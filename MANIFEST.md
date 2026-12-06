@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 204 条 + 本文件 = 包内 205 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 269 条 + 本文件 = 包内 270 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     204   (+ 本 MANIFEST = 包内 205)
-唯一内容     200
+清单条目     269   (+ 本 MANIFEST = 包内 270)
+唯一内容     265
 同源组       3
-清单总字节   11,422,909
+清单总字节   13,595,376
 ```
 
 ## 逐文件清单
@@ -52,6 +52,7 @@
 | `03_EXPERIMENTS/cli_fixture/verify_config.json` | 241 | 18 | `4d074dd350f46152` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/build_contract_v2.py` | 7866 | 160 | `f6eb960633ee3c69` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/build_provenance_v2.py` | 9345 | 181 | `00dc8cf91cd24db0` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/build_realdata_tencent_v1.py` | 5127 | 99 | `15310a2f75731198` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/build_trading_calendar.py` | 5051 | 107 | `630551e19767c87a` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/caliber_crosscheck.py` | 8489 | 149 | `33e930c782a72d14` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/caliber_crosscheck_result.json` | 1310 | 74 | `68a638fcb22188cf` | ③ 验证实验 | — |
@@ -69,6 +70,10 @@
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v3.py` | 34867 | 676 | `075f8bdfcfc895af` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_report.md` | 7186 | 129 | `2c328a8ae86f4e1c` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_result.json` | 25210 | 860 | `3127a5fe28c78e5d` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/D_GATE_REPLICATION_PREREG_v1.md` | 4217 | 59 | `cda2fa0e7e8921c0` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_replication_t1.py` | 9224 | 174 | `b8d64394d5a31706` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_replication_t1_result.json` | 2153 | 76 | `e8123ba98a725f9e` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/d_gate_replication_t1_result.txt` | 1966 | 33 | `529abd520bdb7149` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/d_gate_status.md` | 5810 | 97 | `27101be3885c2cea` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG.md` | 9267 | 150 | `7dfbf1772ad3d004` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md` | 7906 | 88 | `3ffffba1da8741c3` | ③ 验证实验 | — |
@@ -83,15 +88,57 @@
 | `03_EXPERIMENTS/d_gate/evidence/kdx_eq_adjustment_plan_20230323.pdf` | 1113665 | (binary) | `a1186eebdf8c11c8` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/evidence/kdx_szse_delisting_4th_risk_20210507.pdf` | 210391 | (binary) | `35b1593215451dde` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/evidence/lsw_2022_annual_report.pdf` | 3699490 | (binary) | `9d089478cebec2a9` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_realdata_sources.py` | 7383 | 141 | `8654365c9bc83555` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/FETCH_MANIFEST.json` | 2630 | 73 | `8bc92ee4a4c5de17` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/provenance_fetch.json` | 3238 | 100 | `a5d11159bb99ce86` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_hfq.json` | 46003 | 0 | `270d99bc627da955` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_qfq.json` | 41115 | 0 | `d7f90c8106570471` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_raw.json` | 41080 | 0 | `50d32032a796dd35` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_hfq.json` | 16462 | 0 | `f3bdc55f5ccdceaf` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_qfq.json` | 15147 | 0 | `c34b6c25e01ebd45` | ③ 验证实验 | — |
-| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_raw.json` | 15112 | 0 | `fa27514901d8420f` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_realdata_sources.py` | 7829 | 151 | `d704fa5df9d0b34e` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/FETCH_MANIFEST.json` | 18758 | 493 | `adf525eaeb503e41` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/provenance_fetch.json` | 15843 | 464 | `461f46625d32abd5` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_hfq.json` | 42370 | 0 | `9e28b4151cb19496` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_qfq.json` | 40664 | 0 | `9f138cdb66551a4a` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_raw.json` | 40629 | 0 | `18edbd498bcb3ba8` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_hfq.json` | 43545 | 0 | `8ef840eaf2609b43` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_qfq.json` | 41101 | 0 | `752034fd50a8c10c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_raw.json` | 41066 | 0 | `34973c94b3076626` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_hfq.json` | 45852 | 0 | `7a55b5952f7b584c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_qfq.json` | 40964 | 0 | `8d90cb7a85a3f437` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_raw.json` | 40982 | 0 | `37f93d274373f03b` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_hfq.json` | 45569 | 0 | `d5ffc93776c286a2` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_qfq.json` | 43497 | 0 | `80b1169f5337839e` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_raw.json` | 44155 | 0 | `a67e398811fbc2dd` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_hfq.json` | 40938 | 0 | `b3559f2df287cbf3` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_qfq.json` | 40302 | 0 | `5e018c71786adaea` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_raw.json` | 40903 | 0 | `c00426cb88d2b31f` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_hfq.json` | 43088 | 0 | `c7bc1ff8965c4161` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_qfq.json` | 40052 | 0 | `31c9612def8a8af9` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_raw.json` | 40710 | 0 | `9e0afcf1d9fc5bc4` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_hfq.json` | 43746 | 0 | `dc0790908a7a3bbe` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_qfq.json` | 41302 | 0 | `1523ee3e2c0d94fd` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_raw.json` | 41267 | 0 | `316c39869e096f54` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_hfq.json` | 39157 | 0 | `f9d3784287243059` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_qfq.json` | 39157 | 0 | `0620914e63871854` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_raw.json` | 39122 | 0 | `7dd0941ab519a568` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_hfq.json` | 43099 | 0 | `62dd562958240c1c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_qfq.json` | 41211 | 0 | `66b63abe7ed3930d` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_raw.json` | 41201 | 0 | `3d04d65baa65a0b7` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_hfq.json` | 46003 | 0 | `bd738b52242f6a8f` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_qfq.json` | 41115 | 0 | `6b963d4be23bf3ae` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_raw.json` | 41080 | 0 | `6be2469886d26356` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_hfq.json` | 40664 | 0 | `8e84cfc7ab110671` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_qfq.json` | 38380 | 0 | `1471a517d9bab24f` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_raw.json` | 38345 | 0 | `59e04c2478770e6c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_hfq.json` | 45438 | 0 | `09fbe5f28ecd73a2` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_qfq.json` | 42165 | 0 | `c4c2f90aceac9949` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_raw.json` | 42641 | 0 | `d86a636bb8f4b99c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_hfq.json` | 43278 | 0 | `d3930a0b4ba57d75` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_qfq.json` | 40842 | 0 | `bda3149d356b5fd5` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_raw.json` | 40807 | 0 | `7bc675be69572e54` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_hfq.json` | 11687 | 0 | `c6322c0a1956e2d6` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_qfq.json` | 10909 | 0 | `05a5e8e6e58dbd57` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_raw.json` | 10874 | 0 | `43d94b2d630dae0b` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_hfq.json` | 16462 | 0 | `20724dddbd803585` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_qfq.json` | 15147 | 0 | `620c36322587a6ef` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_raw.json` | 15112 | 0 | `36f829471426d4e5` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_hfq.json` | 41767 | 0 | `dfdf60b19c977cc0` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_qfq.json` | 41020 | 0 | `6a0ff25a22b6788a` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_raw.json` | 41732 | 0 | `01aa324f05b1c529` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/finrl_meta_readme_raw.md` | 15107 | 202 | `1c23f322c615980c` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/formula_audit/f_gate_dsr_example_repro.py` | 2886 | 65 | `13629833f46dec82` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/formula_audit/f_gate_pbo_direction_experiment.py` | 2914 | 59 | `70d975cab53d3356` | ③ 验证实验 | — |
@@ -128,6 +175,23 @@
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/trading_calendar_full_cn.txt` | 96767 | 8797 | `a901ae90e7e32a4f` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/trading_calendar_provenance.json` | 1184 | 32 | `c343066653561fda` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/realdata_snapshot/trading_calendar_v2_window.txt` | 6721 | 611 | `cd85b8a8175b3e1e` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/000002.csv` | 30646 | 612 | `485033e0309d98a7` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/000333.csv` | 28582 | 572 | `f9eceb73cfdb6a5f` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/000858.csv` | 31719 | 612 | `8b92e600b38d4cf6` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/002415.csv` | 30515 | 610 | `4fb192d70ff3529d` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/002450.csv` | 7266 | 156 | `63ae2ca6d9cf3894` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/300104.csv` | 10517 | 226 | `b2f7f79151d65cbb` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/300750.csv` | 30609 | 612 | `4bcef9b0ab0d3b44` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600030.csv` | 30351 | 601 | `236fa43cb4a36d68` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600036.csv` | 30629 | 612 | `0d82078762815424` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600276.csv` | 30570 | 612 | `681a84598f8e7a37` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600519.csv` | 33092 | 612 | `2768e264f104b9d8` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600900.csv` | 29916 | 612 | `6a6165b9eacc33f2` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601012.csv` | 29597 | 606 | `4f3aa04e88ef600c` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601318.csv` | 30642 | 612 | `3d6caa41a497f0b7` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601398.csv` | 28670 | 612 | `99b010fd748960ba` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601888.csv` | 30849 | 612 | `e4e15fcdbe0d675a` | ③ 验证实验 | — |
+| `03_EXPERIMENTS/d_gate/realdata_tencent_v1/provenance.json` | 14693 | 354 | `306f19bdfe9d1b2b` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/d_gate/verify_config_realdata_v2.json` | 189 | 12 | `58aea8f7aec5ffbd` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/f_gate/f_gate_attribution.py` | 4106 | 62 | `87504a2a247a833b` | ③ 验证实验 | — |
 | `03_EXPERIMENTS/f_gate/f_gate_attribution.txt` | 2159 | 27 | `bb5687554bc77e29` | ③ 验证实验 | — |
@@ -200,22 +264,23 @@
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
 | `NOTICE` | 2077 | 46 | `9d799a9d07dda886` | ⑧ 发布治理 | — |
 | `pyproject.toml` | 675 | 32 | `fed6c6db4aa32d13` | 总览/包根 | — |
-| `README.md` | 4659 | 74 | `eea7336d044559ba` | ⑧ 发布治理 | — |
+| `README.md` | 4659 | 74 | `9c42c2a12f38079c` | ⑧ 发布治理 | — |
 | `REPRODUCE.md` | 6706 | 132 | `c0562fa8e17b3dcb` | 总览/包根 | — |
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9188 | 111 | `5df76dfc655246c4` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `bc6be29bb8c9b169` | ⑧ 发布治理 | — |
-| `STATUS.md` | 23136 | 69 | `ad391430670ab666` | 总览/包根 | — |
+| `STATUS.md` | 24696 | 70 | `74e13b5aa73ffba7` | 总览/包根 | — |
 | `tests/conftest.py` | 1008 | 28 | `a034bca277313498` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_blueprint_claims.py` | 4537 | 88 | `54da6e83050428bf` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_caliber_crosscheck.py` | 4151 | 82 | `32a18dd46a0e4a6d` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_caliber_crosscheck.py` | 4194 | 83 | `bef5f2eeb6e337ed` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_cli_report.py` | 9587 | 203 | `14d457d377397a7a` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_d2_semantics.py` | 29782 | 549 | `ee979c40bb0556c1` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_d2_v3_engine.py` | 11387 | 215 | `26f70224225d071e` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_input_contracts.py` | 5072 | 142 | `6f84107684a4c1b2` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_metrics_alignment.py` | 7602 | 171 | `d712c41defbd556b` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_panel_dgate.py` | 7927 | 170 | `f90659dcbbd17c5b` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_replication_t1.py` | 3937 | 75 | `4e078c9a15bc4c72` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_sealed_artifacts.py` | 3932 | 82 | `ebcda6395c44bff0` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_spa_hansen.py` | 2251 | 58 | `1a3d2990fe330f76` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_splitter_equivalence.py` | 5609 | 113 | `b21bfdbb2e3e9e5c` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -276,6 +341,7 @@
 - `03_EXPERIMENTS/cli_fixture/verify_config.json` — `4d074dd350f461520cf749c09cfdda8a4737830225e31f49897767fd4d344f5b`
 - `03_EXPERIMENTS/d_gate/build_contract_v2.py` — `f6eb960633ee3c69abfe50d07e274cea63f218ca99795b9cb927362220bd878e`
 - `03_EXPERIMENTS/d_gate/build_provenance_v2.py` — `00dc8cf91cd24db05ce55196c92690fcdaa820959ab34c81121540786732be2c`
+- `03_EXPERIMENTS/d_gate/build_realdata_tencent_v1.py` — `15310a2f75731198b4b75cf77f3f03a686b9716ca83cb244a308389e1527d57a`
 - `03_EXPERIMENTS/d_gate/build_trading_calendar.py` — `630551e19767c87ac2c86ea98118fa6bddb0341377987f14d385f33c033aaa28`
 - `03_EXPERIMENTS/d_gate/caliber_crosscheck.py` — `33e930c782a72d14e485372b55d50557fc6109b3455370ee23b3ed2850ec56ac`
 - `03_EXPERIMENTS/d_gate/caliber_crosscheck_result.json` — `68a638fcb22188cfcbe34e0b99ed6a3184876db6aa9f1376c72a4caa8ab19e5a`
@@ -293,6 +359,10 @@
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v3.py` — `075f8bdfcfc895afa950494ae66fac4f4c30cd1aeaf20be3822a309d53fc56bf`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_report.md` — `2c328a8ae86f4e1cd6e122e4bfc9f407631984a13ab10d4e757ec59786f55873`
 - `03_EXPERIMENTS/d_gate/d_gate_realdata_v3_result.json` — `3127a5fe28c78e5d81cf014e400f10ad13c15af3baa9a43b30d3e71542f4611b`
+- `03_EXPERIMENTS/d_gate/D_GATE_REPLICATION_PREREG_v1.md` — `cda2fa0e7e8921c0a1039f436692edbf39828bfef9eeef87eebee1062f9bdccb`
+- `03_EXPERIMENTS/d_gate/d_gate_replication_t1.py` — `b8d64394d5a317065c94c6fefb95047c06cbd4116a42dae6c236dac61b42de0a`
+- `03_EXPERIMENTS/d_gate/d_gate_replication_t1_result.json` — `e8123ba98a725f9e0e5066c5fed9346bd4147994d748d64bd710dc011a5bf51d`
+- `03_EXPERIMENTS/d_gate/d_gate_replication_t1_result.txt` — `529abd520bdb7149415f93f6707a6c8721d0f1bc483bdcef363c7dfe9394fa3c`
 - `03_EXPERIMENTS/d_gate/d_gate_status.md` — `27101be3885c2cea984b77e9b479f1bcc3ea94f613ea36738d473dcd8d2d6ed2`
 - `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG.md` — `7dfbf1772ad3d004bfacc839d157c3fadc61c9d473fe6b9193d50a979a9572ec`
 - `03_EXPERIMENTS/d_gate/D_GATE_V2_PREREG_SUPPLEMENT_v3_1.md` — `3ffffba1da8741c3a10c139c86b44562c5c39d08d20b1c8529ab60fffb293c94`
@@ -307,15 +377,57 @@
 - `03_EXPERIMENTS/d_gate/evidence/kdx_eq_adjustment_plan_20230323.pdf` — `a1186eebdf8c11c85254f8f72439340c2743dc0da07d24e38f715485405afe76`
 - `03_EXPERIMENTS/d_gate/evidence/kdx_szse_delisting_4th_risk_20210507.pdf` — `35b1593215451dde6933a69202e752bc32b98402e8f330c8cda4e2020acb63da`
 - `03_EXPERIMENTS/d_gate/evidence/lsw_2022_annual_report.pdf` — `9d089478cebec2a923a267221242a6303cf8c7584925cc5a25db44c191b8a820`
-- `03_EXPERIMENTS/d_gate/fetch_realdata_sources.py` — `8654365c9bc83555404f68043d7d457c4ee5c4dda624bdbc37f85c27137bb2b3`
-- `03_EXPERIMENTS/d_gate/fetch_store/FETCH_MANIFEST.json` — `8bc92ee4a4c5de177d07a9189f03127dd5f8e3bafe25cb786e3f5209a926414a`
-- `03_EXPERIMENTS/d_gate/fetch_store/provenance_fetch.json` — `a5d11159bb99ce863a3f9fa00482557e278766a7aa28a96284ea52ce2da872be`
-- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_hfq.json` — `270d99bc627da95548e277139ac4ad9f33f425ceac77acea40bb0b4882947461`
-- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_qfq.json` — `d7f90c8106570471ba8ab0c72051db0605aa04646ec9e9ad77a5556d55d9092e`
-- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_raw.json` — `50d32032a796dd35f3c6b51e4a3e77e9400408d46f4ecd52d7610d29b469d1bb`
-- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_hfq.json` — `f3bdc55f5ccdceafca63d0c31909369563bfa4bcaed3fefc52f37cd9e90c9c0f`
-- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_qfq.json` — `c34b6c25e01ebd45cef2807c2464761c047b7bc52c4b3f23b4096acd98855964`
-- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_raw.json` — `fa27514901d8420fe2b568809504caa1c86b699c9982edab1950f3378bd95ae6`
+- `03_EXPERIMENTS/d_gate/fetch_realdata_sources.py` — `d704fa5df9d0b34ed3d30446a3d1db0ca446f94ec3fc8638f7aee2225feeba4a`
+- `03_EXPERIMENTS/d_gate/fetch_store/FETCH_MANIFEST.json` — `adf525eaeb503e41d8a3d609513edbef1b9b10f36f2ae108baa1e50298bfefc8`
+- `03_EXPERIMENTS/d_gate/fetch_store/provenance_fetch.json` — `461f46625d32abd5b8aaaa2130cf7cdca9055081b5d9de7ccb5d0a830f31d113`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_hfq.json` — `9e28b4151cb1949600bb1c860b2ee316414a806b8c37b548a43cd540d5d3024b`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_qfq.json` — `9f138cdb66551a4af080bb6501368bd0e5c6b61c8cfdd6efc73e40dafab61426`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_raw.json` — `18edbd498bcb3ba8e9e89efca0492e5cb7f7a4d0b85e6f463dd8e1d3df82173a`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_hfq.json` — `8ef840eaf2609b43c8c8dff3dee2e98604ef6a387706d8d6acc24c4cd46cf050`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_qfq.json` — `752034fd50a8c10c35e2d660d7b4201706f3b082c414db696aa513e397cac6f5`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_raw.json` — `34973c94b3076626d85ad3da8a55ea168abb149af334e9a594364dcb1fdbd72f`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_hfq.json` — `7a55b5952f7b584cb4a3d57c07d76acd35321dec11e3ae707f17fc6f2ab6e19a`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_qfq.json` — `8d90cb7a85a3f437b48703b505215bba6dd018a0b272d81e5526d0edd38f07a0`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_raw.json` — `37f93d274373f03b4b8810ad62b044b03b713d21fba63214be9c5de646bd7e4c`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_hfq.json` — `d5ffc93776c286a24b6395f478f9b54b3314dbedbeeeb1db6a725585475d4c3f`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_qfq.json` — `80b1169f5337839ea5c36ee8d168177878039c255a89df6ddba7107709938c71`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_raw.json` — `a67e398811fbc2dd35b7b320658c9a684c6e7eb125eafe54f27e7646f32a5b8c`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_hfq.json` — `b3559f2df287cbf3242f3d942e67e905c8fcefa8bc13a3226962c0c3b6380dac`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_qfq.json` — `5e018c71786adaea03d92e5c4fbb6454dbaa8cae038d702fc050c2e098d6411c`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_raw.json` — `c00426cb88d2b31fe61c2f012bac703d60b06ae1bb0e1de9a72b5604c3851dda`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_hfq.json` — `c7bc1ff8965c416174a7d059fb55dd81579cfa8de49b9f1d6a32f97b0b69ae80`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_qfq.json` — `31c9612def8a8af948599aab9427ea76206d54b1896b49c940b8fb74f403f57c`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_raw.json` — `9e0afcf1d9fc5bc47d7559185f66ef8304e1543d305f403f4bad2f7769a41bf9`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_hfq.json` — `dc0790908a7a3bbee20b17faf9761ae1478b8488d733828a77bd4db16958c1c8`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_qfq.json` — `1523ee3e2c0d94fdca6dde00b2a051653596aba0f71aaa8f078e6f1c5a80fc77`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_raw.json` — `316c39869e096f54bbab63e967aac7ea81792ac675636a3cb6c109ed70f26958`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_hfq.json` — `f9d3784287243059ac0e9b6c8bc90e7eeed86b19ca8caa9993dd1110b101578b`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_qfq.json` — `0620914e638718545ef38224c7a18b9d5f5cf473f93fa68bee13d4def2661c21`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_raw.json` — `7dd0941ab519a568197ecb58b36b8d8d11bcef37c92c7cbdfcaabc381c90635c`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_hfq.json` — `62dd562958240c1cb06af52188fe3fb540b8a9bcd9842c8c5977b099db42d688`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_qfq.json` — `66b63abe7ed3930da5f4711263a85a0bbea690e9f6ad943695217b47c7faa46e`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_raw.json` — `3d04d65baa65a0b76911dacb8df80e9bea89932b96028f2d4c763918756f12b7`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_hfq.json` — `bd738b52242f6a8feb02c561ce02f4983be58e1bc60ded2ae3ead9a6fd1a1bf2`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_qfq.json` — `6b963d4be23bf3aeeee29928c5882e31fd870d25297b18a948243802d7892306`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_raw.json` — `6be2469886d26356e75f79d1a3850f1b23ae7fbebc08573d1e2a054441e3b9cf`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_hfq.json` — `8e84cfc7ab1106719e0876cba938d93a9e7ab4a1ef82008d6470b22786e105dc`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_qfq.json` — `1471a517d9bab24fab12a52611e879533f799a2f4a9a33129b8f3233b6c3d068`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_raw.json` — `59e04c2478770e6c246a126d7ac2fb2b69cecfe15788f31b76823412b70a4e70`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_hfq.json` — `09fbe5f28ecd73a27d7dff080b4c40385f234470908b00a03ed464120e8aec78`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_qfq.json` — `c4c2f90aceac99496266c8898b77e2b39034f365fed4e97afcdd913b7fa1dc26`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_raw.json` — `d86a636bb8f4b99c9751005164d114f5a7dd071765e5e936c12f1c03ec7ad524`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_hfq.json` — `d3930a0b4ba57d75360583a0a3f05b9c05d17d593d520efdc96a750f0c6d0b71`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_qfq.json` — `bda3149d356b5fd502fe6ed3ce20fc5f8a43447d7cc355c8f1e7101e35bf2758`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_raw.json` — `7bc675be69572e548400ecf5d9eb646a90ebff3b949be15f22cb153bc79ffd1a`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_hfq.json` — `c6322c0a1956e2d68c1afb49f7fdd46ae1157e8049ccbc2b8c25e4def81cdc8d`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_qfq.json` — `05a5e8e6e58dbd57f81a9b137c00856464403933307a2f80f6964ec70594f8ab`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_raw.json` — `43d94b2d630dae0b9834c80db4871d186b16f4323f6ed34cc5f6eadcf0fbcd6f`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_hfq.json` — `20724dddbd80358590c355365d1a5407221f4c74cba7cb98ea74ec7e81eb7e85`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_qfq.json` — `620c36322587a6efeb2e800f1ab8e917e7654af3240c7be68b1c18f70c39f57c`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_raw.json` — `36f829471426d4e54fc6d6afd80ea34133dc30071ca8120d4030c0007b3648de`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_hfq.json` — `dfdf60b19c977cc0fb14f56fbc4456e38ec72934cdb3e5cefd2caaa14d22ff89`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_qfq.json` — `6a0ff25a22b6788ad34108e804a766f265733447b4f72ad9a5df8657e5bfb78f`
+- `03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_raw.json` — `01aa324f05b1c5299dc6011568fc4fd320acdcd34a365e312262adcb48929ad6`
 - `03_EXPERIMENTS/d_gate/finrl_meta_readme_raw.md` — `1c23f322c615980c8bc630cce5438bf14f2d768e171b92b3e95145471c35ae43`
 - `03_EXPERIMENTS/d_gate/formula_audit/f_gate_dsr_example_repro.py` — `13629833f46dec827db3cf66f3d8e0cd71bca2fd2042b6243d473d417a2cb645`
 - `03_EXPERIMENTS/d_gate/formula_audit/f_gate_pbo_direction_experiment.py` — `70d975cab53d33568a38b7c805cdaa7d94f9912d41b1fcac00d7d1888dc4ac75`
@@ -352,6 +464,23 @@
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/trading_calendar_full_cn.txt` — `a901ae90e7e32a4fb6debdf35a5df7a7b7b22f9314d81f72d0dafb3f4d99bd73`
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/trading_calendar_provenance.json` — `c343066653561fda67660d114cc0f96d18b843460e938abed7be2f125557313e`
 - `03_EXPERIMENTS/d_gate/realdata_snapshot/trading_calendar_v2_window.txt` — `cd85b8a8175b3e1ef6af83cd0309905e6ff875c5109a283f84848a5e6cfa2399`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/000002.csv` — `485033e0309d98a7d0e0eeb3ca3dd37b548b8a8175a8745728210ef01485d605`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/000333.csv` — `f9eceb73cfdb6a5fce3d18e3c1ef7c6c86781bb1b8e627c7dff7a19c921c5ff3`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/000858.csv` — `8b92e600b38d4cf63cf3591158cdba5b34413680b68e5e86bf7584ba6bc46c31`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/002415.csv` — `4fb192d70ff3529d9c5574b218ceb60e54dfa64399c86ee230f5d601682c86a5`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/002450.csv` — `63ae2ca6d9cf3894f0f718595a089f4a28489055bb98647c30fb891fab74d20d`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/300104.csv` — `b2f7f79151d65cbb70c890c9791cdc82f2c70c268d1583d73175375d6b742ed9`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/300750.csv` — `4bcef9b0ab0d3b44b27bf623ab0092223e332238a037b1f1bde391ad70e0019a`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600030.csv` — `236fa43cb4a36d687fa9a7d98768004a7d2227334ce9ff0dac506c55bd6b2eb6`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600036.csv` — `0d820787628154248abc9b21124504109f44437ad1ef956b5b7aae121c0cc07c`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600276.csv` — `681a84598f8e7a371498a257766fc6e47bb028eb900ed0390f0a47f5fa86ea5a`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600519.csv` — `2768e264f104b9d8906cbd75468f197869a35a4d37647898d159770b678242dd`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/600900.csv` — `6a6165b9eacc33f269d59bb26fc69f6dc5e676ab405bc52fa4d85d476179db4e`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601012.csv` — `4f3aa04e88ef600c0220143d33aefa95e5d9f34104851621ab1d9f2af0b96dae`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601318.csv` — `3d6caa41a497f0b78d7c681b0a2bc8cb6959746a78e20cd0a845543d5a8e84f5`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601398.csv` — `99b010fd748960ba93d92e80f74d3bfa4e6cbfcf516ce1154c07a07c231a89f8`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/601888.csv` — `e4e15fcdbe0d675a4be572daf44ab3e0b2e19dd2311c64e0ae5f0d9e5cdbd62a`
+- `03_EXPERIMENTS/d_gate/realdata_tencent_v1/provenance.json` — `306f19bdfe9d1b2b1db38c0cf387b95d4ae82ccd2466c89604f012c879398b60`
 - `03_EXPERIMENTS/d_gate/verify_config_realdata_v2.json` — `58aea8f7aec5ffbd16d27b91a75d752c0291a5eca6573c8f5e41f074fae5223c`
 - `03_EXPERIMENTS/f_gate/f_gate_attribution.py` — `87504a2a247a833b7f682712426a08a51a05708541522b2363df64d21a3a8dc8`
 - `03_EXPERIMENTS/f_gate/f_gate_attribution.txt` — `bb5687554bc77e293630bc06981abc665022f36872ef65f8d65f1c501758a711`
@@ -424,22 +553,23 @@
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
 - `NOTICE` — `9d799a9d07dda8860c410e2a7fc5a74732cc3835ac171aff05ea04814944a171`
 - `pyproject.toml` — `fed6c6db4aa32d13664dadbcbea6f99361dad7ff0928feb3561412a05cef24f4`
-- `README.md` — `eea7336d044559baac47cce8f25f7eba419d3887844446eae0894125873e4668`
+- `README.md` — `9c42c2a12f38079cbde8016f8b8c9d9e887d0d44493285ec5aaac7c566b6fc50`
 - `REPRODUCE.md` — `c0562fa8e17b3dcbd5779d40200528c334aad8f56917bb249b1c2e437bc0b6e5`
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5df76dfc655246c4b6281b5182460bcae5df72df0b4a2a5a518a7e8d713f0123`
 - `SECURITY.md` — `bc6be29bb8c9b169114f51b5553809cdd9d9a3083d4a7107204122f632b224de`
-- `STATUS.md` — `ad391430670ab6664cb325e4a3ef3f1406e537e5b2b1115ef8364eab2c924715`
+- `STATUS.md` — `74e13b5aa73ffba7df20e131308ba4eb952299297cffc35d61d5f76cba2add2a`
 - `tests/conftest.py` — `a034bca277313498596fa68d4290d1534f2ce4c2dba26b71ce22a92edf15c4c2`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
 - `tests/test_blueprint_claims.py` — `54da6e83050428bf50d1d6f6ffa87fe7508cecbe8c1faf19f5397990b08f90db`
-- `tests/test_caliber_crosscheck.py` — `32a18dd46a0e4a6d4f76613918f5521362b98338c39642301944543e2791c32b`
+- `tests/test_caliber_crosscheck.py` — `bef5f2eeb6e337ed826ed0a4ce8798004bd06d83121ae1b0d4708d71e06d3a2e`
 - `tests/test_cli_report.py` — `14d457d377397a7ada0439bfa77dca383fe1b532fbebcbea51d9dd5b8a482000`
 - `tests/test_d2_semantics.py` — `ee979c40bb0556c120bff7a5f928888303b7792831eb6d8972f6e063ea802aed`
 - `tests/test_d2_v3_engine.py` — `26f70224225d071e29a3acae3029a94d22a1f5e2415e128de9f2bc391c6f8642`
 - `tests/test_input_contracts.py` — `6f84107684a4c1b22c7faa2b8439038470221bf824168c66a6650d62d6038d28`
 - `tests/test_metrics_alignment.py` — `d712c41defbd556b037b53a4a8f9bc97c2d67819f03919a94789475dc9307b8c`
 - `tests/test_panel_dgate.py` — `f90659dcbbd17c5b3872f7c0b16401f299375926f66234f02b0e9fab0d34c671`
+- `tests/test_replication_t1.py` — `4e078c9a15bc4c72d1bad55e692f0d49d5a7ecfd54ab992c3a3732c666a6d298`
 - `tests/test_sealed_artifacts.py` — `ebcda6395c44bff0fb80e600b8f22b22d810a6cf9311f913e9c51590f5356b7e`
 - `tests/test_spa_hansen.py` — `1a3d2990fe330f768980b325c567f6174f21a35b8f701e2985daad0a8cd9d6d1`
 - `tests/test_splitter_equivalence.py` — `b21bfdbb2e3e9e5cf122f8d227d5746c73efee68416a0b037695f4c5b5816c37`

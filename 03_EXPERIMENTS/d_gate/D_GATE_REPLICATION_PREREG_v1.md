@@ -21,7 +21,9 @@
 - 引擎：`d_gate_realdata_v3.py` 的 `run_engine` / `build_states_v3` / `DELIST_DATE` / `DELIST_TERM`
   （importlib 加载，模块字节即当时 HEAD；不修改 v3 文件）。
 - 口径：仅 **F**（a1=冻结, b1=月度再平衡, c1=market_exit 结算, d1=无行情不可交易）。
-- 策略集：v3 的 11 条（mom5/10/15/20/30/40/60_top1 + mom10/20_top3 + rev5/20_top1 + bench_holdall）。
+- 策略集：v3 的 **12 条**（mom5/10/15/20/30/40/60_top1 共 7 + mom10/20_top3 共 2 +
+  rev5/20_top1 共 2 + bench_holdall；round-12 计数标签更正：原误标"11 条"，
+  冻结集合本身自首次提交即未变——以 STRAT_NAMES 全表为准）。
 - 终止语义：乐视网 market_exit @ DELIST_TERM["300104"]["price"]（结算价绑定校验对两数据集
   各自复核：|close(2020-07-20) − 0.18| ≤ 0.005）；康得新窗口内冻结（v3.1 裁定 C′ 维持）。
 - 状态判定：`build_states_v3`（严格 NORMAL = v3.2 §1.5）对**各数据集自身行情**运行；

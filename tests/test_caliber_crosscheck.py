@@ -35,9 +35,10 @@ def test_snapshot_provenance_stays_unknown_discipline():
 
 
 def test_fetch_provenance_birth_certificate_validates_strict():
-    """出生证：新抓文件从抓取时刻起接口级可核验，同一 v2 schema + 同一校验器。"""
+    """出生证：新抓文件从抓取时刻起接口级可核验，同一 v2 schema + 同一校验器。
+    round-12 起全 16 股（2→16）。"""
     rep = _validate(f"{DG}/fetch_store/provenance_fetch.json")
-    assert rep["ok"] is True and rep["checked"] == 2
+    assert rep["ok"] is True and rep["checked"] == 16
     assert rep["unverified_source_assets"] == []
     import json
     prov = json.loads((repo_root() / f"{DG}/fetch_store/provenance_fetch.json").read_text(encoding="utf-8"))
