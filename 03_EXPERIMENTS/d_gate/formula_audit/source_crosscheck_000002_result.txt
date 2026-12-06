@@ -1,0 +1,7 @@
+000002: 快照 611 日 | 新浪(qfq) 611 日 | 共同 611 日
+only_in_snapshot: 0 | only_in_sina: 0
+相对差 >1e-4 的日期数: 0
+最大相对差: 0.000e+00
+逐日完全一致(<1e-9): 611/611
+判定: CONTENT_MATCH
+措辞纪律: 本核对只覆盖「内容一致性」；provenance source 仍为 UNKNOWN，不升级。

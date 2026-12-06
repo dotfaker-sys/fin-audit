@@ -53,12 +53,12 @@ def test_entry_point_registered():
 
 def test_cli_module_invocation_and_help_boundaries():
     h = subprocess.run([sys.executable, "-m", "fin_audit.cli", "--help"],
-                       capture_output=True, text=True, cwd=repo_root())
+                       capture_output=True, text=True, encoding="utf-8", cwd=repo_root())
     assert h.returncode == 0
     for s in ("只裁内部一致性", "防篡改保证", "F 门", "D 门", "verify"):
         assert s in h.stdout + h.stderr
     miss = subprocess.run([sys.executable, "-m", "fin_audit.cli", "verify"],
-                          capture_output=True, text=True, cwd=repo_root())
+                          capture_output=True, text=True, encoding="utf-8", cwd=repo_root())
     assert miss.returncode != 0 and "--config" in (miss.stdout + miss.stderr)
 
 

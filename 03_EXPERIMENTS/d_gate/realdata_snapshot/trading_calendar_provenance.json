@@ -1,0 +1,32 @@
+{
+  "asset_id": "TRADING_CALENDAR_CN",
+  "role": "exchange trading calendar (SSE/SZSE unified) for P0-2 state judgment",
+  "source": "SINA trade-date history via akshare calendar_trade_date_hist_sina",
+  "cross_source": "exchange-calendars XSHG (independent)",
+  "fetched_at_utc": "2026-12-06T03:42:55+00:00",
+  "interface": "akshare 1.20.74 / calendar_trade_date_hist_sina; exchange-calendars 4.13.4 / XSHG",
+  "files": {
+    "trading_calendar_full_cn.txt": {
+      "bytes": 96767,
+      "lines": 8797,
+      "sha256_lf": "a901ae90e7e32a4f"
+    },
+    "trading_calendar_v2_window.txt": {
+      "bytes": 6721,
+      "lines": 611,
+      "sha256_lf": "cd85b8a8175b3e1e"
+    }
+  },
+  "window": {
+    "start": "2018-07-02",
+    "end": "2020-12-31",
+    "days": 611
+  },
+  "license": "公开交易日数据（交易所发布、新浪镜像/第三方库实现），研究用途；再分发条款以数据源声明为准",
+  "verification_status": "DUAL_SOURCE_MATCH",
+  "verification_note": "两独立源窗口内逐日一致（611=611）；仍非交易所官网逐日核对",
+  "snapshot_subset_of_calendar": true,
+  "unknown_fields": [
+    "交易所官网逐日核对（未做）"
+  ]
+}

@@ -1,0 +1,464 @@
+{
+ "schema": "fin_audit_data_provenance/v2",
+ "created_at": "2026-12-06",
+ "prereg_ref": "D_GATE_V2_PREREG_SUPPLEMENT_v3_2.md@f05de6b（D2-03.2a 抓取层溯源）",
+ "dataset": {
+  "window": [
+   "2018-07-02",
+   "2020-12-31"
+  ],
+  "adjust_method": "qfq",
+  "price_unit": "CNY",
+  "return_calc": "close_to_close",
+  "corporate_actions": "implicit_in_adjusted_prices",
+  "transform_steps": [
+   {
+    "step": 1,
+    "operation": "other",
+    "input": "tencent fqkline HTTP JSON 响应字节",
+    "output": "fetch_store/tencent/<sym>_qfq.json（原始字节原样入库）",
+    "params": {
+     "endpoint_template": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sym},day,{beg},{end},{count},{adj}",
+     "window": [
+      "2018-07-02",
+      "2020-12-31"
+     ],
+     "count": 700
+    },
+    "script": "03_EXPERIMENTS/d_gate/fetch_realdata_sources.py"
+   },
+   {
+    "step": 2,
+    "operation": "hash_verify",
+    "input": "原始响应字节",
+    "output": "FETCH_MANIFEST.json sha256 逐文件",
+    "params": {
+     "algorithm": "sha256"
+    },
+    "script": "03_EXPERIMENTS/d_gate/fetch_realdata_sources.py"
+   }
+  ]
+ },
+ "assets": [
+  {
+   "symbol": "000002",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_qfq.json",
+   "file_sha256": "6b963d4be23bf3aeeee29928c5882e31fd870d25297b18a948243802d7892306",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "000333",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_qfq.json",
+   "file_sha256": "1471a517d9bab24fab12a52611e879533f799a2f4a9a33129b8f3233b6c3d068",
+   "rows": 571,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "000858",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_qfq.json",
+   "file_sha256": "c4c2f90aceac99496266c8898b77e2b39034f365fed4e97afcdd913b7fa1dc26",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "002415",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_qfq.json",
+   "file_sha256": "bda3149d356b5fd502fe6ed3ce20fc5f8a43447d7cc355c8f1e7101e35bf2758",
+   "rows": 609,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "601012",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_qfq.json",
+   "file_sha256": "31c9612def8a8af948599aab9427ea76206d54b1896b49c940b8fb74f403f57c",
+   "rows": 605,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "300750",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_qfq.json",
+   "file_sha256": "6a0ff25a22b6788ad34108e804a766f265733447b4f72ad9a5df8657e5bfb78f",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "601398",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_qfq.json",
+   "file_sha256": "0620914e638718545ef38224c7a18b9d5f5cf473f93fa68bee13d4def2661c21",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "600030",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_qfq.json",
+   "file_sha256": "9f138cdb66551a4af080bb6501368bd0e5c6b61c8cfdd6efc73e40dafab61426",
+   "rows": 600,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "600036",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_qfq.json",
+   "file_sha256": "752034fd50a8c10c35e2d660d7b4201706f3b082c414db696aa513e397cac6f5",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "600276",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_qfq.json",
+   "file_sha256": "8d90cb7a85a3f437b48703b505215bba6dd018a0b272d81e5526d0edd38f07a0",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "600519",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_qfq.json",
+   "file_sha256": "80b1169f5337839ea5c36ee8d168177878039c255a89df6ddba7107709938c71",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "600900",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_qfq.json",
+   "file_sha256": "5e018c71786adaea03d92e5c4fbb6454dbaa8cae038d702fc050c2e098d6411c",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "601318",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_qfq.json",
+   "file_sha256": "1523ee3e2c0d94fdca6dde00b2a051653596aba0f71aaa8f078e6f1c5a80fc77",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "601888",
+   "market": "SSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_qfq.json",
+   "file_sha256": "66b63abe7ed3930da5f4711263a85a0bbea690e9f6ad943695217b47c7faa46e",
+   "rows": 611,
+   "date_range": [
+    "2018-07-02",
+    "2020-12-31"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "300104",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_qfq.json",
+   "file_sha256": "620c36322587a6efeb2e800f1ab8e917e7654af3240c7be68b1c18f70c39f57c",
+   "rows": 225,
+   "date_range": [
+    "2018-07-02",
+    "2020-07-20"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  },
+  {
+   "symbol": "002450",
+   "market": "SZSE",
+   "source": "tencent.ifzq.fqkline",
+   "source_verifiable": true,
+   "interface_name": "web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+   "interface_version": "HTTP API（2026-12-06 实测）",
+   "fetch_date": "2026-12-06",
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_qfq.json",
+   "file_sha256": "05a5e8e6e58dbd57f81a9b137c00856464403933307a2f80f6964ec70594f8ab",
+   "rows": 155,
+   "date_range": [
+    "2018-11-06",
+    "2019-07-05"
+   ],
+   "fields_mapping": {
+    "[0]": "date",
+    "[1]": "open",
+    "[2]": "close",
+    "[3]": "high",
+    "[4]": "low",
+    "[5]": "volume"
+   },
+   "lifecycle_ref": "PENDING_D2_02",
+   "notes": "出生证：抓取时即记录来源/接口/原始字节哈希。数组字段序 [date, open, close, high, low, volume] 2026-12-06 实测确认；qfq 锚定于抓取日（前复权口径）。"
+  }
+ ],
+ "unknown_policy": {
+  "statement": "UNKNOWN 表示来源无法核实。UNKNOWN 条目不得事后猜测补全；新建 provenance 文件不得把未知历史变成已知历史。含 UNKNOWN 来源资产的结果必须整体标注'来源未核实'。",
+  "unknown_count": 0
+ }
+}

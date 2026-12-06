@@ -52,9 +52,9 @@ python 03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py   # 四口径实验；C0≡v1
 
 | 路径 | 内容 |
 |---|---|
-| `fin_audit/` | 14 个模块：路径解析、切分、口径对齐、预注册阈值、面板、D 门、数据状态机（lifecycle）、数据溯源（provenance）、多种子聚合、e-BH、CLI、报告 |
-| `tests/` | 12 个测试文件，140 条；同环境同输入可全绿，跨环境以行为层对拍为准 |
-| `tools/` | `build_manifest.py`：MANIFEST 机器生成器（公开复算） |
+| `fin_audit/` | 15 个模块：路径解析、切分、口径对齐、预注册阈值、面板、D 门、数据状态机（lifecycle）、数据溯源（provenance）、多种子聚合、e-BH、CLI、报告、数据接入（ingest） |
+| `tests/` | 17 个测试文件，170 条；同环境同输入可全绿，跨环境以行为层对拍为准 |
+| `tools/` | `build_manifest.py`：MANIFEST 机器生成器（公开复算）；`demo_audit.py`：3 分钟演示（真实数据五站 + 冠军翻转 + 复算读数） |
 | `01_SEALED_PROTOCOL/` | 封板协议、切分门禁、变异电池、两代冒烟、哈希梯子 |
 | `02_COVERAGE_AUDIT/` | 覆盖度审计（当前 v1.8 整份未签字，H1=UNCERTAIN；v1.6 为未送达的内部迭代留档，v1.7 为上一代交付件；更早代际见 git 历史） |
 | `03_EXPERIMENTS/` | H1 Monte Carlo（v5）、F 门对拍、D 门 v2 实验（真实数据四口径敏感性 + 独立复核清单）、真实数据契约与溯源、合成夹具 |

@@ -1,0 +1,33 @@
+d_gate_replication_t1 — 跨数据商复算实验（预注册 D_GATE_REPLICATION_PREREG_v1.md）
+engine: d_gate_realdata_v3.py (importlib, unmodified) | caliber: F | strategies: 11
+calendar: 611 trading days (shared) | new dataset provenance: strict ok, 16/16 verifiable
+
+settle 绑定(2020-07-20, ±0.005): snapshot 0.18 / tencent 0.18 → 双双成立
+行情覆盖差（snapshot vs tencent）: 无（16/16 覆盖一致）
+
+快照侧确定性自检: 重跑 SR ≡ d_gate_realdata_v3_result.json (max diff 0.000e+00) PASS
+
+strategy                       SR_snap  SR_tencent       dSR
+mom5_top1                       0.0954      0.0826   -0.0128
+mom10_top1                      0.0867      0.0577   -0.0290
+mom15_top1                      0.0468      0.0438   -0.0030
+mom20_top1                      0.1065      0.1224    0.0159
+mom30_top1                      0.1068      0.0971   -0.0097
+mom40_top1                      0.1196      0.0883   -0.0313
+mom60_top1                      0.1405      0.1432    0.0027
+mom10_top3                      0.1104      0.0941   -0.0164
+mom20_top3                      0.1284      0.1175   -0.0109
+rev5_top1                      -0.1184     -0.0854    0.0330
+rev20_top1                     -0.0002      0.0166    0.0167
+bench_holdall                   0.0962      0.0977    0.0014
+
+冠军: snapshot=mom60_top1 | tencent=mom60_top1 | 不变（复算稳健）
+settle_day: 2020-07-21 / 2020-07-21
+frozen_days(bench): 460 / 460
+状态分布 snapshot: {'NORMAL': 8875, 'SUSPENDED': 425, 'MISSING_UNRESOLVED': 19, 'NO_QUOTE_LONGTERM': 345, 'DELISTED_TERMINATION_KNOWN': 112}
+状态分布 tencent : {'NORMAL': 8875, 'SUSPENDED': 425, 'MISSING_UNRESOLVED': 19, 'NO_QUOTE_LONGTERM': 345, 'DELISTED_TERMINATION_KNOWN': 112}
+
+max |dSR| = 0.0330（读数标注 replication-caliber；
+判读按预注册 §4：不裁决数据商对错，双向结果可发表）
+
+verdict: REPLICATION-T1 DONE（确定性；引擎未改动；快照库未动）

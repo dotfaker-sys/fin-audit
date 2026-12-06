@@ -1,0 +1,493 @@
+{
+ "schema": "fa.fetch-manifest/1.0",
+ "fetched_at_utc": "2026-12-06T08:43:41+00:00",
+ "window": [
+  "2018-07-02",
+  "2020-12-31"
+ ],
+ "count_request": 700,
+ "source": "tencent.ifzq.fqkline",
+ "endpoint_template": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sym},day,{beg},{end},{count},{adj}",
+ "files": [
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_qfq.json",
+   "symbol": "sz000002",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 41115,
+   "sha256": "6b963d4be23bf3aeeee29928c5882e31fd870d25297b18a948243802d7892306",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000002,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_hfq.json",
+   "symbol": "sz000002",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 46003,
+   "sha256": "bd738b52242f6a8feb02c561ce02f4983be58e1bc60ded2ae3ead9a6fd1a1bf2",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000002,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000002_raw.json",
+   "symbol": "sz000002",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 41080,
+   "sha256": "6be2469886d26356e75f79d1a3850f1b23ae7fbebc08573d1e2a054441e3b9cf",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000002,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_qfq.json",
+   "symbol": "sz000333",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 571,
+   "bytes": 38380,
+   "sha256": "1471a517d9bab24fab12a52611e879533f799a2f4a9a33129b8f3233b6c3d068",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000333,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_hfq.json",
+   "symbol": "sz000333",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 571,
+   "bytes": 40664,
+   "sha256": "8e84cfc7ab1106719e0876cba938d93a9e7ab4a1ef82008d6470b22786e105dc",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000333,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000333_raw.json",
+   "symbol": "sz000333",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 571,
+   "bytes": 38345,
+   "sha256": "59e04c2478770e6c246a126d7ac2fb2b69cecfe15788f31b76823412b70a4e70",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000333,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_qfq.json",
+   "symbol": "sz000858",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 42165,
+   "sha256": "c4c2f90aceac99496266c8898b77e2b39034f365fed4e97afcdd913b7fa1dc26",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000858,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_hfq.json",
+   "symbol": "sz000858",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 45438,
+   "sha256": "09fbe5f28ecd73a27d7dff080b4c40385f234470908b00a03ed464120e8aec78",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000858,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz000858_raw.json",
+   "symbol": "sz000858",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 42641,
+   "sha256": "d86a636bb8f4b99c9751005164d114f5a7dd071765e5e936c12f1c03ec7ad524",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000858,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_qfq.json",
+   "symbol": "sz002415",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 609,
+   "bytes": 40842,
+   "sha256": "bda3149d356b5fd502fe6ed3ce20fc5f8a43447d7cc355c8f1e7101e35bf2758",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002415,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_hfq.json",
+   "symbol": "sz002415",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 609,
+   "bytes": 43278,
+   "sha256": "d3930a0b4ba57d75360583a0a3f05b9c05d17d593d520efdc96a750f0c6d0b71",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002415,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002415_raw.json",
+   "symbol": "sz002415",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 609,
+   "bytes": 40807,
+   "sha256": "7bc675be69572e548400ecf5d9eb646a90ebff3b949be15f22cb153bc79ffd1a",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002415,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_qfq.json",
+   "symbol": "sh601012",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 605,
+   "bytes": 40052,
+   "sha256": "31c9612def8a8af948599aab9427ea76206d54b1896b49c940b8fb74f403f57c",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601012,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_hfq.json",
+   "symbol": "sh601012",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 605,
+   "bytes": 43088,
+   "sha256": "c7bc1ff8965c416174a7d059fb55dd81579cfa8de49b9f1d6a32f97b0b69ae80",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601012,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601012_raw.json",
+   "symbol": "sh601012",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 605,
+   "bytes": 40710,
+   "sha256": "9e0afcf1d9fc5bc47d7559185f66ef8304e1543d305f403f4bad2f7769a41bf9",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601012,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_qfq.json",
+   "symbol": "sz300750",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 41020,
+   "sha256": "6a0ff25a22b6788ad34108e804a766f265733447b4f72ad9a5df8657e5bfb78f",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300750,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_hfq.json",
+   "symbol": "sz300750",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 41767,
+   "sha256": "dfdf60b19c977cc0fb14f56fbc4456e38ec72934cdb3e5cefd2caaa14d22ff89",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300750,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300750_raw.json",
+   "symbol": "sz300750",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 41732,
+   "sha256": "01aa324f05b1c5299dc6011568fc4fd320acdcd34a365e312262adcb48929ad6",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300750,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_qfq.json",
+   "symbol": "sh601398",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 39157,
+   "sha256": "0620914e638718545ef38224c7a18b9d5f5cf473f93fa68bee13d4def2661c21",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601398,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_hfq.json",
+   "symbol": "sh601398",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 39157,
+   "sha256": "f9d3784287243059ac0e9b6c8bc90e7eeed86b19ca8caa9993dd1110b101578b",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601398,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601398_raw.json",
+   "symbol": "sh601398",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 39122,
+   "sha256": "7dd0941ab519a568197ecb58b36b8d8d11bcef37c92c7cbdfcaabc381c90635c",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601398,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_qfq.json",
+   "symbol": "sh600030",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 600,
+   "bytes": 40664,
+   "sha256": "9f138cdb66551a4af080bb6501368bd0e5c6b61c8cfdd6efc73e40dafab61426",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600030,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_hfq.json",
+   "symbol": "sh600030",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 600,
+   "bytes": 42370,
+   "sha256": "9e28b4151cb1949600bb1c860b2ee316414a806b8c37b548a43cd540d5d3024b",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600030,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600030_raw.json",
+   "symbol": "sh600030",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 600,
+   "bytes": 40629,
+   "sha256": "18edbd498bcb3ba8e9e89efca0492e5cb7f7a4d0b85e6f463dd8e1d3df82173a",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600030,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_qfq.json",
+   "symbol": "sh600036",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 41101,
+   "sha256": "752034fd50a8c10c35e2d660d7b4201706f3b082c414db696aa513e397cac6f5",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600036,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_hfq.json",
+   "symbol": "sh600036",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 43545,
+   "sha256": "8ef840eaf2609b43c8c8dff3dee2e98604ef6a387706d8d6acc24c4cd46cf050",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600036,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600036_raw.json",
+   "symbol": "sh600036",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 41066,
+   "sha256": "34973c94b3076626d85ad3da8a55ea168abb149af334e9a594364dcb1fdbd72f",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600036,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_qfq.json",
+   "symbol": "sh600276",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 40964,
+   "sha256": "8d90cb7a85a3f437b48703b505215bba6dd018a0b272d81e5526d0edd38f07a0",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600276,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_hfq.json",
+   "symbol": "sh600276",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 45852,
+   "sha256": "7a55b5952f7b584cb4a3d57c07d76acd35321dec11e3ae707f17fc6f2ab6e19a",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600276,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600276_raw.json",
+   "symbol": "sh600276",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 40982,
+   "sha256": "37f93d274373f03b4b8810ad62b044b03b713d21fba63214be9c5de646bd7e4c",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600276,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_qfq.json",
+   "symbol": "sh600519",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 43497,
+   "sha256": "80b1169f5337839ea5c36ee8d168177878039c255a89df6ddba7107709938c71",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_hfq.json",
+   "symbol": "sh600519",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 45569,
+   "sha256": "d5ffc93776c286a24b6395f478f9b54b3314dbedbeeeb1db6a725585475d4c3f",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600519_raw.json",
+   "symbol": "sh600519",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 44155,
+   "sha256": "a67e398811fbc2dd35b7b320658c9a684c6e7eb125eafe54f27e7646f32a5b8c",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_qfq.json",
+   "symbol": "sh600900",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 40302,
+   "sha256": "5e018c71786adaea03d92e5c4fbb6454dbaa8cae038d702fc050c2e098d6411c",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600900,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_hfq.json",
+   "symbol": "sh600900",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 40938,
+   "sha256": "b3559f2df287cbf3242f3d942e67e905c8fcefa8bc13a3226962c0c3b6380dac",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600900,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh600900_raw.json",
+   "symbol": "sh600900",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 40903,
+   "sha256": "c00426cb88d2b31fe61c2f012bac703d60b06ae1bb0e1de9a72b5604c3851dda",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600900,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_qfq.json",
+   "symbol": "sh601318",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 41302,
+   "sha256": "1523ee3e2c0d94fdca6dde00b2a051653596aba0f71aaa8f078e6f1c5a80fc77",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601318,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_hfq.json",
+   "symbol": "sh601318",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 43746,
+   "sha256": "dc0790908a7a3bbee20b17faf9761ae1478b8488d733828a77bd4db16958c1c8",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601318,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601318_raw.json",
+   "symbol": "sh601318",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 41267,
+   "sha256": "316c39869e096f54bbab63e967aac7ea81792ac675636a3cb6c109ed70f26958",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601318,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_qfq.json",
+   "symbol": "sh601888",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 611,
+   "bytes": 41211,
+   "sha256": "66b63abe7ed3930da5f4711263a85a0bbea690e9f6ad943695217b47c7faa46e",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601888,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_hfq.json",
+   "symbol": "sh601888",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 611,
+   "bytes": 43099,
+   "sha256": "62dd562958240c1cb06af52188fe3fb540b8a9bcd9842c8c5977b099db42d688",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601888,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sh601888_raw.json",
+   "symbol": "sh601888",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 611,
+   "bytes": 41201,
+   "sha256": "3d04d65baa65a0b76911dacb8df80e9bea89932b96028f2d4c763918756f12b7",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601888,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_qfq.json",
+   "symbol": "sz300104",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 225,
+   "bytes": 15147,
+   "sha256": "620c36322587a6efeb2e800f1ab8e917e7654af3240c7be68b1c18f70c39f57c",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300104,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_hfq.json",
+   "symbol": "sz300104",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 225,
+   "bytes": 16462,
+   "sha256": "20724dddbd80358590c355365d1a5407221f4c74cba7cb98ea74ec7e81eb7e85",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300104,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz300104_raw.json",
+   "symbol": "sz300104",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 225,
+   "bytes": 15112,
+   "sha256": "36f829471426d4e54fc6d6afd80ea34133dc30071ca8120d4030c0007b3648de",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300104,day,2018-07-02,2020-12-31,700,"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_qfq.json",
+   "symbol": "sz002450",
+   "caliber": "qfq",
+   "response_key": "qfqday",
+   "rows": 155,
+   "bytes": 10909,
+   "sha256": "05a5e8e6e58dbd57f81a9b137c00856464403933307a2f80f6964ec70594f8ab",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002450,day,2018-07-02,2020-12-31,700,qfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_hfq.json",
+   "symbol": "sz002450",
+   "caliber": "hfq",
+   "response_key": "hfqday",
+   "rows": 155,
+   "bytes": 11687,
+   "sha256": "c6322c0a1956e2d68c1afb49f7fdd46ae1157e8049ccbc2b8c25e4def81cdc8d",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002450,day,2018-07-02,2020-12-31,700,hfq"
+  },
+  {
+   "file": "03_EXPERIMENTS/d_gate/fetch_store/tencent/sz002450_raw.json",
+   "symbol": "sz002450",
+   "caliber": "raw",
+   "response_key": "day",
+   "rows": 155,
+   "bytes": 10874,
+   "sha256": "43d94b2d630dae0b9834c80db4871d186b16f4323f6ed34cc5f6eadcf0fbcd6f",
+   "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002450,day,2018-07-02,2020-12-31,700,"
+  }
+ ]
+}

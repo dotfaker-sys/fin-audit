@@ -1,0 +1,74 @@
+{
+ "000002": {
+  "snapshot_rows": 611,
+  "calibers": {
+   "qfq": {
+    "common": 611,
+    "exact_lt_1e9": 0,
+    "rel_gt_1e4": 611,
+    "max_rel": 0.07835232252410165,
+    "only_snapshot": 0,
+    "only_tencent": 0
+   },
+   "hfq": {
+    "common": 611,
+    "exact_lt_1e9": 0,
+    "rel_gt_1e4": 611,
+    "max_rel": 0.9933698775949016,
+    "only_snapshot": 0,
+    "only_tencent": 0
+   },
+   "raw": {
+    "common": 611,
+    "exact_lt_1e9": 0,
+    "rel_gt_1e4": 611,
+    "max_rel": 0.24456521739130438,
+    "only_snapshot": 0,
+    "only_tencent": 0
+   }
+  },
+  "matched_calibers": []
+ },
+ "300104": {
+  "snapshot_rows": 225,
+  "calibers": {
+   "qfq": {
+    "common": 225,
+    "exact_lt_1e9": 225,
+    "rel_gt_1e4": 0,
+    "max_rel": 0.0,
+    "only_snapshot": 0,
+    "only_tencent": 0
+   },
+   "hfq": {
+    "common": 225,
+    "exact_lt_1e9": 0,
+    "rel_gt_1e4": 225,
+    "max_rel": 0.9790278805822847,
+    "only_snapshot": 0,
+    "only_tencent": 0
+   },
+   "raw": {
+    "common": 225,
+    "exact_lt_1e9": 225,
+    "rel_gt_1e4": 0,
+    "max_rel": 0.0,
+    "only_snapshot": 0,
+    "only_tencent": 0
+   }
+  },
+  "matched_calibers": [
+   "qfq",
+   "raw"
+  ],
+  "settle_binding": {
+   "date": "2020-07-20",
+   "snapshot_close": 0.18,
+   "tencent_close": {
+    "qfq": 0.18,
+    "raw": 0.18
+   },
+   "bound": true
+  }
+ }
+}

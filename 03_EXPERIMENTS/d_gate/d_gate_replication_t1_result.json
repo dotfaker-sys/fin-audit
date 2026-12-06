@@ -1,0 +1,76 @@
+{
+ "srs_snapshot": {
+  "mom5_top1": 0.09536291835611022,
+  "mom10_top1": 0.08670005579006168,
+  "mom15_top1": 0.04683749363532108,
+  "mom20_top1": 0.106508187013318,
+  "mom30_top1": 0.10683362978964756,
+  "mom40_top1": 0.11958396256853546,
+  "mom60_top1": 0.14050174027138015,
+  "mom10_top3": 0.11042692198797321,
+  "mom20_top3": 0.12844296567956645,
+  "rev5_top1": -0.11837461694261024,
+  "rev20_top1": -0.00017820807673982043,
+  "bench_holdall": 0.09621892063952817
+ },
+ "srs_tencent": {
+  "mom5_top1": 0.08256003578669362,
+  "mom10_top1": 0.05766122659817826,
+  "mom15_top1": 0.043819378275113924,
+  "mom20_top1": 0.12243019421411475,
+  "mom30_top1": 0.09713653737216926,
+  "mom40_top1": 0.08831930376843146,
+  "mom60_top1": 0.14319731369633842,
+  "mom10_top3": 0.09405732898171784,
+  "mom20_top3": 0.11753731156624006,
+  "rev5_top1": -0.08536481771724606,
+  "rev20_top1": 0.01655958960425167,
+  "bench_holdall": 0.09766851903625466
+ },
+ "deltas": {
+  "mom5_top1": -0.012802882569416599,
+  "mom10_top1": -0.02903882919188342,
+  "mom15_top1": -0.0030181153602071575,
+  "mom20_top1": 0.015922007200796742,
+  "mom30_top1": -0.009697092417478292,
+  "mom40_top1": -0.031264658800104,
+  "mom60_top1": 0.0026955734249582697,
+  "mom10_top3": -0.016369593006255373,
+  "mom20_top3": -0.01090565411332639,
+  "rev5_top1": 0.03300979922536418,
+  "rev20_top1": 0.01673779768099149,
+  "bench_holdall": 0.0014495983967264953
+ },
+ "champion_snapshot": "mom60_top1",
+ "champion_tencent": "mom60_top1",
+ "settle_day_snapshot": "2020-07-21",
+ "settle_day_tencent": "2020-07-21",
+ "frozen_days_snapshot_bench": 460,
+ "frozen_days_tencent_bench": 460,
+ "state_counts_snapshot": {
+  "NORMAL": 8875,
+  "SUSPENDED": 425,
+  "MISSING_UNRESOLVED": 19,
+  "NO_QUOTE_LONGTERM": 345,
+  "DELISTED_TERMINATION_KNOWN": 112
+ },
+ "state_counts_tencent": {
+  "NORMAL": 8875,
+  "SUSPENDED": 425,
+  "MISSING_UNRESOLVED": 19,
+  "NO_QUOTE_LONGTERM": 345,
+  "DELISTED_TERMINATION_KNOWN": 112
+ },
+ "coverage_diff": {},
+ "settle_binding": {
+  "snapshot": {
+   "close": 0.18,
+   "bound": true
+  },
+  "tencent": {
+   "close": 0.18,
+   "bound": true
+  }
+ },
+ "snapshot_determinism_max_diff": 0.0
+}

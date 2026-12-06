@@ -1,7 +1,15 @@
 # -*- coding: utf-8 -*-
 """pytest 路径锚定：任何 CWD 下都能 import fin_audit 与定位封板件。"""
+import os
 import sys
 from pathlib import Path
+
+# 采纳工程 L1（round-13）：Windows 默认 GBK 控制台会让封板件子进程的 Unicode
+# 输出（如 U+2212）崩掉 5 条跨 CWD 测试。子进程继承本进程 env，故在此显式
+# 钉 UTF-8——Linux/CI 原生 UTF-8 不受影响，Windows 用户无需任何手动环境变量。
+os.environ.setdefault("PYTHONUTF8", "1")
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+
 HERE = Path(__file__).resolve()
 ROOT = next((q for q in (HERE, *HERE.parents)
              if (q / "pyproject.toml").is_file() and (q / "fin_audit" / "_paths.py").is_file()), None)
