@@ -8,6 +8,18 @@
 
 ## 给谁用
 
+```mermaid
+flowchart LR
+    A[策略来源: 手写 / 调参 / AI 生成] --> B[生成层<br>模板 · FinRL · Optuna]
+    B -->|轨迹契约 13 列| C[审计层 FIN-AUDIT<br>五站 + 门 + DSR/PBO/SPA]
+    D[数据来源: CSV / 腾讯 / 新浪 / akshare<br>出生证随契约归档] --> C
+    C --> E[证据层<br>报告 + 哈希账目 + 探针 + 压力]
+    E --> F[复核者 / 教师 / 研究者]
+    style B fill:#1a1a1a,stroke:#333
+    style C fill:#262626,stroke:#e8e8e8
+```
+*生成层可以张扬，审计层必须冷漠——墙是砌死的。*
+
 | 你是 | 你能得到什么 | 入口 |
 |---|---|---|
 | **量化研究者 / 研究生** | 回测过拟合体检：PBO/DSR/SPA + 预注册式流程 | 场景 A/B |
@@ -36,7 +48,7 @@ fin-audit serve --port 8300          # 浏览器打开 http://127.0.0.1:8300
 pip install -e .
 fin-audit ingest --returns your_returns.csv --out my_contract   # CSV → 契约目录
 fin-audit verify --config my_contract/verify_config.json --out my_report --strict
-pytest -q                                    # 227 tests
+pytest -q                                    # 236 tests
 ```
 
 **场景 D · 我收到一份报告要复核**
@@ -75,7 +87,7 @@ fin-audit verify --config config.json --out recomputed --strict   # 离线复跑
 git clone https://github.com/dotfaker-sys/fin-audit.git
 cd fin-audit
 pip install -r REQUIREMENTS_LOCKED.txt && pip install -e ".[web]"
-pytest -q                                    # 227 tests（CI: Linux + 锁定依赖）
+pytest -q                                    # 236 tests（CI: Linux + 锁定依赖）
 fin-audit serve --port 8300                  # 全功能工作台（React SPA + /api/v1）
 fin-audit pipeline --pool pool.json --out out/  # S1→S5 大规模管线（池→抓取→回放→分桶→批量审计→聚合）
 ```

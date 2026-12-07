@@ -37,7 +37,7 @@ _EVIDENCE_PREFIXES = ("snapshot:", "calendar:", "lifecycle:", "engine:")
 
 def _load_engine_ledger(path: Path) -> pd.DataFrame:
     try:
-        df = pd.read_csv(path, keep_default_na=False)
+        df = pd.read_csv(path, keep_default_na=False, dtype={"asset_id": str})
     except Exception as ex:                                  # noqa: BLE001 - 响亮转述
         raise TrajectoryError(f"轨迹 CSV 读取失败: {ex}") from ex
     need = set(TRAJ_FIELDS[1:])                              # schema_version 可由包装文件带

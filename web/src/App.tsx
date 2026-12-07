@@ -4,7 +4,7 @@ import { ConfigProvider, theme, Layout, Menu, Result, Button, Spin } from "antd"
 import zhCN from "antd/locale/zh_CN";
 import { ErrorBoundary } from "react-error-boundary";
 import {
-  DashboardOutlined, HistoryOutlined,
+  DashboardOutlined, HistoryOutlined, FileSearchOutlined,
   RocketOutlined, PlayCircleOutlined,
 } from "@ant-design/icons";
 
@@ -14,6 +14,7 @@ const NewRun = lazy(() => import("./pages/NewRun"));
 const RunDetail = lazy(() => import("./pages/RunDetail"));
 const Jobs = lazy(() => import("./pages/Jobs"));
 const JobDetail = lazy(() => import("./pages/JobDetail"));
+const Evidence = lazy(() => import("./pages/Evidence"));
 
 const { Sider, Content } = Layout;
 
@@ -21,6 +22,7 @@ const nav = [
   { key: "/", icon: <DashboardOutlined />, label: "总览" },
   { key: "/runs", icon: <HistoryOutlined />, label: "运行记录" },
   { key: "/jobs", icon: <RocketOutlined />, label: "任务中心" },
+  { key: "/evidence", icon: <FileSearchOutlined />, label: "证据中心" },
   { key: "/new", icon: <PlayCircleOutlined />, label: "新建审计" },
 ];
 
@@ -63,7 +65,7 @@ export default function App() {
             <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontSize: 15, fontWeight: 600, color: "#fff", letterSpacing: 0.5 }}>fin-audit</span>
               <span style={{ border: "1px solid #333", borderRadius: 4, padding: "0 6px", fontSize: 10, color: "#8c8c8c", fontFamily: "JetBrains Mono, monospace" }}>
-                v1.11.0
+                v1.12.0
               </span>
             </div>
           </div>
@@ -99,6 +101,7 @@ export default function App() {
                   <Route path="/runs/:runId" element={<RunDetail />} />
                   <Route path="/jobs" element={<Jobs />} />
                   <Route path="/jobs/:jobId" element={<JobDetail />} />
+                  <Route path="/evidence" element={<Evidence />} />
                 </Routes>
               </Suspense>
             </ErrorBoundary>

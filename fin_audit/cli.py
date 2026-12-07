@@ -361,6 +361,16 @@ def main(argv=None) -> int:
     gd = sub.add_parser("grid", help="策略候选网格：spec → 全枚举候选（预注册预算；PBO 的 trials 宇宙）")
     gd.add_argument("--spec", required=True, help="候选 spec JSON（schema=fin_audit_grid/1）")
     gd.add_argument("--out", required=True, help="候选 JSON 输出路径")
+    pb = sub.add_parser("probes", help="探针套件：执行滞后（未来函数）/成本敏感性/区间切片（探针读数，非审计结论）")
+    pb.add_argument("--trajectory", required=True, help="轨迹契约 CSV（round-24 schema）")
+    pb.add_argument("--bps", type=float, default=10.0, help="成本敏感性费率（每边 bps，默认 10）")
+    st = sub.add_parser("stress", help="压力场景矩阵：场景变体 → 分契约 → 批量五站（展示层读数）")
+    st.add_argument("--returns", required=True, help="收益 CSV（long: asset,date,ret）")
+    st.add_argument("--out", required=True, help="压力输出目录")
+    st.add_argument("--strict", action="store_true", help="正式审计模式")
+    er = sub.add_parser("experiment-report", help="实验级报告：汇编 pipeline/probes/stress 已有产物")
+    er.add_argument("--dir", required=True, help="实验目录（含各产物 JSON）")
+    er.add_argument("--title", default="QuantAudit 实验")
     args = ap.parse_args(argv)
 
     if args.command == "serve":
@@ -406,6 +416,41 @@ def main(argv=None) -> int:
         print(f"fin-audit grid: {meta['n_candidates']} 个候选（sampler={meta['sampler']}，"
               f"spec 哈希 {meta['spec_sha256'][:12]}…）→ {out}")
         print("  生成层只产候选；评估 = 五站 + PBO 在全部候选上计算")
+        return 0
+
+    if args.command == "probes":
+        from .probes import run_probes
+        try:
+            rep = run_probes(args.trajectory, bps=args.bps)
+        except Exception as ex:                             # noqa: BLE001 - CLI 入口如实转述
+            print(f"fin-audit probes: {type(ex).__name__}: {ex}", file=sys.stderr)
+            return 2
+        for p_ in rep["probes"]:
+            print(f"  探针[{p_['probe']}]: {p_['verdict']}")
+        print(f"  探针报告: {Path(args.trajectory).with_name(Path(args.trajectory).stem + '_probes.json')}")
+        return 0
+
+    if args.command == "stress":
+        from .stress import run_stress
+        try:
+            rep = run_stress(args.returns, args.out, strict=args.strict)
+        except Exception as ex:                             # noqa: BLE001 - CLI 入口如实转述
+            print(f"fin-audit stress: {type(ex).__name__}: {ex}", file=sys.stderr)
+            return 2
+        ok = sum(1 for r in rep["results"] if r.get("rc") == 0)
+        print(f"fin-audit stress: 场景 {ok}/{len(rep['results'])} 完成五站；"
+              f"展示 SR: {rep['sr_display']}")
+        print(f"  压力报告: {Path(args.out) / 'stress_report.json'}")
+        return 0
+
+    if args.command == "experiment-report":
+        from .experiment_report import build_experiment_report
+        try:
+            build_experiment_report(args.dir, title=args.title)
+        except Exception as ex:                             # noqa: BLE001 - CLI 入口如实转述
+            print(f"fin-audit experiment-report: {type(ex).__name__}: {ex}", file=sys.stderr)
+            return 2
+        print(f"  实验报告: {Path(args.dir) / 'experiment_report.md'}")
         return 0
 
     if args.command == "pipeline":

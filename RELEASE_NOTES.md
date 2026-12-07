@@ -1,4 +1,19 @@
-# RELEASE NOTES — v1.11.0（2026-12-07，最新）
+# RELEASE NOTES — v1.12.0（2026-12-07，最新）
+
+## v1.11 → v1.12（round-25/26 合并收官：探针 + 压力 + 实验报告 + MLflow + 证据中心）
+用户令"你都做完"。收官两轮合并：
+- **探针套件**（`probes.py`，探针读数非审计结论）：①**执行滞后探针（未来函数）**——把轨迹决策推迟一日用价格序列重放（**不是平移收益序列**——SR 是平移不变量，初版实现有数学漏洞已在测试驱赶下修正）；实测抓到"当日开仓当日平仓吃同 Bar 涨幅"的偷看形态（滞后重放收益全零→强嫌疑）②成本敏感性（换手计费）③前/后半段切片。
+- **压力场景矩阵**（`stress.py`）：6 场景（对照组/波动×1.5/费率+10bps/断档5%/前/后半段）→ 场景契约 → **批量五站**（复用 S4）；变换确定性随报告归档；诚实标注"是敏感性读数，不是 D 门现实冲击"。退化数据触发封板诚实断言（互补量契约）——好行为，测试数据已修。
+- **实验级报告**（`experiment_report.py`）：pipeline/probes/stress 产物汇编成 Markdown（**只汇编不新增判断**；权威形态仍是底层 JSON）。
+- **MLflow 导出器**（`mlflow_export.py`，可选依赖懒加载）：params=预注册配置/metrics=已出读数/tags=门状态硬钉值（"MLflow 层不可改写"）；未安装如实报错。
+- **Evidence Center 前端页**（`/evidence`）：复核者一站式——门徽章 + 全量哈希账目表（逐条复制/整表复制）+ Provenance；导航新增"证据中心"（round-19 工单 P1 销项）。
+- **README mermaid 架构图**（GitHub 原生渲染，零 JS 包体——mermaid 库顺延的账目理由兑现）。
+- CLI：`fin-audit probes / stress / experiment-report`。Playwright e2e 与 eslint/prettier 仍明确未做（避免假装完成）。
+- 测试 236 条（+9 test_auditkit：含真·同 Bar 偷看形态的探针实测、退化数据触发封板断言、MLflow 未装分支）；版本 1.12.0；MANIFEST 重签。
+
+---
+
+# RELEASE NOTES — v1.11.0（2026-12-07）
 
 ## v1.10 → v1.11（round-24：QuantAudit 生成层接入审计层的管子）
 用户裁定 QuantAudit 方向开工。本轮落 **轨迹契约 + 候选网格**——任何回测引擎（vectorbt / 自研 / 手写）的策略输出从此有标准化审计接口：
