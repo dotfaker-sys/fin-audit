@@ -664,16 +664,16 @@ def create_app() -> FastAPI:
                 continue
             try:
                 rep = json.loads((sd / "report.json").read_text(encoding="utf-8"))
+                smeta = json.loads((sd / "meta.json").read_text(encoding="utf-8"))
                 st = next((s for s in rep["stages"] if s["name"] == "statistics"), {})
                 desc = (st.get("channels") or {}).get("descriptive", {})
                 sibs.append({
-                    "exec_id": sd.name, "rc": json.loads(
-                        (sd / "meta.json").read_text(encoding="utf-8")).get("rc"),
+                    "exec_id": sd.name, "rc": smeta.get("rc"),
                     "dsr_p_value": desc.get("dsr_p_value"),
                     "pbo": desc.get("pbo"),
                     "spa_consistent": desc.get("spa_consistent"),
                     "hash_ok": rep["hash_check"]["ok"],
-                    "created_at": meta.get("created_at", ""),
+                    "created_at": smeta.get("created_at", ""),
                 })
             except Exception:
                 continue

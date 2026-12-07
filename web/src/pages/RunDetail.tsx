@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -13,6 +13,7 @@ import {
   Card,
   Col,
   Descriptions,
+  Popconfirm,
   Row,
   Statistic,
   Table,
@@ -20,7 +21,13 @@ import {
   Tag,
   message,
 } from "antd";
-import { CopyOutlined, ReloadOutlined, FilePdfOutlined } from "@ant-design/icons";
+import {
+  CopyOutlined,
+  ReloadOutlined,
+  FilePdfOutlined,
+  GlobalOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
 import { api } from "../api/client";
 import type { EChartsCoreOption } from "echarts/core";
 import { GateBadge } from "../components/ui";
@@ -77,6 +84,7 @@ function plainVerdict(rep: {
 
 export default function RunDetail() {
   const { runId = "" } = useParams();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<"md" | "json">("md");
   const qc = useQueryClient();
   const pageRef = useRef<HTMLDivElement>(null);
@@ -121,6 +129,18 @@ export default function RunDetail() {
     queryKey: ["returns", runId],
     queryFn: () => api.returns(runId),
     enabled: !!runId,
+  });
+  // round-33b 复查补齐：同族 diff + 数据健康（后端端点 round-33 已有，此前前端没接）
+  const { data: sibs } = useQuery({
+    queryKey: ["siblings", runId],
+    queryFn: () => api.siblings(runId),
+    enabled: !!runId,
+  });
+  const { data: health, error: healthErr } = useQuery({
+    queryKey: ["dataHealth", runId],
+    queryFn: () => api.dataHealth(runId),
+    enabled: !!runId,
+    retry: false,
   });
   if (isLoading) return <Typography.Text type="secondary">Loading…</Typography.Text>;
   if (!rep) return <Alert type="error" message="Run not found." />;
@@ -175,6 +195,29 @@ export default function RunDetail() {
           <Button size="small" icon={<FilePdfOutlined />} onClick={exportPdf}>
             导出 PDF
           </Button>
+          {/* round-33b：单文件自包含 HTML（后端 round-33 已有，此前无入口） */}
+          <a href={`/api/v1/runs/${runId}/html-report`} download>
+            <Button size="small" icon={<GlobalOutlined />}>单文件 HTML</Button>
+          </a>
+          {/* round-33b：删除入口（fail-closed：需 FIN_AUDIT_API_KEY，未配置时后端拒绝） */}
+          <Popconfirm
+            title="删除这个执行目录？"
+            description="本地 runs 目录连同报告/账目一起删除，不可恢复。审计结论不受影响（门状态在常量里，不在 run 里）。"
+            okText="删除"
+            okButtonProps={{ danger: true }}
+            cancelText="取消"
+            onConfirm={async () => {
+              try {
+                await api.deleteRun(runId);
+                message.success("已删除");
+                navigate("/runs");
+              } catch (e) {
+                message.error(`删除被拒：${e instanceof Error ? e.message : String(e)}`);
+              }
+            }}
+          >
+            <Button size="small" danger icon={<DeleteOutlined />}>删除</Button>
+          </Popconfirm>
           <GateBadge gate="F" state={rep.gates.F} />
           <GateBadge gate="D" state={rep.gates.D} />
           <GateBadge gate="D1" state={rep.gates.D1} />
@@ -561,6 +604,146 @@ export default function RunDetail() {
             >
               纯决策通道：不处理 filtration、不宣称 anytime-valid；与 DSR/PBO 描述性读数物理隔离。
             </Typography.Paragraph>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* round-33b：同族重跑 diff + 数据健康（同 Row 布局与上排一致） */}
+      <Row gutter={[12, 12]}>
+        <Col xs={24} lg={12}>
+          <Card
+            size="small"
+            title={
+              <span>
+                同族重跑 diff{" "}
+                <span style={{ fontSize: 10, color: "#6b7280", fontWeight: 400 }}>
+                  同 content_run_id 的所有 exec · 展示层
+                </span>
+              </span>
+            }
+          >
+            {sibs ? (
+              sibs.siblings.length > 1 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead className="text-gray-500">
+                      <tr>
+                        <th className="pb-2 text-left">exec</th>
+                        <th className="pb-2 text-right">DSR p</th>
+                        <th className="pb-2 text-right">ΔDSR vs 本页</th>
+                        <th className="pb-2 text-right">PBO</th>
+                        <th className="pb-2 text-right">SPA</th>
+                        <th className="pb-2 text-right">hash</th>
+                        <th className="pb-2 text-right">rc</th>
+                      </tr>
+                    </thead>
+                    <tbody className="font-mono tabular-nums">
+                      {sibs.siblings.map((s) => {
+                        const cur = sibs.siblings.find((x) => x.exec_id === rep.run_id);
+                        const dd =
+                          cur && typeof s.dsr_p_value === "number" && typeof cur.dsr_p_value === "number"
+                            ? (s.dsr_p_value - cur.dsr_p_value).toFixed(4)
+                            : "—";
+                        const isSelf = s.exec_id === rep.run_id;
+                        return (
+                          <tr key={s.exec_id} className={isSelf ? "text-gray-200" : "text-gray-400"}>
+                            <td className="py-1" style={{ color: isSelf ? "#e8e8e8" : undefined }}>
+                              {isSelf ? "本页 · " : ""}
+                              {s.exec_id.slice(-4)}
+                            </td>
+                            <td className="py-1 text-right">
+                              {typeof s.dsr_p_value === "number" ? s.dsr_p_value.toFixed(4) : "—"}
+                            </td>
+                            <td className="py-1 text-right text-gray-500">{isSelf ? "—" : dd}</td>
+                            <td className="py-1 text-right">
+                              {typeof s.pbo === "number" ? s.pbo.toFixed(4) : "—"}
+                            </td>
+                            <td className="py-1 text-right">
+                              {typeof s.spa_consistent === "number" ? s.spa_consistent.toFixed(3) : "—"}
+                            </td>
+                            <td className="py-1 text-right">{s.hash_ok ? "ok" : "FAIL"}</td>
+                            <td className="py-1 text-right">{s.rc ?? "—"}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  <Typography.Paragraph type="secondary" style={{ fontSize: 11, marginBottom: 0, marginTop: 6 }}>
+                    同一配置重跑形成"族"——读数同号说明结论稳定，散乱大间距说明结果脆弱。族内对比是描述性的，不是新的检验。
+                  </Typography.Paragraph>
+                </div>
+              ) : (
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  同族只有本 exec（{sibs.content_run_id}-001）。同一配置再跑一次会出现 -002，形成可对比的族。
+                </Typography.Text>
+              )
+            ) : (
+              <Typography.Text type="secondary">Loading…</Typography.Text>
+            )}
+          </Card>
+        </Col>
+        <Col xs={24} lg={12}>
+          <Card
+            size="small"
+            title={
+              <span>
+                数据健康体检{" "}
+                <span style={{ fontSize: 10, color: "#6b7280", fontWeight: 400 }}>
+                  探针读数，非审计结论
+                </span>
+              </span>
+            }
+          >
+            {health ? (
+              <div>
+                <Alert
+                  style={{ marginBottom: 8 }}
+                  type={health.overall.verdict.includes("压低") ? "warning" : "info"}
+                  showIcon
+                  message={health.overall.verdict}
+                  description={
+                    <span style={{ fontSize: 11 }}>
+                      总观测 {health.overall.total_obs} · 零收益 {health.overall.zero_return_pct}% ·
+                      极值日(|ret|&gt;10%) {health.overall.extreme_gt_10pct_count} 个
+                    </span>
+                  }
+                />
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead className="text-gray-500">
+                      <tr>
+                        <th className="pb-2 text-left">资产</th>
+                        <th className="pb-2 text-right">n</th>
+                        <th className="pb-2 text-right">零收益%</th>
+                        <th className="pb-2 text-right">极值</th>
+                        <th className="pb-2 text-right">缺口&gt;5d</th>
+                        <th className="pb-2 text-right">连相同</th>
+                      </tr>
+                    </thead>
+                    <tbody className="font-mono tabular-nums">
+                      {Object.entries(health.per_asset).map(([aid, v]) => (
+                        <tr key={aid} className="text-gray-400">
+                          <td className="py-1 text-gray-200">{aid}</td>
+                          <td className="py-1 text-right">{v.n_obs}</td>
+                          <td className="py-1 text-right">{(v.zero_return_ratio * 100).toFixed(1)}</td>
+                          <td className={`py-1 text-right ${v.extreme_gt_10pct > 0 ? "text-white" : ""}`}>
+                            {v.extreme_gt_10pct}
+                          </td>
+                          <td className="py-1 text-right">{v.calendar_gaps_gt_5d}</td>
+                          <td className="py-1 text-right">{v.identical_consecutive}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : healthErr ? (
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                该 run 未存档 returns 数据，无法体检。
+              </Typography.Text>
+            ) : (
+              <Typography.Text type="secondary">Loading…</Typography.Text>
+            )}
           </Card>
         </Col>
       </Row>

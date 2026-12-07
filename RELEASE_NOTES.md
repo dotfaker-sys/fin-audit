@@ -12,6 +12,24 @@
 - **⑧ 交易所官方源**：外部依赖（需授权或全量取证），留 TODO + 预留 `exchange_snapshot` data_kind 值。
 - 测试 250 条（+4 test_round31 补充 + review_fixes 等）；版本 1.16.0；MANIFEST 重签。
 
+### v1.16.0 补遗（round-33b 复查补齐，同日）
+用户指出"bug 太多"后停止赶进度，做了一次逐端点/逐页面的真实复查，发现并修复：
+- **诚实问题**：v1.16.0 首发 commit 声称的 ⑤同族 diff 视图 / ⑥单文件 HTML 导出入口 / ⑦删除 UI / ④筛选增强，
+  后端端点均已实现，但**前端一个都没接**——复查补齐全部四个入口：
+  Runs 页筛选从 2 个下拉扩到 4 个 + 搜索框（source/strict/hash/rc/search，实测真过滤）；
+  RunDetail 头部新增"单文件 HTML"下载与"删除"按钮（删除 fail-closed：需 FIN_AUDIT_API_KEY，
+  未配置时后端 403 拒绝并原样报错）；新增"同族重跑 diff"卡（同 content_run_id 全 exec 的
+  DSR/ΔDSR/PBO/SPA/hash/rc 对比，本页行高亮）与"数据健康体检"卡（总观测/零收益%/极值日/逐资产明细）。
+- **真 bug：`data_health()` KeyError('date')** —— 函数假设 date 列，但 web_runs 存档契约用
+  pred_time 列，端点 500。修复为 pred_time 优先、date 兼容，且改为按位置（numpy）计算，
+  不再受 pandas 索引形态影响。修复前该端点对每一个已存 run 都不可用。
+- **真 bug：siblings 端点 created_at 张冠李戴** —— 每个同族行的 created_at 取的是被请求 exec
+  的 meta 而非各自的，已改为逐 sibling 读自己的 meta.json。
+- **UI 误导：Runs 表门状态一律红色** —— F=PASS 也被渲染成红（错误态色）。改为按状态着色：
+  PASS=灰白、BLOCKED/NOT_OPEN=红、PENDING=灰。
+- 浏览器实测：data-health 200（172 obs/5 资产）、siblings 表、筛选过滤（20 行→3 行全
+  vendor_snapshot）、四按钮齐全。pytest 250 + vitest 6 + e2e 5 全绿。版本保持 1.16.0（同版补遗，如实记录）。
+
 ---
 
 # RELEASE NOTES — v1.15.0（2026-12-07）

@@ -245,29 +245,37 @@ def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
 
 
 def data_health(returns: pd.DataFrame) -> dict:
-    """数据健康体检（round-33）：涨跌停截断/停牌零收益/极值日/缺口。探针读数，非审计结论。"""
+    """数据健康体检（round-33）：涨跌停截断/停牌零收益/极值日/缺口。探针读数，非审计结论。
+
+    列兼容：契约长表用 pred_time（web_runs 存档即此形态）；裸上传早期形态兼容 date。
+    """
+    date_col = "pred_time" if "pred_time" in returns.columns else (
+        "date" if "date" in returns.columns else None)
     out = {"schema": "fin_audit_data_health/1", "per_asset": {}, "overall": {}}
-    all_rets = []
+    all_rets: list[float] = []
     for aid, g in returns.groupby("asset_id", sort=True):
-        r = g["ret"].astype(float)
-        n = len(r)
-        zero_ct = int((r == 0).sum())
-        extreme = r[abs(r) > 0.10]
-        dates = pd.to_datetime(g["date"])
-        ddiff = dates.diff().dt.days.dropna()
-        gaps = int((ddiff > 5).sum())
-        same_run = int((r.diff().abs() < 1e-15).sum())
-        out["per_asset"][aid] = {
+        vals = g["ret"].astype(float).to_numpy()
+        n = len(vals)
+        zero_ct = int((vals == 0).sum())
+        ext_pos = [i for i, v in enumerate(vals) if abs(v) > 0.10]
+        gaps = 0
+        if date_col is not None and n > 1:
+            dates = pd.to_datetime(g[date_col].reset_index(drop=True))
+            ddiff = dates.diff().dt.days.dropna()
+            gaps = int((ddiff > 5).sum())          # >5 自然日（含周末+长假）
+        same_run = int(sum(1 for a, b in zip(vals[:-1], vals[1:]) if a == b))
+        out["per_asset"][str(aid)] = {
             "n_obs": n,
             "zero_return_ratio": round(zero_ct / n, 4) if n else 0,
-            "extreme_gt_10pct": int(len(extreme)),
-            "extreme_dates": [str(g.iloc[idx]["date"]) for idx in extreme.index[:5]],
+            "extreme_gt_10pct": len(ext_pos),
+            "extreme_dates": ([str(g[date_col].reset_index(drop=True).iloc[i])
+                               for i in ext_pos[:5]] if date_col is not None else []),
             "calendar_gaps_gt_5d": gaps,
             "identical_consecutive": same_run,
-            "min_ret": round(float(r.min()), 6),
-            "max_ret": round(float(r.max()), 6),
+            "min_ret": round(float(vals.min()), 6) if n else 0,
+            "max_ret": round(float(vals.max()), 6) if n else 0,
         }
-        all_rets.extend(r.tolist())
+        all_rets.extend(float(v) for v in vals)
     n_all = len(all_rets)
     zero_all = sum(1 for x in all_rets if x == 0)
     extreme_all = sum(1 for x in all_rets if abs(x) > 0.10)

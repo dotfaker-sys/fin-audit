@@ -4,48 +4,62 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { Panel } from "../components/ui";
 
+const selCls =
+  "rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-300";
+
 export default function Runs() {
   const [hashOk, setHashOk] = useState("");
   const [rc, setRc] = useState("");
-  const q = new URLSearchParams();
-  if (hashOk) q.set("hash_ok", hashOk);
-  if (rc !== "") q.set("rc", rc);
+  // round-33b 复查补齐：source/strict/search 筛选（后端参数早已存在，此前前端没接）
+  const [source, setSource] = useState("");
+  const [strict, setStrict] = useState("");
+  const [search, setSearch] = useState("");
   const { data: runs, isLoading } = useQuery({
-    queryKey: ["runs", hashOk, rc],
-    queryFn: () => api.runs(), // 列表全取后前端过滤亦可；此处用后端过滤参数
-    select: (rows) => {
-      let out = rows;
-      if (hashOk) out = out.filter((r) => String(r.hash_ok) === hashOk);
-      if (rc !== "") out = out.filter((r) => String(r.rc) === rc);
-      return out;
-    },
+    queryKey: ["runs", hashOk, rc, source, strict, search],
+    queryFn: () =>
+      api.runs({ hash_ok: hashOk, rc, source, strict, search }),
   });
+  const gateCls = (s: string) =>
+    s === "PASS"
+      ? "text-gray-300"
+      : s === "BLOCKED" || s === "NOT_OPEN"
+        ? "text-red-300"
+        : "text-gray-500";
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold">Runs</h1>
       <Panel
         title="审计历史（密集网格 · 筛选）"
         right={
-          <div className="flex gap-2 text-xs">
-            <select
-              value={hashOk}
-              onChange={(e) => setHashOk(e.target.value)}
-              className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-300"
-            >
+          <div className="flex flex-wrap gap-2 text-xs">
+            <select value={source} onChange={(e) => setSource(e.target.value)} className={selCls}>
+              <option value="">数据：全部</option>
+              <option value="synthetic_fixture">synthetic_fixture</option>
+              <option value="unverified_upload">unverified_upload</option>
+              <option value="vendor_snapshot">vendor_snapshot</option>
+            </select>
+            <select value={strict} onChange={(e) => setStrict(e.target.value)} className={selCls}>
+              <option value="">strict：全部</option>
+              <option value="true">ON</option>
+              <option value="false">off</option>
+            </select>
+            <select value={hashOk} onChange={(e) => setHashOk(e.target.value)} className={selCls}>
               <option value="">hash 全部</option>
               <option value="true">ok</option>
               <option value="false">mismatch</option>
             </select>
-            <select
-              value={rc}
-              onChange={(e) => setRc(e.target.value)}
-              className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-300"
-            >
+            <select value={rc} onChange={(e) => setRc(e.target.value)} className={selCls}>
               <option value="">rc 全部</option>
               <option value="0">0</option>
               <option value="3">3</option>
               <option value="4">4</option>
             </select>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="搜索 run_id / 数据…"
+              className={`${selCls} w-36`}
+            />
           </div>
         }
       >
@@ -78,11 +92,11 @@ export default function Runs() {
                     <td className="py-1.5 text-gray-400">{r.created_at.replace("T", " ")}</td>
                     <td className="py-1.5 text-gray-400">{r.data_kind}</td>
                     <td className="py-1.5">
-                      <span className="text-red-300">{r.gates.F}</span>
+                      <span className={gateCls(r.gates.F)}>{r.gates.F}</span>
                       <span className="mx-1 text-gray-600">/</span>
-                      <span className="text-red-300">{r.gates.D}</span>
+                      <span className={gateCls(r.gates.D)}>{r.gates.D}</span>
                       <span className="mx-1 text-gray-600">/</span>
-                      <span className="text-gray-500">{r.gates.D1}</span>
+                      <span className={gateCls(r.gates.D1)}>{r.gates.D1}</span>
                     </td>
                     <td className="py-1.5" title={r.verdict}>
                       {/* round-30 用户复核：verdict 每行同一句长句零信息量 → 状态 chip，原文进 hover */}

@@ -118,8 +118,40 @@ export const api = {
     req<{ service: string; version: string; gates: Record<string, string>; disclaimer: string }>(
       "/health",
     ),
-  runs: () => req<RunSummary[]>("/runs"),
+  runs: (params?: {
+    hash_ok?: string; rc?: string; source?: string; strict?: string; search?: string;
+  }) => {
+    const q = new URLSearchParams();
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== "") q.set(k, String(v));
+      }
+    }
+    const s = q.toString();
+    return req<RunSummary[]>(`/runs${s ? `?${s}` : ""}`);
+  },
   runCount: () => req<{ total: number }>("/runs/count"),
+  siblings: (id: string) =>
+    req<{
+      content_run_id: string;
+      siblings: Array<{
+        exec_id: string; rc: number | null; dsr_p_value: number | null;
+        pbo: number | null; spa_consistent: number | null; hash_ok: boolean;
+        created_at: string;
+      }>;
+    }>(`/runs/${id}/siblings`),
+  dataHealth: (id: string) =>
+    req<{
+      schema: string;
+      per_asset: Record<string, {
+        n_obs: number; zero_return_ratio: number; extreme_gt_10pct: number;
+        extreme_dates: string[]; calendar_gaps_gt_5d: number;
+        identical_consecutive: number; min_ret: number; max_ret: number;
+      }>;
+      overall: { total_obs: number; zero_return_pct: number; extreme_gt_10pct_count: number; verdict: string };
+    }>(`/runs/${id}/data-health`),
+  deleteRun: (id: string) =>
+    req<{ deleted: string }>(`/runs/${id}`, { method: "DELETE" }),
   run: (id: string) => req<Report>(`/runs/${id}`),
   returns: (id: string) => req<{ assets: AssetReturns[]; rows: number }>(`/runs/${id}/returns`),
   ingest: async (file: File, evalLag: number, prereg?: { strategy_name?: string; n_naive?: number; benchmark?: string }) => {
