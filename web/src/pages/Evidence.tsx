@@ -9,7 +9,6 @@ import {
   Statistic,
   Table,
   Typography,
-  Select,
   Button,
 } from "antd";
 import { CopyOutlined, ReloadOutlined } from "@ant-design/icons";
@@ -85,14 +84,19 @@ export default function Evidence() {
         证据中心（复核者入口）
       </Title>
       <Card size="small" title="选择执行记录">
-        <Select
-          showSearch
-          style={{ width: 420 }}
-          placeholder="选择 run（执行句柄）"
-          value={runId || undefined}
-          options={(runs ?? []).map((r) => ({ value: r.run_id, label: r.run_id }))}
-          onChange={setRunId}
-        />
+        {/* 原生 select（同 NewRun：避开 antd v6 弹层僵尸实例问题；run 多时可用 Ctrl+F 或浏览器原生检索） */}
+        <select
+          value={runId}
+          onChange={(e) => setRunId(e.target.value)}
+          style={{ width: 420, padding: "5px 10px", borderRadius: 6,
+                   border: "1px solid #262626", background: "#141414",
+                   color: "#e8e8e8", fontSize: 14 }}
+        >
+          <option value="">选择 run（执行句柄）</option>
+          {(runs ?? []).map((r) => (
+            <option key={r.run_id} value={r.run_id}>{r.run_id}</option>
+          ))}
+        </select>
         {runId && (
           <Button
             size="small"

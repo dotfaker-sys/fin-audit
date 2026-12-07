@@ -14,7 +14,6 @@ import {
   Statistic,
   Typography,
   Upload,
-  Select,
 } from "antd";
 import { CloudDownloadOutlined, DownloadOutlined, InboxOutlined } from "@ant-design/icons";
 import { api } from "../api/client";
@@ -335,33 +334,37 @@ export default function NewRun() {
               <div>
                 <Text type="secondary">复权口径</Text>
                 <br />
-                <Select
+                {/* 原生 select：antd v6 弹层在本页存在"打开即自闭"的僵尸实例问题（见 STATUS），原生控件零弹层零风险 */}
+                <select
                   value={adj}
-                  onChange={(v) => {
+                  onChange={(e) => {
+                    const v = e.target.value;
                     setAdj(v);
                     if (v !== "raw" && srcSel === "sina") setSrcSel("auto");
                   }}
-                  style={{ width: 190 }}
-                  options={[
-                    { value: "qfq", label: "qfq 前复权（默认）" },
-                    { value: "hfq", label: "hfq 后复权" },
-                    { value: "raw", label: "raw 不复权" },
-                  ]}
-                />
+                  style={{ width: 190, padding: "5px 10px", borderRadius: 6,
+                           border: "1px solid #262626", background: "#141414",
+                           color: "#e8e8e8", fontSize: 14 }}
+                >
+                  <option value="qfq">qfq 前复权（默认）</option>
+                  <option value="hfq">hfq 后复权</option>
+                  <option value="raw">raw 不复权</option>
+                </select>
               </div>
               <div>
                 <Text type="secondary">数据源（拥堵时整单切换，不混源）</Text>
                 <br />
-                <Select
+                <select
                   value={srcSel}
-                  onChange={setSrcSel}
-                  style={{ width: 220 }}
-                  options={[
-                    { value: "auto", label: "自动（优先腾讯，失败切新浪）" },
-                    { value: "tencent", label: "腾讯 ifzq（三口径）" },
-                    { value: "sina", label: "新浪（仅未复权 raw）" },
-                  ]}
-                />
+                  onChange={(e) => setSrcSel(e.target.value)}
+                  style={{ width: 220, padding: "5px 10px", borderRadius: 6,
+                           border: "1px solid #262626", background: "#141414",
+                           color: "#e8e8e8", fontSize: 14 }}
+                >
+                  <option value="auto">自动（优先腾讯，失败切新浪）</option>
+                  <option value="tencent">腾讯 ifzq（三口径）</option>
+                  <option value="sina">新浪（仅未复权 raw）</option>
+                </select>
               </div>
             </Space>
             <Space align="center" wrap>

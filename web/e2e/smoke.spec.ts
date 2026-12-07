@@ -22,6 +22,13 @@ test("新建审计：三模式 + 名词气泡 + 示例 CSV 入口", async ({ pag
   await page.getByText("② 在线抓取（A股 · 腾讯源）").click();
   await expect(page.getByText("数据源（拥堵时整单切换，不混源）")).toBeVisible();
   await expect(page.getByText("前/后复权是数据商绑定的")).toBeVisible();
+  // 原生 select 交互（round-27 修复：antd v6 弹层僵尸实例 → 原生控件）
+  const srcSel = page.locator("select").nth(1);
+  await srcSel.selectOption("sina");
+  await expect(srcSel).toHaveValue("sina");
+  const adjSel = page.locator("select").nth(0);
+  await adjSel.selectOption("raw");
+  await expect(adjSel).toHaveValue("raw");
 });
 
 test("证据中心：选择器与复核者三件事文案", async ({ page }) => {
