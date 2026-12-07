@@ -106,10 +106,14 @@ export default function NewRun() {
   const [preview, setPreview] = useState<IngestPreview | null>(null);
   const [ingErr, setIngErr] = useState("");
 
-  // 在线抓取模式
+  // 在线抓取模式（默认窗口=最近两年：抓取的起点永远是"最新可得数据"，不是演示用的老窗口）
   const [codes, setCodes] = useState("600519, 000002");
-  const [beg, setBeg] = useState("2019-01-02");
-  const [end, setEnd] = useState("2020-12-31");
+  const [beg, setBeg] = useState(() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 2);
+    return d.toISOString().slice(0, 10);
+  });
+  const [end, setEnd] = useState(() => new Date().toISOString().slice(0, 10));
   const [adj, setAdj] = useState("qfq");
   const [srcSel, setSrcSel] = useState("auto");
   const [fetched, setFetched] = useState<FetchPreview | null>(null);

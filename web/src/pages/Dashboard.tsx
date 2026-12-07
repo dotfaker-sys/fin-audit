@@ -140,6 +140,35 @@ export default function Dashboard() {
         </Button>
       </Row>
 
+      {/* 使用流程（round-29：把断开的三层工具串成一条用户路径） */}
+      <Card size="small">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            flexWrap: "wrap",
+            fontSize: 13,
+            color: "#d9d9d9",
+          }}
+        >
+          <span style={{ color: "#8c8c8c" }}>用它的路径：</span>
+          <Button size="small" onClick={() => nav("/new")}>
+            ① 新建审计（给数据）
+          </Button>
+          <span style={{ color: "#595959" }}>→</span>
+          <Button size="small" onClick={() => nav("/jobs")}>
+            ② 任务中心（看五站进度）
+          </Button>
+          <span style={{ color: "#595959" }}>→</span>
+          <Button size="small" onClick={() => nav("/evidence")}>
+            ③ 证据中心（验哈希/来源/门）
+          </Button>
+          <span style={{ color: "#595959" }}>→</span>
+          <span style={{ color: "#8c8c8c" }}>④ 结论：可信 = 内部一致 + 可复核；≠ 会赚钱</span>
+        </div>
+      </Card>
+
       {/* 门三态（硬钉常量） */}
       <Row gutter={[12, 12]}>
         {(["F", "D", "D1"] as const).map((g) => (
