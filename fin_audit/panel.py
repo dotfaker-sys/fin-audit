@@ -163,8 +163,10 @@ class Panel:
         if missing:
             raise FileNotFoundError(f"离线数据契约缺文件: {missing}（目录 {d}）")
         cal = pd.read_csv(d / "trading_calendar.csv")["date"]
-        meta = pd.read_csv(d / "asset_meta.csv", keep_default_na=False)
-        ret = pd.read_csv(d / "returns.csv", keep_default_na=False)
+        meta = pd.read_csv(d / "asset_meta.csv", keep_default_na=False,
+                           dtype={"asset_id": str})
+        ret = pd.read_csv(d / "returns.csv", keep_default_na=False,
+                          dtype={"asset_id": str})
         return cls(cal, meta, ret, source=str(d), fixture=fixture, strict=strict)
 
     def _build(self, meta: pd.DataFrame, returns: pd.DataFrame,
@@ -248,11 +250,18 @@ class Panel:
                     "EXCESS_BARS", aid,
                     f"observed={observed} > expected={expected}（声明活跃窗口），疑似元数据或重复行错误",
                     self.fixture))
-            if (not is_del) and _blank(delisted_raw) and last_bar < n_cal - 1:
-                self.notices.append(Notice(
-                    "SUSPECTED_UNLABELED_DELISTING", aid,
-                    f"is_delisted=0 且 delisted_date 为空，但末观测 bar={last_bar} < 日历末端 {n_cal-1}",
-                    self.fixture))
+            if (not is_del) and _blank(delisted_raw):
+                gap_days = (n_cal - 1) - last_bar
+                # round-30（用户复核裁定）：判据从"末 bar < 日历末端"改为
+                # "落后日历末端 > k 个交易日"——并集日历下，别的资产多交易
+                # 一天不再是退市线索（旧判据把 gap=1 全部误报）。
+                if gap_days > PREREG.delist_suspect_gap_days:
+                    self.notices.append(Notice(
+                        "SUSPECTED_UNLABELED_DELISTING", aid,
+                        f"is_delisted=0 且 delisted_date 为空，末观测 bar 落后日历末端 "
+                        f"{gap_days} 个交易日（> 预注册阈值 "
+                        f"{PREREG.delist_suspect_gap_days}）",
+                        self.fixture))
             if delisted and not is_del:
                 self.notices.append(Notice(
                     "INCONSISTENT_DELISTING_FLAG", aid,

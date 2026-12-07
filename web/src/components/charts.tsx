@@ -23,6 +23,11 @@ const DARK = {
   },
 };
 
+/** 内部占位 id 的展示名（round-30 用户复核：面板别把内部键名当资产名亮出来） */
+export function prettyAssetId(aid: string): string {
+  return aid === "contract_assets" ? "等权组合" : aid;
+}
+
 /** 累计净值（展示口径：∏(1+ret)；非审计结论） */
 export function EquityChart({ assets }: { assets: AssetReturns[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -62,7 +67,7 @@ export function EquityChart({ assets }: { assets: AssetReturns[] }) {
               className="inline-block h-1 w-4 rounded"
               style={{ background: PALETTE[i % PALETTE.length] }}
             />
-            <span className="font-mono text-gray-400">{a.asset_id}</span>
+            <span className="font-mono text-gray-400">{prettyAssetId(a.asset_id)}</span>
           </span>
         ))}
         {assets.length > 7 && <span className="text-gray-600">+{assets.length - 7} 条未显示</span>}
@@ -135,7 +140,7 @@ export function SRBars({ assets }: { assets: AssetReturns[] }) {
         const pos = r.sr >= 0;
         return (
           <div key={r.id} className="flex items-center gap-2 text-xs">
-            <span className="w-24 shrink-0 truncate font-mono text-gray-400">{r.id}</span>
+            <span className="w-24 shrink-0 truncate font-mono text-gray-400">{prettyAssetId(r.id)}</span>
             <div className="relative h-3.5 flex-1 rounded-sm bg-gray-900">
               <div
                 className="absolute inset-y-0 rounded-sm"

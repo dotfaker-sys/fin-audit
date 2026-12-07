@@ -84,8 +84,20 @@ export default function Runs() {
                       <span className="mx-1 text-gray-600">/</span>
                       <span className="text-gray-500">{r.gates.D1}</span>
                     </td>
-                    <td className="max-w-[280px] truncate py-1.5 text-gray-500" title={r.verdict}>
-                      {r.verdict}
+                    <td className="py-1.5" title={r.verdict}>
+                      {/* round-30 用户复核：verdict 每行同一句长句零信息量 → 状态 chip，原文进 hover */}
+                      <span
+                        className={
+                          "inline-block rounded border px-2 py-0.5 text-[11px] " +
+                          (r.stages_pass === r.stages_total && r.hash_ok && r.rc === 0
+                            ? "border-gray-500 text-gray-200"
+                            : "border-gray-700 text-gray-500")
+                        }
+                      >
+                        {r.stages_pass === r.stages_total && r.hash_ok && r.rc === 0
+                          ? "内部一致 ✓"
+                          : "有待办"}
+                      </span>
                     </td>
                     <td
                       className={`py-1.5 text-right ${r.stages_pass === r.stages_total ? "text-gray-200" : "text-gray-500"}`}

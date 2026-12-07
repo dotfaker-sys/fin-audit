@@ -88,6 +88,12 @@ def input_hashes(data_dir: str | Path, config_path: str | Path) -> dict[str, str
         if not p.is_file():
             raise FileNotFoundError(f"输入契约缺文件: {p}")
         out[f"inputs/{f}"] = sha256_file(p)
+    # round-30（用户复核）：出生证若随契约归档，必须进哈希账目——
+    # "来源/接口/抓取时间/原始字节哈希"随契约进 ledger 才算兑现"随归档可复验"。
+    for extra in ("fetch_provenance.json", "data_provenance.json"):
+        p = d / extra
+        if p.is_file():
+            out[f"inputs/{extra}"] = sha256_file(p)
     out["inputs/verify_config.json"] = sha256_file(config_path)
     return dict(sorted(out.items()))
 
@@ -227,9 +233,13 @@ def build_report(*, data_dir: str | Path, config_path: str | Path,
             "不宣称防篡改保证、不宣称不可伪造：SHA-256 只提供可独立复算的篡改检测，"
             "非伪造性由第四站复跑承担",
             "CLI 跑通只裁内部一致性，不代表公式保真度或真实金融有效性",
-            "合成夹具读数不作真实金融结论；数据对现实归 D 门行动清单 05（仍 BLOCKED）",
+            "数据分层（round-30 更新）：内置样例=synthetic_fixture；裸上传=unverified_upload"
+            "（真实性由使用者自证）；在线抓取=vendor_snapshot（接口级可核验：来源/接口/"
+            "抓取时间/原始字节哈希随契约归档并进本哈希账目；前/后复权口径为数据商绑定）。"
+            "交易所级权威数据尚未取证——数据对现实仍归 D 门（BLOCKED）",
             "H1 全 H₀ 实验已强证伪，方法创新叙事已收口；e-BH 只是已发表规则的实现",
-            "无真实行情、无模型训练、无交易/模型 API、无 GPU、无前端、无可投稿结论",
+            "无模型训练、无交易/模型 API、无 GPU、无可投稿结论；"
+            "在线抓取仅覆盖 A 股日线且行情端点为第三方接口（可用性随其浮动）",
         ],
     )
 

@@ -62,7 +62,9 @@ def load_returns(path: str | Path) -> pd.DataFrame:
     if not p.is_file():
         raise IngestError(f"文件不存在: {p}")
     try:
-        df = pd.read_csv(p)
+        # asset_id 钉死字符串：A 股代码前导零（000002）被 pandas 吃成 2 是
+        # round-30 用户复核实锤 bug——同一契约里 000002 与 000001 会撞车成 2/1。
+        df = pd.read_csv(p, dtype={"asset_id": str})
     except UnicodeDecodeError as e:
         raise IngestError(f"CSV 编码无法读取（请存为 UTF-8）: {e}") from e
     except pd.errors.EmptyDataError as e:
@@ -181,11 +183,14 @@ def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
     pd.DataFrame({"date": cal}).to_csv(out / "trading_calendar.csv",
                                        index=False, lineterminator="\n")
     manifest = {"fixture": False, "env_commit_hash": "UNKNOWN",
+                "data_kind": "unverified_upload",
                 "declared_fields": dict(DECLARED_FIELDS),
                 "source_note": ("fin-audit ingest 生成：ret 视为 close-to-close 日收益；"
                                 "pred_time=行情日，eval_time=滞后 eval_lag 个交易日；"
                                 "env_commit_hash=UNKNOWN（ingest 无法伪造环境指纹）。"
-                                f"日历来源={calendar_source}；生命周期来源={meta_source}。")}
+                                f"日历来源={calendar_source}；生命周期来源={meta_source}。"
+                                "data_kind=unverified_upload：裸上传数据未经来源核实，"
+                                "真实性由使用者自证。")}
     (out / "env_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     cfg = {"data_dir": str(out.resolve()), "alpha": 0.05, "reps": 500, "seed": 20261204,

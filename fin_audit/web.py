@@ -32,7 +32,7 @@ from pathlib import Path
 
 try:                                     # 可选依赖：审计核心不 import 本模块即不受影响
     from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-    from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+    from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
     from slowapi import Limiter, _rate_limit_exceeded_handler
     from slowapi.errors import RateLimitExceeded
     from slowapi.util import get_remote_address
@@ -540,6 +540,42 @@ def create_app() -> FastAPI:
                            "dates": [str(x)[:10] for x in g["pred_time"]],
                            "rets": [float(x) for x in g["ret"]]})
         return {"assets": assets, "rows": len(df)}
+
+    @app.get("/api/v1/runs/{rid}/review-bundle")
+    def review_bundle(rid: str):
+        """复核包（round-30，用户复核点名）：report + 哈希账目 + 出生证 + config
+        + data/ + RECOMPUTE.md —— 第三方离线复算所需的一切，单 zip 交付。"""
+        d = _exec_dir(rid)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            for name in ("report.json", "report.md", "config.json", "meta.json"):
+                p = d / name
+                if p.is_file():
+                    zf.write(p, name)
+            data_dir = d / "data"
+            if data_dir.is_dir():
+                for p in sorted(data_dir.rglob("*")):
+                    if p.is_file():
+                        zf.write(p, f"data/{p.relative_to(data_dir)}")
+            recompute = (
+                "# 复算指南（RECOMPUTE.md）\n\n"
+                "## 第三方离线复算步骤\n\n"
+                "```bash\n"
+                "pip install -r REQUIREMENTS_LOCKED.txt   # 或 pip install fin-audit\n"
+                "cd 本目录\n"
+                "fin-audit verify --config config.json --out recomputed --strict\n"
+                "```\n\n"
+                "## 对拍\n\n"
+                "- `recomputed/report.json` 与本包 `report.json` 的读数应**逐字节一致**\n"
+                "  （同环境同输入；跨环境版本指纹不同属预期，走行为对拍）。\n"
+                "- `data/fetch_provenance.json`（如存在）= 数据出生证：来源/接口/抓取时间/"
+                "原始字节 SHA-256，可按 URL 独立复验。\n"
+                "- 门状态为硬钉常量：F=NOT_OPEN / D=BLOCKED / D1=PENDING。\n")
+            zf.writestr("RECOMPUTE.md", recompute)
+        return Response(
+            content=buf.getvalue(), media_type="application/zip",
+            headers={"Content-Disposition":
+                     f'attachment; filename="review-bundle-{rid}.zip"'})
 
     @app.delete("/api/v1/runs/{rid}")
     def delete_run(rid: str, x_api_key: str | None = Header(default=None, alias="X-API-Key")):

@@ -1,4 +1,19 @@
-# RELEASE NOTES — v1.13.0（2026-12-07，最新）
+# RELEASE NOTES — v1.14.0（2026-12-07，最新）
+
+## v1.13 → v1.14（round-30：用户复核六条必修全部落地）
+用户走完五页并实测提交两次审计后给出复核意见（含"最贵的一句话没兑现"），六条必修+六条建议全部处理：
+- **① 股票代码前导零（必修）**：`000002` 被 pandas 吃成 `2`、与 `000001` 撞车——panel/ingest 读 CSV 全部 `dtype={"asset_id": str}`；回归测试含双零码不撞车断言。
+- **② 出生证落进报告（必修，"全项目最贵的一句话"）**：`report.input_hashes` 把随契约归档的 `fetch_provenance.json`（及 `data_provenance.json`）**计入 SHA-256 哈希账目**；三源 fetch 在 env_manifest 钉 `data_kind=vendor_snapshot` + `provenance_ref=fetch_provenance.json`——"随契约归档并进账目"兑现。
+- **③ data_kind 由来源决定（必修）**：`synthetic_fixture`（内置样例/fixture=true 契约）/ `unverified_upload`（裸上传）/ `vendor_snapshot`（在线抓取）——env_manifest 显式标注优先，缺省回退 fixture 分流；不再一律 `real_data_snapshot`。
+- **④ coverage[].fixture 恒 true（必修）**：`_matrix_from_contract` 的 panel fixture 旗标改从 env_manifest 读取（此前硬编码 True 与顶层 provenance 打架）。
+- **⑤ 退市线索误报（必修）**：判据从"末 bar < 日历末端"改为"落后日历末端 > `PREREG.delist_suspect_gap_days`（=5，预注册常量，round-30 新增）个交易日"——并集日历多一天不再误报；A005（gap=29）仍报，gap=1 不报（回归双向断言）。
+- **⑥ 边界声明更新（必修）**：不再否认真实行情通道——改为数据分层声明（合成/裸上传/接口级可核验/交易所级权威未取证，D 门仍 BLOCKED）。
+- **建议项落地**：RunDetail 首屏 DSR p 置顶（n_effective<30 时 PBO 显示"样本不足，不可读"）；k* 决策通道加人话（"n 个候选里 k* 个过关，与 DSR 不可混读"）；`contract_assets` 内部键名展示为"等权组合"；运行记录 verdict 列改状态 chip（原文进 hover）；**复核包导出**（`/api/v1/runs/{rid}/review-bundle` zip：report+config+data+出生证+RECOMPUTE.md 复算指南）；现场重算直接显示 diff 结果（不一致清单/全部一致）。
+- 测试 245 条（+9 test_review_fixes）；全量并行+串行绿；e2e 5 条绿；版本 1.14.0；MANIFEST 重签。
+
+---
+
+# RELEASE NOTES — v1.13.0（2026-12-07）
 
 ## v1.12 → v1.13（round-27：收官清扫 + 两份裁定文件）
 - **Playwright e2e（Apache-2.0）落地**：4 条真实服务冒烟（总览五导航+免责声明 / 新建审计三模式+数据源声明 / 证据中心 / 门徽章黑白语义），`npx playwright test` 本地全过；CI 新增 e2e 步骤（装 chromium → 起 serve → 跑测试）。

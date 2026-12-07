@@ -226,6 +226,17 @@ def build_fetch_contract(codes: list[str], beg: str, end: str, adj: str,
 
     # 出生证摘要钉进 verify_config.json：config 本就进 report 哈希账目（inputs/verify_config.json）
     # 且随执行记录归档、随离线复跑同源——round-18 data_dir_note 已有先例（配置可携带说明键）。
+    # round-30（用户复核）：出生证必须落进报告——env_manifest 钉 data_kind=
+    # vendor_snapshot 与 provenance_ref=fetch_provenance.json；report.input_hashes
+    # 会把 fetch_provenance.json 计入哈希账目（"随契约归档并进账目"兑现）。
+    _mf = Path(out_dir) / "env_manifest.json"
+    if _mf.is_file():
+        _man = json.loads(_mf.read_text(encoding="utf-8"))
+        _man["data_kind"] = "vendor_snapshot"
+        _man["provenance_ref"] = "fetch_provenance.json"
+        _mf.write_text(json.dumps(_man, ensure_ascii=False, indent=1) + "\n",
+                       encoding="utf-8")
+
     cfg_path = Path(out_dir) / "verify_config.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     cfg["data_provenance"] = {

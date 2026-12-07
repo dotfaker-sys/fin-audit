@@ -81,7 +81,14 @@ def _load_config(path: str | Path) -> tuple[dict, bytes]:
 
 def _matrix_from_contract(data_dir: Path, *, strict: bool = False) -> tuple[np.ndarray, list[str], dict]:
     """从离线契约构造贯通夹具矩阵；截断口径显式写进报告，不静默。"""
-    p = pn.Panel.from_dir(data_dir, fixture=True, strict=strict)
+    # round-30（用户复核）：fixture 旗标从 env_manifest 读取（此前硬编码 True，
+    # 导致真实抓取的 coverage[].fixture 恒 true 与顶层 provenance 打架）。
+    man_path = data_dir / "env_manifest.json"
+    manifest_fixture = True
+    if man_path.is_file():
+        manifest_fixture = bool(json.loads(
+            man_path.read_text(encoding="utf-8")).get("fixture", False))
+    p = pn.Panel.from_dir(data_dir, fixture=manifest_fixture, strict=strict)
     active = list(p.active())
     cols, ids = [], []
     for a in active:
@@ -279,27 +286,26 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
     # ——真实数据契约跑本流水线时不得被标成 synthetic_fixture（误导性标注即
     # 静默降级）。fixture=True 路径保持 v1.0 原文不变（回归纪律）。
     _is_fixture = bool(man.get("fixture", False))
-    if _is_fixture:
-        provenance = dict(
-            data_kind="synthetic_fixture", fixture=True,
-            data_dir_logical=str(cfg["data_dir"]),
-            source="03_EXPERIMENTS/panel_fixture（由 build_fixture.py 确定性生成）",
-            env_commit_hash_is_fixture_marker=True,
-            note="合成夹具，不冒充真实行情；env_commit_hash 为夹具标识而非真实提交哈希；"
-                 "行动清单 05（真实含退市股行情 / D1 六项）仍 BLOCKED",
-        )
-    else:
-        provenance = dict(
-            data_kind="real_data_snapshot", fixture=False,
-            data_dir_logical=str(cfg["data_dir"]),
-            source=str(man.get("source_note") or cfg["data_dir"]),
-            provenance_ref=man.get("provenance_ref") or "UNKNOWN",
-            env_commit_hash_is_fixture_marker=False,
-            note=("真实数据快照契约；数据来源状态以 provenance_ref 指向的 "
-                  "data_provenance.json 为准（D2-01 逐资产台账）。本流水线只裁"
-                  "内部一致性：符合性（数据对现实）归 D 门行动清单 05/D1，"
-                  "不因真实数据跑通而销案。"),
-        )
+    # round-30（用户复核）：data_kind 优先取 env_manifest 的显式标注
+    # （synthetic_fixture / unverified_upload / vendor_snapshot）——由数据来源决定，
+    # 不再由"fixture=False → 一律 real_data_snapshot"错标；缺省回退 v1.0 分流。
+    _dk = man.get("data_kind")
+    if _dk not in ("synthetic_fixture", "unverified_upload", "vendor_snapshot"):
+        _dk = "synthetic_fixture" if _is_fixture else "real_data_snapshot"
+    provenance = dict(
+        data_kind=_dk, fixture=bool(_is_fixture),
+        data_dir_logical=str(cfg["data_dir"]),
+        source=str(man.get("source_note") or cfg["data_dir"]),
+        provenance_ref=man.get("provenance_ref") or "UNKNOWN",
+        env_commit_hash_is_fixture_marker=bool(
+            man.get("env_commit_hash", "").startswith("FIXTURE_ONLY")),
+        note=("数据分层标注（round-30）：synthetic_fixture=内置样例；unverified_upload="
+              "裸上传（真实性由使用者自证）；vendor_snapshot=在线抓取（出生证随契约归档，"
+              "若已进哈希账目则 keys=inputs/fetch_provenance.json）。数据来源状态以 "
+              "provenance_ref 指向文件为准（D2-01 台账）。本流水线只裁内部一致性："
+              "符合性（数据对现实）归 D 门行动清单 05/D1，仍 BLOCKED，"
+              "不因真实数据跑通而销案。"),
+    )
     material = cfg_raw + b"".join(h.encode() for h in sorted(hashes["inputs"].values()))
     run_id = hashlib.sha256(material).hexdigest()[:16]
     rep = rp.build_report(

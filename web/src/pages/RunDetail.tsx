@@ -80,6 +80,10 @@ export default function RunDetail() {
   const [tab, setTab] = useState<"md" | "json">("md");
   const qc = useQueryClient();
   const pageRef = useRef<HTMLDivElement>(null);
+  const [recomputing, setRecomputing] = useState(false);
+  const [recomputeRes, setRecomputeRes] = useState<
+    { ok: boolean; checked: number; mismatches: string[] } | null
+  >(null);
 
   async function exportPdf() {
     if (!pageRef.current) return;
@@ -177,8 +181,52 @@ export default function RunDetail() {
         </Col>
       </Row>
 
-      {/* KPI 行 */}
+      {/* KPI 行（round-30 用户复核：DSR p 是第一眼读数——PBO/SPA 可能是好消息相，
+          DSR 才是"扣运气后还剩多少"；PBO 在 n_effective 不足时显示"样本不足，不可读"） */}
       <Row gutter={[12, 12]}>
+        <Col xs={12} md={4}>
+          <Card size="small">
+            <Statistic
+              title={<Glossary term="DSR">DSR p 值（先看这个）</Glossary>}
+              value={typeof desc.dsr_p_value === "number" ? desc.dsr_p_value.toFixed(4) : "—"}
+              valueStyle={{
+                color:
+                  typeof desc.dsr_p_value === "number" && desc.dsr_p_value < 0.05
+                    ? "#ffffff"
+                    : "#d9d9d9",
+              }}
+            />
+            <div style={{ fontSize: 11, color: "#6b7280" }}>
+              扣运气后的夏普可信度（&lt;0.05 算显著）
+            </div>
+          </Card>
+        </Col>
+        <Col xs={12} md={4}>
+          <Card size="small">
+            <Statistic
+              title={<Glossary term="PBO">PBO</Glossary>}
+              value={
+                typeof desc.n_effective === "number" && desc.n_effective < 30
+                  ? "样本不足"
+                  : typeof desc.pbo === "number"
+                  ? desc.pbo.toFixed(4)
+                  : "—"
+              }
+            />
+            <div style={{ fontSize: 11, color: "#6b7280" }}>
+              过拟合概率（n_effective&lt;30 时不可读，给 0 是误导）
+            </div>
+          </Card>
+        </Col>
+        <Col xs={12} md={4}>
+          <Card size="small">
+            <Statistic
+              title={<Glossary term="SPA">SPA consistent</Glossary>}
+              value={typeof desc.spa_consistent === "number" ? desc.spa_consistent.toFixed(4) : "—"}
+            />
+            <div style={{ fontSize: 11, color: "#6b7280" }}>Hansen SPA（口径读数）</div>
+          </Card>
+        </Col>
         <Col xs={12} md={4}>
           <Card size="small">
             <Statistic
@@ -206,33 +254,6 @@ export default function RunDetail() {
               value={matrix.n_active ?? "—"}
               suffix={`bars ${matrix.common_bars ?? "—"}`}
             />
-          </Card>
-        </Col>
-        <Col xs={12} md={4}>
-          <Card size="small">
-            <Statistic
-              title={<Glossary term="DSR">DSR p 值</Glossary>}
-              value={typeof desc.dsr_p_value === "number" ? desc.dsr_p_value.toFixed(4) : "—"}
-            />
-            <div style={{ fontSize: 11, color: "#6b7280" }}>Deflated Sharpe（口径读数）</div>
-          </Card>
-        </Col>
-        <Col xs={12} md={4}>
-          <Card size="small">
-            <Statistic
-              title={<Glossary term="PBO">PBO</Glossary>}
-              value={typeof desc.pbo === "number" ? desc.pbo.toFixed(4) : "—"}
-            />
-            <div style={{ fontSize: 11, color: "#6b7280" }}>回测过拟合概率（口径读数）</div>
-          </Card>
-        </Col>
-        <Col xs={12} md={4}>
-          <Card size="small">
-            <Statistic
-              title={<Glossary term="SPA">SPA consistent</Glossary>}
-              value={typeof desc.spa_consistent === "number" ? desc.spa_consistent.toFixed(4) : "—"}
-            />
-            <div style={{ fontSize: 11, color: "#6b7280" }}>Hansen SPA（口径读数）</div>
           </Card>
         </Col>
       </Row>
@@ -409,15 +430,44 @@ export default function RunDetail() {
               <Button
                 size="small"
                 icon={<ReloadOutlined />}
+                loading={recomputing}
                 onClick={async () => {
-                  await api.recompute(runId);
-                  qc.invalidateQueries();
+                  setRecomputing(true);
+                  try {
+                    const res = await api.recompute(runId);
+                    setRecomputeRes(res.hash_check);
+                    qc.invalidateQueries();
+                  } finally {
+                    setRecomputing(false);
+                  }
                 }}
               >
                 现场重算
               </Button>
             }
           >
+            {/* round-30 用户复核：重算要直接显示 diff 结果，不能只刷新 */}
+            {recomputeRes && (
+              <Alert
+                style={{ marginBottom: 8 }}
+                type={recomputeRes.ok ? "success" : "error"}
+                showIcon
+                message={
+                  recomputeRes.ok
+                    ? `现场重算 ${recomputeRes.checked} 条哈希全部一致`
+                    : `现场重算发现不一致 ${recomputeRes.mismatches.length} 条——读数不可作为证据引用`
+                }
+                description={
+                  recomputeRes.mismatches.length > 0 ? (
+                    <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12 }}>
+                      {recomputeRes.mismatches.map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  ) : undefined
+                }
+              />
+            )}
             <Row gutter={[8, 8]} style={{ marginBottom: 8 }}>
               <Col span={8}>
                 <Statistic title="输入文件" value={Object.keys(rep.hashes.inputs).length} />
@@ -477,7 +527,7 @@ export default function RunDetail() {
           <Card size="small" title="决策通道（e-BH）">
             <Descriptions size="small" column={1} bordered>
               <Descriptions.Item label="通道">
-                <Tag color="blue">{String(decision.channel ?? "decision")}</Tag>
+                <Tag>{String(decision.channel ?? "decision")}</Tag>
               </Descriptions.Item>
               <Descriptions.Item label="k*（拒绝数）">
                 <Text code>{String(decision.k_star ?? "—")}</Text>
@@ -489,6 +539,22 @@ export default function RunDetail() {
                 <Text code>{JSON.stringify(decision.rejected ?? [])}</Text>
               </Descriptions.Item>
             </Descriptions>
+            {/* round-30 用户复核：k*=1 对用户毫无信息量——给一句人话并划清口径 */}
+            <Alert
+              style={{ marginTop: 8 }}
+              type="warning"
+              showIcon={false}
+              message={
+                <span style={{ fontSize: 12 }}>
+                  人话：这是 e-BH 多重检验通道——
+                  {typeof desc.n_naive === "number"
+                    ? `全部 ${desc.n_naive} 个候选假设里，只有 ${String(decision.k_star ?? 0)} 个过关。`
+                    : "只有少数候选假设过关。"}{" "}
+                  <b>它与上面的 DSR p 值是两套口径，不可混读</b>；"过关"是统计校正后的结论，
+                  不是"策略被证明有效"。
+                </span>
+              }
+            />
             <Typography.Paragraph
               type="secondary"
               style={{ fontSize: 11, marginTop: 8, marginBottom: 0 }}
@@ -559,6 +625,11 @@ export default function RunDetail() {
                 {t === "md" ? "Markdown" : "JSON"}
               </Button>
             ))}
+            <a href={`/api/v1/runs/${runId}/review-bundle`} download>
+              <Button size="small" type="primary" ghost>
+                下载复核包 (zip)
+              </Button>
+            </a>
             <a href={`/api/v1/runs/${runId}/report.json`} download>
               <Button size="small">下载 JSON</Button>
             </a>

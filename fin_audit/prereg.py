@@ -29,6 +29,9 @@ REQUIRED_FILES = ("trading_calendar.csv", "asset_meta.csv",
 NONALIGNED = "error"                    # 非交易日对齐：默认响亮，不静默吞
 DISPOSITION_DEFAULT = "记例外不改协议"   # 规则本身（非数据），不属 D1 回传字段
 UNKNOWN = "UNKNOWN"                     # env_commit_hash 读不到时的唯一合法取值
+# round-30（用户复核裁定）：退市嫌疑判据改为"相对日历末端的间隔 > k 个交易日"——
+# 旧判据"末 bar = N-1 即嫌疑"把"并集日历里别的资产多交易日"误报成退市线索。
+DELIST_SUSPECT_GAP_DAYS = 5
 
 
 @dataclass(frozen=True)
@@ -41,6 +44,7 @@ class Prereg:
     required_returns_columns: tuple[str, ...] = REQUIRED_RETURNS_COLUMNS
     required_files: tuple[str, ...] = REQUIRED_FILES
     disposition_default: str = DISPOSITION_DEFAULT
+    delist_suspect_gap_days: int = DELIST_SUSPECT_GAP_DAYS
     note: str = (
         "预注册阈值 COVERAGE_BASIS='declared_window'：退市股提前终止、次新股中途上市"
         "都是合法短生命周期，用全局日历做分母会把它们误判为低覆盖；"
