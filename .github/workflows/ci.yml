@@ -34,7 +34,7 @@ jobs:
       - name: CLI smoke (verify pipeline)
         run: |
           fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out ./ci_out
-          python -c "import json; r=json.load(open('ci_out/report.json')); assert r['gates']['F']=='NOT_OPEN' and r['gates']['D']=='BLOCKED'"
+          python -c "import json; r=json.load(open('ci_out/report.json')); assert r['gates']['F']=='PASS' and r['gates']['D']=='BLOCKED'"
       - name: E2E (Playwright, smoke)
         # round-27 修复史（CI #47/#48/#50/#51/#52，详见 STATUS）：e2e 必须在
         # setup-python + 依赖安装**之后**（此前插在 build 与 setup-python 之间，
