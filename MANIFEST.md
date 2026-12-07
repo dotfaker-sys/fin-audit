@@ -10,7 +10,7 @@
 清单条目     346   (+ 本 MANIFEST = 包内 347)
 唯一内容     342
 同源组       3
-清单总字节   14,410,260
+清单总字节   14,411,358
 ```
 
 ## 逐文件清单
@@ -19,7 +19,7 @@
 |---|---:|---:|---|---|---|
 | `.dockerignore` | 739 | 40 | `c3df48037d910aa2` | 总览/包根 | — |
 | `.gitattributes` | 85 | 6 | `6480b7f765461794` | ⑧ 发布治理 | — |
-| `.github/workflows/ci.yml` | 2231 | 50 | `455b240fabd4a2b5` | 总览/包根 | — |
+| `.github/workflows/ci.yml` | 2078 | 46 | `2e4f782787835dc7` | 总览/包根 | — |
 | `.gitignore` | 688 | 50 | `7ad496d391869a75` | ⑧ 发布治理 | — |
 | `.ruff_cache/.gitignore` | 35 | 2 | `9e3a60f1e6ec4ae6` | 总览/包根 | — |
 | `.ruff_cache/0.17.6/10536823304853079820` | 972 | 2 | `bc87ce650ade7998` | 总览/包根 | — |
@@ -42,16 +42,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_8.md` | 100240 | 832 | `6a4c1782e9835340` | ② 覆盖度审计 | — |
@@ -305,7 +305,7 @@
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9698 | 118 | `5a93e97b3777b44c` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `7b75ac8103645eb4` | ⑧ 发布治理 | — |
-| `STATUS.md` | 50675 | 98 | `ae60d363728274a4` | 总览/包根 | — |
+| `STATUS.md` | 50781 | 98 | `a717a0cc63a28161` | 总览/包根 | — |
 | `tests/conftest.py` | 1808 | 42 | `9b0090802367c7f6` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/fixtures/fqkline_sample.json` | 434 | 16 | `c41ab32429457a8d` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -339,7 +339,7 @@
 | `web/index.html` | 306 | 12 | `008217a21b0af479` | 总览/包根 | — |
 | `web/package-lock.json` | 299152 | 8347 | `0dcbfb5590d2bdee` | 总览/包根 | — |
 | `web/package.json` | 1412 | 53 | `0871719d48592adc` | 总览/包根 | — |
-| `web/playwright.config.ts` | 477 | 14 | `cfc330da0bdd1e41` | 总览/包根 | — |
+| `web/playwright.config.ts` | 1622 | 42 | `63fc2741601f1839` | 总览/包根 | — |
 | `web/postcss.config.js` | 81 | 6 | `e32657baf631d7c5` | 总览/包根 | — |
 | `web/src/__tests__/ui.test.tsx` | 2364 | 55 | `5631a4c726ebbc29` | 总览/包根 | — |
 | `web/src/api/client.ts` | 6355 | 227 | `b0a04b980fb2f4fe` | 总览/包根 | — |
@@ -368,16 +368,16 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G004** · `ed529148e942ec12` · 3 个路径
+**G001** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G005** · `f7a2a23f2937ffd0` · 2 个路径
+**G002** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G006** · `661967c01a05f851` · 2 个路径
+**G003** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
@@ -385,7 +385,7 @@
 
 - `.dockerignore` — `c3df48037d910aa2c4d5dc849502f666d9929a63935e023d96345c57db196d02`
 - `.gitattributes` — `6480b7f765461794953744128327996df82757967aed15eb2861974d5619410f`
-- `.github/workflows/ci.yml` — `455b240fabd4a2b57e490f7b4303f3e1be4fa20efd2b6eabeeaaeb3f02845b83`
+- `.github/workflows/ci.yml` — `2e4f782787835dc785487111ba0f66972238d5ce22ef62738c78b61536b14c5f`
 - `.gitignore` — `7ad496d391869a75f14cc42aff0c4fa0c19cf846c0c3e7680f4e5da418a821e8`
 - `.ruff_cache/.gitignore` — `9e3a60f1e6ec4ae60215c11d54b171392745ec25e9dded433d5bd921363af316`
 - `.ruff_cache/0.17.6/10536823304853079820` — `bc87ce650ade7998e5033eb8adf5cc2fe9d33dc8919857f74c7bbedd6aedfadd`
@@ -671,7 +671,7 @@
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5a93e97b3777b44c8fa3a60aad4c8ee0367dc2c6d8ceb9e85c92b016e2cec67e`
 - `SECURITY.md` — `7b75ac8103645eb4b34e3dfa79c368624f631a254f128d6e83854bd1a9675b17`
-- `STATUS.md` — `ae60d363728274a4d6cf966b75fc6193299e5dfcd21a99f3fa50cbfd0bb959a7`
+- `STATUS.md` — `a717a0cc63a2816100dc5ae12a55f30395c34aebf1a47ad1dc4ebe22d8d6cc56`
 - `tests/conftest.py` — `9b0090802367c7f6ebda0ff04034b02118d477185e43b59e5ceebf60b0770ac2`
 - `tests/fixtures/fqkline_sample.json` — `c41ab32429457a8d87e6c8f98e4d27b5f2acdd0454c6c0680008e0ddd514408e`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
@@ -705,7 +705,7 @@
 - `web/index.html` — `008217a21b0af479405f234635fa705b60534932687c2dd3bb448fa64bd01b6e`
 - `web/package-lock.json` — `0dcbfb5590d2bdee3347f87d84f51f3dacbd73235d91cd3f718bb011ab3ef0ea`
 - `web/package.json` — `0871719d48592adc74c0c25039b92ea3447977593620f26d5170135b5c3ae21d`
-- `web/playwright.config.ts` — `cfc330da0bdd1e41a38fc0ae65c2eae84e2467e2e8d7924a3e64d29914c4f5d8`
+- `web/playwright.config.ts` — `63fc2741601f183952d17445902137157e3b56fa9e20d27754a24cfa195feca4`
 - `web/postcss.config.js` — `e32657baf631d7c5f4dc67b4b2ee0ec8e7d5b3c41860e09cddce7c0377cd80bc`
 - `web/src/__tests__/ui.test.tsx` — `5631a4c726ebbc298002e8969cd1d84ed5708652de7a0d750950c439c65373b7`
 - `web/src/api/client.ts` — `b0a04b980fb2f4fe2db7c39cbdceb14eb265437ef6e715b41aa472d6dae47aa2`

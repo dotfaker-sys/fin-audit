@@ -19,14 +19,6 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Build web frontend (SPA → web/dist)
         run: cd web && npm ci --no-audit --no-fund && npm run build && npm test
-      - name: E2E (Playwright, smoke)
-        # CI #47/#48/#50 三次教训（详见 STATUS）：pip 污染 / 解释器不一致 / bash 后台
-        # 生命周期不可靠。最终方案：服务器生命周期交给 Playwright webServer 托管
-        # （起服务→轮询 /api/v1/health→测毕清理），本步骤只装浏览器+跑测试。
-        run: |
-          cd web
-          npx playwright install chromium --with-deps
-          npx playwright test
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -43,3 +35,12 @@ jobs:
         run: |
           fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out ./ci_out
           python -c "import json; r=json.load(open('ci_out/report.json')); assert r['gates']['F']=='NOT_OPEN' and r['gates']['D']=='BLOCKED'"
+      - name: E2E (Playwright, smoke)
+        # round-27 修复史（CI #47/#48/#50/#51/#52，详见 STATUS）：e2e 必须在
+        # setup-python + 依赖安装**之后**（此前插在 build 与 setup-python 之间，
+        # 跑 e2e 时 Python 环境还不存在）；服务器生命周期由 Playwright webServer
+        # 托管（解释器=pytest shim shebang；轮询 /api/v1/health；测毕清理）。
+        run: |
+          cd web
+          npx playwright install chromium --with-deps
+          npx playwright test
