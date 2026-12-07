@@ -122,10 +122,13 @@ export const api = {
   runCount: () => req<{ total: number }>("/runs/count"),
   run: (id: string) => req<Report>(`/runs/${id}`),
   returns: (id: string) => req<{ assets: AssetReturns[]; rows: number }>(`/runs/${id}/returns`),
-  ingest: async (file: File, evalLag: number) => {
+  ingest: async (file: File, evalLag: number, prereg?: { strategy_name?: string; n_naive?: number; benchmark?: string }) => {
     const fd = new FormData();
     fd.append("file", file);
     fd.append("eval_lag", String(evalLag));
+    if (prereg?.strategy_name) fd.append("strategy_name", prereg.strategy_name);
+    if (prereg?.n_naive) fd.append("n_naive", String(prereg.n_naive));
+    if (prereg?.benchmark) fd.append("benchmark", prereg.benchmark);
     const res = await fetch(`${BASE}/ingest`, { method: "POST", headers: headers(), body: fd });
     if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
     return res.json() as Promise<IngestPreview>;

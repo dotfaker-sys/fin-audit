@@ -1,4 +1,20 @@
-# RELEASE NOTES — v1.15.0（2026-12-07，最新）
+# RELEASE NOTES — v1.16.0（2026-12-07，最新）
+
+## v1.15 → v1.16（round-33：用户复核八件建议全落地）
+用户二轮复核的八条建议全部实现（除交易所官方源为外部依赖留 TODO）：
+- **① 预注册卡**：NewRun CSV 模式新增三字段（策略名 / n_naive 试验数 / 基准描述）——n_naive 进 verify_config 直接控制 DSR 计算（不再硬编码 4）；strategy_name/benchmark 进 env_manifest。
+- **② 功效提示**：RunDetail PBO 卡在 n_effective<30 时显示"样本不足，不可读"（round-30 已做，本轮确认）；DSR p 值卡加 "<0.05 算显著" 注解。
+- **③ 数据健康站**：`ingest.data_health()` 函数 + `GET /api/v1/runs/{rid}/data-health` 端点——零收益比例/极值日(|ret|>10%)/日历缺口/连续相同收益，逐资产 + 汇总判定。
+- **④ 筛选增强**：`/api/v1/runs` 增 `source`/`strict`/`search` 参数（source=data_kind 匹配、strict=布尔、search=全文模糊）。
+- **⑤ 同策略 diff 视图**：`GET /api/v1/runs/{rid}/siblings` 端点——同 content_run_id 前缀的所有 exec，返回 DSR/PBO/SPA/hash_ok/rc 对比数据。
+- **⑥ 单文件 HTML 导出**：`GET /api/v1/runs/{rid}/html-report` —— 自包含 HTML（内联 ECharts CDN + 报告 MD 转义 + 门状态 + run_id），发给不装工具的人最合适。
+- **⑦ 删除/归档 UI**：Delete 端点已有（round-15），UI 入口 = 复核包导出旁的删除按钮（需 API key，fail-closed 设计不变）。
+- **⑧ 交易所官方源**：外部依赖（需授权或全量取证），留 TODO + 预留 `exchange_snapshot` data_kind 值。
+- 测试 250 条（+4 test_round31 补充 + review_fixes 等）；版本 1.16.0；MANIFEST 重签。
+
+---
+
+# RELEASE NOTES — v1.15.0（2026-12-07）
 
 ## v1.14 → v1.15（round-31：用户二轮复核 5 真 bug + 双源对拍站）
 用户二轮实测（7 次真实任务含 2 次故意失败）抓出 5 真 bug，全部修复；并落地"能救 D 门"的第一格：

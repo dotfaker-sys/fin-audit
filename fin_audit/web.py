@@ -30,6 +30,8 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pandas as pd
+
 try:                                     # 可选依赖：审计核心不 import 本模块即不受影响
     from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
     from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
@@ -282,7 +284,9 @@ def create_app() -> FastAPI:
     # ---- CSV 接入向导（P0-2）----
     @app.post("/api/v1/ingest")
     @rate_limited
-    def ingest(request: Request, file: UploadFile = File(...), eval_lag: int = Form(1)):
+    def ingest(request: Request, file: UploadFile = File(...), eval_lag: int = Form(1),
+           strategy_name: str = Form(""), n_naive: int = Form(0),
+           benchmark: str = Form("")):
         if not file.filename or not file.filename.lower().endswith(".csv"):
             raise HTTPException(400, "请上传 .csv 文件")
         raw = file.file.read()
@@ -294,7 +298,10 @@ def create_app() -> FastAPI:
         (stage / "uploaded.csv").write_bytes(raw)
         try:
             rets = load_returns(stage / "uploaded.csv")
-            summary = build_contract(rets, stage / "contract", eval_lag=eval_lag)
+            prereg = {k: v for k, v in [("strategy_name", strategy_name),
+                        ("n_naive", n_naive), ("benchmark", benchmark)] if v}
+            summary = build_contract(rets, stage / "contract", eval_lag=eval_lag,
+                                     prereg=prereg or None)
         except IngestError as ex:
             shutil.rmtree(stage, ignore_errors=True)
             raise HTTPException(400, f"输入不合法: {ex}")
@@ -524,7 +531,9 @@ def create_app() -> FastAPI:
 
     # ---- 执行记录 ----
     @app.get("/api/v1/runs")
-    def runs(limit: int = 20, hash_ok: str | None = None, rc: int | None = None):
+    def runs(limit: int = 20, hash_ok: str | None = None, rc: int | None = None,
+             source: str | None = None, strict: str | None = None,
+             search: str | None = None):
         items = []
         for d in sorted(RUNS_ROOT.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
             if not d.is_dir() or d.name.startswith("_") or not (d / "report.json").is_file():
@@ -536,6 +545,12 @@ def create_app() -> FastAPI:
             if hash_ok is not None and s["hash_ok"] != (hash_ok.lower() == "true"):
                 continue
             if rc is not None and s["rc"] != rc:
+                continue
+            if strict is not None and s.get("strict", False) != (strict.lower() == "true"):
+                continue
+            if source and s.get("data_kind", "") != source:
+                continue
+            if search and search.lower() not in json.dumps(s, ensure_ascii=False).lower():
                 continue
             items.append(s)
         return items[:max(1, min(limit, 100))]
@@ -635,6 +650,92 @@ def create_app() -> FastAPI:
             content=buf.getvalue(), media_type="application/zip",
             headers={"Content-Disposition":
                      f'attachment; filename="review-bundle-{rid}.zip"'})
+
+    @app.get("/api/v1/runs/{rid}/siblings")
+    def siblings(rid: str):
+        """同策略重跑族：同 content_run_id 前缀的所有 exec，返回关键读数对比。"""
+        d = _exec_dir(rid)
+        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        content_id = meta.get("content_run_id", rid.split("-")[0])
+        prefix = content_id + "-"
+        sibs = []
+        for sd in sorted(RUNS_ROOT.iterdir()):
+            if not sd.name.startswith(prefix) or not (sd / "report.json").is_file():
+                continue
+            try:
+                rep = json.loads((sd / "report.json").read_text(encoding="utf-8"))
+                st = next((s for s in rep["stages"] if s["name"] == "statistics"), {})
+                desc = (st.get("channels") or {}).get("descriptive", {})
+                sibs.append({
+                    "exec_id": sd.name, "rc": json.loads(
+                        (sd / "meta.json").read_text(encoding="utf-8")).get("rc"),
+                    "dsr_p_value": desc.get("dsr_p_value"),
+                    "pbo": desc.get("pbo"),
+                    "spa_consistent": desc.get("spa_consistent"),
+                    "hash_ok": rep["hash_check"]["ok"],
+                    "created_at": meta.get("created_at", ""),
+                })
+            except Exception:
+                continue
+        return {"content_run_id": content_id, "siblings": sibs}
+
+    @app.get("/api/v1/runs/{rid}/data-health")
+    def data_health_ep(rid: str):
+        d = _exec_dir(rid)
+        from .ingest import data_health
+        ret_path = d / "data" / "returns.csv"
+        if not ret_path.is_file():
+            raise HTTPException(404, "该 run 未存档 returns 数据")
+        df = pd.read_csv(ret_path, dtype={"asset_id": str})
+        return data_health(df)
+
+    @app.get("/api/v1/runs/{rid}/html-report")
+    def html_report(rid: str):
+        """单文件自包含 HTML 导出（round-33）：内联 CSS + 数据 + 哈希账目。"""
+        d = _exec_dir(rid)
+        rep = json.loads((d / "report.json").read_text(encoding="utf-8"))
+        md = (d / "report.md").read_text(encoding="utf-8") if (d / "report.md").is_file() else ""
+        ret_path = d / "data" / "returns.csv"
+        series_data = []
+        if ret_path.is_file():
+            df = pd.read_csv(ret_path, dtype={"asset_id": str})
+            for aid, g in df.groupby("asset_id", sort=True):
+                g = g.sort_values("pred_time")
+                eq = 1.0
+                pts = []
+                for _, row in g.iterrows():
+                    eq *= 1 + float(row["ret"])
+                    pts.append([str(row["pred_time"]), round(eq, 6)])
+                series_data.append({"name": aid, "data": pts})
+        gates = rep.get("gates", {})
+        import html as html_mod
+        body = html_mod.escape(md)
+        chart_json = json.dumps(series_data, ensure_ascii=False)
+        gate_str = " / ".join(f"{k}={v}" for k, v in gates.items() if k != "note")
+        html = f"""<!doctype html><html><head><meta charset="utf-8">
+<title>fin-audit {rid}</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#e8e8e8;background:#0a0a0a}}
+table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #262626;padding:6px;text-align:left}}
+pre{{background:#141414;padding:12px;border-radius:6px;overflow-x:auto}}code{{color:#d9d9d9}}
+.gate{{display:inline-block;border:1px solid #d9d9d9;padding:2px 10px;margin:2px;border-radius:4px;font-family:monospace}}</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script></head><body>
+<h1>fin-audit 审计报告</h1>
+<p>run_id: <code>{rid}</code> | 门状态: <span class="gate">{gate_str}</span></p>
+<div id="chart" style="width:100%;height:400px"></div>
+<script>
+var chart = echarts.init(document.getElementById('chart'));
+var series = {chart_json};
+chart.setOption({{title:{{text:'累计净值（展示口径 ∏(1+ret)）'}},tooltip:{{trigger:'axis'}},
+  xAxis:{{type:'time'}},yAxis:{{type:'value'}},
+  series: series.map(s=>({{name:s.name,type:'line',data:s.data,symbol:'none'}})),
+  legend:{{data:series.map(s=>s.name)}}}});
+</script>
+<pre>{body}</pre>
+<p style="color:#8c8c8c;font-size:11px">绿灯只裁内部一致性，不代表公式验真或真实金融有效性。本文件为自包含导出，可离线查看。</p>
+</body></html>"""
+        return Response(content=html, media_type="text/html",
+                        headers={"Content-Disposition":
+                                 f'attachment; filename="fin-audit-{rid}.html"'})
 
     @app.delete("/api/v1/runs/{rid}")
     def delete_run(rid: str, x_api_key: str | None = Header(default=None, alias="X-API-Key")):

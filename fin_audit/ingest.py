@@ -115,10 +115,18 @@ def load_returns(path: str | Path) -> pd.DataFrame:
 def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
                    eval_lag: int = 1, calendar_csv: str | Path | None = None,
                    asset_meta_csv: str | Path | None = None,
-                   fixture_note: str = "ingest 生成：生命周期信息未提供") -> dict:
-    """从长表收益构建契约四件套 + verify_config.json；返回摘要。"""
+                   fixture_note: str = "ingest 生成：生命周期信息未提供",
+                   prereg: dict | None = None) -> dict:
+    """从长表收益构建契约四件套 + verify_config.json；返回摘要。
+
+    prereg（round-33 预注册卡）：可选 dict，键：
+      strategy_name: str     策略名称（进 env_manifest 与 report）
+      n_naive: int           试验数（覆盖默认 4；进 verify_config → DSR 计算）
+      benchmark: str         基准描述（进 env_manifest）
+    """
     if eval_lag < 1:
         raise IngestError("--eval-lag 必须 >= 1（eval_time 必须晚于 pred_time）")
+    prereg = prereg or {}
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -208,6 +216,15 @@ def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
     cfg = {"data_dir": str(out.resolve()), "alpha": 0.05, "reps": 500, "seed": 20261204,
            "t0": 20, "t1": 30, "e": 2, "evalues": [100.0, 1.0, 1.0, 1.0],
            "pbo_s": 4, "n_naive": 4, "cscv_rows": 20}
+    # round-33 预注册卡：用户填写的 n_naive 覆盖默认值；strategy_name/benchmark 进 manifest
+    if prereg.get("n_naive"):
+        try:
+            cfg["n_naive"] = max(2, int(prereg["n_naive"]))
+        except (TypeError, ValueError):
+            pass
+    manifest["prereg"] = {k: prereg[k] for k in ("strategy_name", "benchmark") if prereg.get(k)}
+    if manifest["prereg"].get("strategy_name"):
+        manifest["source_note"] += f" 策略={manifest['prereg']['strategy_name']}。"
     (out / "verify_config.json").write_text(
         json.dumps(cfg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -225,3 +242,41 @@ def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
                       f"--out <报告目录>"))
     _ = panel  # 读回成功即通过
     return summary
+
+
+def data_health(returns: pd.DataFrame) -> dict:
+    """数据健康体检（round-33）：涨跌停截断/停牌零收益/极值日/缺口。探针读数，非审计结论。"""
+    out = {"schema": "fin_audit_data_health/1", "per_asset": {}, "overall": {}}
+    all_rets = []
+    for aid, g in returns.groupby("asset_id", sort=True):
+        r = g["ret"].astype(float)
+        n = len(r)
+        zero_ct = int((r == 0).sum())
+        extreme = r[abs(r) > 0.10]
+        dates = pd.to_datetime(g["date"])
+        ddiff = dates.diff().dt.days.dropna()
+        gaps = int((ddiff > 5).sum())
+        same_run = int((r.diff().abs() < 1e-15).sum())
+        out["per_asset"][aid] = {
+            "n_obs": n,
+            "zero_return_ratio": round(zero_ct / n, 4) if n else 0,
+            "extreme_gt_10pct": int(len(extreme)),
+            "extreme_dates": [str(g.iloc[idx]["date"]) for idx in extreme.index[:5]],
+            "calendar_gaps_gt_5d": gaps,
+            "identical_consecutive": same_run,
+            "min_ret": round(float(r.min()), 6),
+            "max_ret": round(float(r.max()), 6),
+        }
+        all_rets.extend(r.tolist())
+    n_all = len(all_rets)
+    zero_all = sum(1 for x in all_rets if x == 0)
+    extreme_all = sum(1 for x in all_rets if abs(x) > 0.10)
+    out["overall"] = {
+        "total_obs": n_all,
+        "zero_return_pct": round(100 * zero_all / n_all, 2) if n_all else 0,
+        "extreme_gt_10pct_count": extreme_all,
+        "verdict": ("存在极值日或高比例零收益——DSR/PBO 读数可能被系统性压低，需在报告中声明"
+                    if extreme_all > 0 or (n_all and zero_all / n_all > 0.05)
+                    else "数据形态正常"),
+    }
+    return out

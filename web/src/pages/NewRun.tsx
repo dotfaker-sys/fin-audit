@@ -115,6 +115,11 @@ export default function NewRun() {
   const nav = useNavigate();
   const [mode, setMode] = useState<Mode>("csv");
 
+  // 预注册卡（round-33）
+  const [strategyName, setStrategyName] = useState("");
+  const [preregNaive, setPreregNaive] = useState<number | null>(null);
+  const [benchmark, setBenchmark] = useState("");
+
   // CSV 模式
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [evalLag, setEvalLag] = useState(1);
@@ -148,7 +153,7 @@ export default function NewRun() {
     setIngErr("");
     setPreview(null);
     try {
-      setPreview(await api.ingest(csvFile, evalLag));
+      setPreview(await api.ingest(csvFile, evalLag, { strategy_name: strategyName, n_naive: preregNaive ?? undefined, benchmark }));
     } catch (e) {
       setIngErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -306,6 +311,19 @@ export default function NewRun() {
               {busy && !preview ? "解析中…" : "识别数据并预览"}
             </Button>
           </Space>
+          {/* round-33 预注册卡 */}
+          <Card size="small" style={{ marginTop: 12, background: "#141414" }}
+                title={<Text type="secondary" style={{ fontSize: 11 }}>预注册卡（选填——统计学上最重要的一步：n_naive 是 DSR 公式的试验数）</Text>}>
+            <Space wrap>
+              <Input placeholder="策略名称" value={strategyName} onChange={(e) => setStrategyName(e.target.value)}
+                     style={{ width: 180 }} size="small" />
+              <InputNumber placeholder="试验数（默认 4）" min={2} max={1000}
+                           value={preregNaive} onChange={(v) => setPreregNaive(v)}
+                           style={{ width: 150 }} size="small" />
+              <Input placeholder="基准描述" value={benchmark} onChange={(e) => setBenchmark(e.target.value)}
+                     style={{ width: 180 }} size="small" />
+            </Space>
+          </Card>
           {ingErr && (
             <Alert
               type="error"
