@@ -10,7 +10,7 @@
 清单条目     346   (+ 本 MANIFEST = 包内 347)
 唯一内容     342
 同源组       3
-清单总字节   14,413,974
+清单总字节   14,414,597
 ```
 
 ## 逐文件清单
@@ -42,16 +42,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_8.md` | 100240 | 832 | `6a4c1782e9835340` | ② 覆盖度审计 | — |
@@ -334,7 +334,7 @@
 | `tools/build_manifest.py` | 5993 | 157 | `2df67aff297cdeec` | ⑧ 复算工具 | — |
 | `tools/demo_audit.py` | 3910 | 73 | `2a175d3c2d6bf30a` | ⑧ 复算工具 | — |
 | `web/.prettierrc.json` | 90 | 6 | `1ed88d3b99eced8d` | 总览/包根 | — |
-| `web/e2e/smoke.spec.ts` | 2405 | 45 | `de878e7de8530ef2` | 总览/包根 | — |
+| `web/e2e/smoke.spec.ts` | 2937 | 60 | `eb4624ffc7bb8100` | 总览/包根 | — |
 | `web/eslint.config.js` | 638 | 21 | `521150a4c95b396e` | 总览/包根 | — |
 | `web/index.html` | 306 | 12 | `008217a21b0af479` | 总览/包根 | — |
 | `web/package-lock.json` | 299152 | 8347 | `0dcbfb5590d2bdee` | 总览/包根 | — |
@@ -343,7 +343,7 @@
 | `web/postcss.config.js` | 81 | 6 | `e32657baf631d7c5` | 总览/包根 | — |
 | `web/src/__tests__/ui.test.tsx` | 2364 | 55 | `5631a4c726ebbc29` | 总览/包根 | — |
 | `web/src/api/client.ts` | 6355 | 227 | `b0a04b980fb2f4fe` | 总览/包根 | — |
-| `web/src/App.tsx` | 5806 | 165 | `458c57d288aac812` | 总览/包根 | — |
+| `web/src/App.tsx` | 5897 | 177 | `88fa943133228b03` | 总览/包根 | — |
 | `web/src/components/charts.tsx` | 5669 | 161 | `b94d45c50809e1c4` | 总览/包根 | — |
 | `web/src/components/echarts.tsx` | 1714 | 59 | `54c34bb0520f63db` | 总览/包根 | — |
 | `web/src/components/glossary.tsx` | 2141 | 49 | `99a2f5a750b7185b` | 总览/包根 | — |
@@ -368,16 +368,16 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G001** · `ed529148e942ec12` · 3 个路径
+**G004** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G002** · `f7a2a23f2937ffd0` · 2 个路径
+**G005** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G003** · `661967c01a05f851` · 2 个路径
+**G006** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
@@ -700,7 +700,7 @@
 - `tools/build_manifest.py` — `2df67aff297cdeecd317e5a7bff022874d53dd68cda6c1549baa4451705d70a3`
 - `tools/demo_audit.py` — `2a175d3c2d6bf30ae8bb31a43568c30b06b765becea87a275cbb0ca58674242a`
 - `web/.prettierrc.json` — `1ed88d3b99eced8dc3b6f58f26645466dd1ceaca6c5a9b818531c941ac28e55b`
-- `web/e2e/smoke.spec.ts` — `de878e7de8530ef2b8df4a6d6b7aaf088e164c778d7225afd67ec454c2a6be5d`
+- `web/e2e/smoke.spec.ts` — `eb4624ffc7bb81009ee0e5ede8c35ff6108f6357ab57ef4a713893500f6926db`
 - `web/eslint.config.js` — `521150a4c95b396ecd53095c5496ad29cf3ba561724556dd78d1664fdbe10f00`
 - `web/index.html` — `008217a21b0af479405f234635fa705b60534932687c2dd3bb448fa64bd01b6e`
 - `web/package-lock.json` — `0dcbfb5590d2bdee3347f87d84f51f3dacbd73235d91cd3f718bb011ab3ef0ea`
@@ -709,7 +709,7 @@
 - `web/postcss.config.js` — `e32657baf631d7c5f4dc67b4b2ee0ec8e7d5b3c41860e09cddce7c0377cd80bc`
 - `web/src/__tests__/ui.test.tsx` — `5631a4c726ebbc298002e8969cd1d84ed5708652de7a0d750950c439c65373b7`
 - `web/src/api/client.ts` — `b0a04b980fb2f4fe2db7c39cbdceb14eb265437ef6e715b41aa472d6dae47aa2`
-- `web/src/App.tsx` — `458c57d288aac8123d26fc7267edfe8cd9883aa5b394d83b697f5aedf9dbbf84`
+- `web/src/App.tsx` — `88fa943133228b0382900656850af284ccd30fce9647cf8b77ef7a32d3b738d9`
 - `web/src/components/charts.tsx` — `b94d45c50809e1c4007d0adb42a82ec4dfe0105ce37baffc97ee788616b4e063`
 - `web/src/components/echarts.tsx` — `54c34bb0520f63dbdefe54928cb0458465d75884c6711b9b80f06f7731428b26`
 - `web/src/components/glossary.tsx` — `99a2f5a750b7185ba1fa913f92b15e858e843b5f23d87bb522c4aae785c25975`

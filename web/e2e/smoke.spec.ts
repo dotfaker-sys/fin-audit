@@ -43,3 +43,18 @@ test("门徽章黑白语义在总览可见（F/D 白框、D1 虚线）", async (
   await expect(page.getByText(/BLOCKED/).first()).toBeVisible();
   await expect(page.getByText(/PENDING/).first()).toBeVisible();
 });
+
+test("侧栏导航：五项点击全部跳转（round-28 回归：Menu 曾未接路由）", async ({ page }) => {
+  await page.goto("/");
+  const cases: Array<[string, string]> = [
+    ["任务中心", "/jobs"],
+    ["证据中心", "/evidence"],
+    ["新建审计", "/new"],
+    ["运行记录", "/runs"],
+    ["总览", "/"],
+  ];
+  for (const [label, path] of cases) {
+    await page.locator(".ant-menu-item", { hasText: label }).click();
+    await expect(page).toHaveURL(new RegExp(path.replace(/\//g, "\\/") + "$"));
+  }
+});
