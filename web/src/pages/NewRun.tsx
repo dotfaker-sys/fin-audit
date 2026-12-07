@@ -127,13 +127,16 @@ export default function NewRun() {
   const [ingErr, setIngErr] = useState("");
 
   // 在线抓取模式（默认窗口=最近两年：抓取的起点永远是"最新可得数据"，不是演示用的老窗口）
+  // round-33 修复：toISOString() 返回 UTC——中国时区 UTC+8 差一天。改用本地日期格式。
+  const _fmt = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const [codes, setCodes] = useState("600519, 000002");
   const [beg, setBeg] = useState(() => {
     const d = new Date();
     d.setFullYear(d.getFullYear() - 2);
-    return d.toISOString().slice(0, 10);
+    return _fmt(d);
   });
-  const [end, setEnd] = useState(() => new Date().toISOString().slice(0, 10));
+  const [end, setEnd] = useState(() => _fmt(new Date()));
   const [adj, setAdj] = useState("qfq");
   const [srcSel, setSrcSel] = useState("auto");
   const [crossSel, setCrossSel] = useState("none");
