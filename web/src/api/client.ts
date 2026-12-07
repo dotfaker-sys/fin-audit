@@ -69,25 +69,43 @@ export interface PreviewSeries {
 }
 
 export interface IngestPreview {
-  staging_id: string; assets: number; rows: number; calendar_days: number;
-  eval_lag: number; dropped_tail_bars: number; calendar_source: string;
-  meta_source: string; warnings: string[]; preview_series?: PreviewSeries;
+  staging_id: string;
+  assets: number;
+  rows: number;
+  calendar_days: number;
+  eval_lag: number;
+  dropped_tail_bars: number;
+  calendar_source: string;
+  meta_source: string;
+  warnings: string[];
+  preview_series?: PreviewSeries;
 }
 
 export interface FetchPreview extends IngestPreview {
-  source: string; adjust_method: string; window: [string, string];
-  source_id: string; failover_errors: Record<string, string>;
-  codes: string[]; fetch_at_utc: string;
-  per_code: Array<{ symbol: string; rows: number; date_range: [string, string]; response_bytes_sha256: string }>;
+  source: string;
+  adjust_method: string;
+  window: [string, string];
+  source_id: string;
+  failover_errors: Record<string, string>;
+  codes: string[];
+  fetch_at_utc: string;
+  per_code: Array<{
+    symbol: string;
+    rows: number;
+    date_range: [string, string];
+    response_bytes_sha256: string;
+  }>;
 }
 
 export const api = {
-  health: () => req<{ service: string; version: string; gates: Record<string, string>; disclaimer: string }>("/health"),
+  health: () =>
+    req<{ service: string; version: string; gates: Record<string, string>; disclaimer: string }>(
+      "/health",
+    ),
   runs: () => req<RunSummary[]>("/runs"),
   runCount: () => req<{ total: number }>("/runs/count"),
   run: (id: string) => req<Report>(`/runs/${id}`),
-  returns: (id: string) =>
-    req<{ assets: AssetReturns[]; rows: number }>(`/runs/${id}/returns`),
+  returns: (id: string) => req<{ assets: AssetReturns[]; rows: number }>(`/runs/${id}/returns`),
   ingest: async (file: File, evalLag: number) => {
     const fd = new FormData();
     fd.append("file", file);
@@ -96,7 +114,14 @@ export const api = {
     if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
     return res.json() as Promise<IngestPreview>;
   },
-  fetchOnline: async (symbols: string, beg: string, end: string, adj: string, evalLag: number, source: string = "auto") => {
+  fetchOnline: async (
+    symbols: string,
+    beg: string,
+    end: string,
+    adj: string,
+    evalLag: number,
+    source: string = "auto",
+  ) => {
     const fd = new FormData();
     fd.append("symbols", symbols);
     fd.append("beg", beg);
@@ -111,38 +136,75 @@ export const api = {
   startJobFixture: (strict: boolean) =>
     req<{ job_id: string }>("/jobs", {
       method: "POST",
-      body: (() => { const fd = new FormData(); fd.append("source", "fixture"); fd.append("strict", String(strict)); return fd; })(),
+      body: (() => {
+        const fd = new FormData();
+        fd.append("source", "fixture");
+        fd.append("strict", String(strict));
+        return fd;
+      })(),
     }),
   startJobStaging: (stagingId: string, strict: boolean) =>
     req<{ job_id: string }>("/jobs", {
       method: "POST",
-      body: (() => { const fd = new FormData(); fd.append("source", "staging"); fd.append("sid", stagingId); fd.append("strict", String(strict)); return fd; })(),
+      body: (() => {
+        const fd = new FormData();
+        fd.append("source", "staging");
+        fd.append("sid", stagingId);
+        fd.append("strict", String(strict));
+        return fd;
+      })(),
     }),
   startJobUpload: (config: File, data: File, strict: boolean) =>
     req<{ job_id: string }>("/jobs", {
       method: "POST",
-      body: (() => { const fd = new FormData(); fd.append("source", "upload"); fd.append("config", config); fd.append("data", data); fd.append("strict", String(strict)); return fd; })(),
+      body: (() => {
+        const fd = new FormData();
+        fd.append("source", "upload");
+        fd.append("config", config);
+        fd.append("data", data);
+        fd.append("strict", String(strict));
+        return fd;
+      })(),
     }),
-  jobs: () => req<Array<{ job_id: string; state: string; created_at: string; label?: string; exec_id?: string; rc?: number; error?: string; current_stage?: string }>>("/jobs"),
-  job: (id: string) => req<{
-    job_id: string; state: "running" | "done" | "error"; created_at: string; label?: string;
-    stages?: Record<string, string>; current_stage?: string; error?: string;
-    exec_id?: string; rc?: number; gates?: Report["gates"]; hash_check?: Report["hash_check"];
-  }>(`/jobs/${id}`),
+  jobs: () =>
+    req<
+      Array<{
+        job_id: string;
+        state: string;
+        created_at: string;
+        label?: string;
+        exec_id?: string;
+        rc?: number;
+        error?: string;
+        current_stage?: string;
+      }>
+    >("/jobs"),
+  job: (id: string) =>
+    req<{
+      job_id: string;
+      state: "running" | "done" | "error";
+      created_at: string;
+      label?: string;
+      stages?: Record<string, string>;
+      current_stage?: string;
+      error?: string;
+      exec_id?: string;
+      rc?: number;
+      gates?: Report["gates"];
+      hash_check?: Report["hash_check"];
+    }>(`/jobs/${id}`),
   reportMd: async (id: string) => {
     const res = await fetch(`${BASE}/runs/${id}/report.md`, { headers: headers() });
     if (!res.ok) throw new Error(await res.text());
     return res.text();
   },
   hashes: (id: string) =>
-    req<{ hashes: Report["hashes"]; hash_check: Report["hash_check"] }>(
-      `/runs/${id}/hashes`
-    ),
+    req<{ hashes: Report["hashes"]; hash_check: Report["hash_check"] }>(`/runs/${id}/hashes`),
   recompute: (id: string) =>
-    req<{ hash_check: Report["hash_check"]; note: string }>(
-      `/runs/${id}/recompute-hashes`,
-      { method: "POST", headers: headers() }
-    ),
+    req<{ hash_check: Report["hash_check"]; note: string }>(`/runs/${id}/recompute-hashes`, {
+      method: "POST",
+      headers: headers(),
+    }),
   verify: async (config: File, data: File, strict: boolean) => {
     const fd = new FormData();
     fd.append("config", config);

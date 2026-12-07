@@ -41,6 +41,10 @@ web_jobs/
 web_runs/
 web_staging/
 
+# round-27: Playwright artifacts
+web/test-results/
+web/playwright-report/
+
 # verify/demo runtime outputs
 03_EXPERIMENTS/d_gate/verify_out_*/
 fa_out_demo_*

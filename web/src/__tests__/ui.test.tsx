@@ -49,7 +49,7 @@ describe("equalWeightDaily（展示层等权序列）", () => {
       { asset_id: "B", dates: ["2020-01-03"], rets: [0.2] },
     ] as AssetReturns[]);
     expect(out).toHaveLength(2);
-    expect(out[0]).toEqual({ date: "2020-01-02", ret: 0.1 });   // 只有 A
-    expect(out[1]).toEqual({ date: "2020-01-03", ret: 0.05 });  // (−0.1+0.2)/2
+    expect(out[0]).toEqual({ date: "2020-01-02", ret: 0.1 }); // 只有 A
+    expect(out[1]).toEqual({ date: "2020-01-03", ret: 0.05 }); // (−0.1+0.2)/2
   });
 });

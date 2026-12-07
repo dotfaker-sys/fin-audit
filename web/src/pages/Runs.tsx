@@ -12,7 +12,7 @@ export default function Runs() {
   if (rc !== "") q.set("rc", rc);
   const { data: runs, isLoading } = useQuery({
     queryKey: ["runs", hashOk, rc],
-    queryFn: () => api.runs(),   // 列表全取后前端过滤亦可；此处用后端过滤参数
+    queryFn: () => api.runs(), // 列表全取后前端过滤亦可；此处用后端过滤参数
     select: (rows) => {
       let out = rows;
       if (hashOk) out = out.filter((r) => String(r.hash_ok) === hashOk);
@@ -23,69 +23,90 @@ export default function Runs() {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold">Runs</h1>
-      <Panel title="审计历史（密集网格 · 筛选）" right={
-        <div className="flex gap-2 text-xs">
-          <select value={hashOk} onChange={(e) => setHashOk(e.target.value)}
-                  className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-300">
-            <option value="">hash 全部</option>
-            <option value="true">ok</option>
-            <option value="false">mismatch</option>
-          </select>
-          <select value={rc} onChange={(e) => setRc(e.target.value)}
-                  className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-300">
-            <option value="">rc 全部</option>
-            <option value="0">0</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-          </select>
-        </div>
-      }>
+      <Panel
+        title="审计历史（密集网格 · 筛选）"
+        right={
+          <div className="flex gap-2 text-xs">
+            <select
+              value={hashOk}
+              onChange={(e) => setHashOk(e.target.value)}
+              className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-300"
+            >
+              <option value="">hash 全部</option>
+              <option value="true">ok</option>
+              <option value="false">mismatch</option>
+            </select>
+            <select
+              value={rc}
+              onChange={(e) => setRc(e.target.value)}
+              className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-300"
+            >
+              <option value="">rc 全部</option>
+              <option value="0">0</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+        }
+      >
         {isLoading && <div className="text-sm text-gray-500">Loading…</div>}
         {runs && runs.length === 0 && <div className="text-sm text-gray-500">无匹配记录。</div>}
         {runs && runs.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-xs">
-            <thead className="text-gray-500">
-              <tr>
-                <th className="pb-2 text-left">run_id</th>
-                <th className="pb-2 text-left">时间</th>
-                <th className="pb-2 text-left">数据</th>
-                <th className="pb-2 text-left">F / D / D1</th>
-                <th className="pb-2 text-left">verdict</th>
-                <th className="pb-2 text-right">站</th>
-                <th className="pb-2 text-right">hash</th>
-                <th className="pb-2 text-right">rc</th>
-                <th className="pb-2 text-right">strict</th>
-              </tr>
-            </thead>
-            <tbody className="font-mono tabular-nums">
-              {runs.map((r) => (
-                <tr key={r.run_id} className="border-t border-gray-800/70 hover:bg-gray-900/40">
-                  <td className="py-1.5">
-                    <Link to={`/runs/${r.run_id}`} className="text-gray-200 hover:underline">{r.run_id}</Link>
-                  </td>
-                  <td className="py-1.5 text-gray-400">{r.created_at.replace("T", " ")}</td>
-                  <td className="py-1.5 text-gray-400">{r.data_kind}</td>
-                  <td className="py-1.5">
-                    <span className="text-red-300">{r.gates.F}</span>
-                    <span className="mx-1 text-gray-600">/</span>
-                    <span className="text-red-300">{r.gates.D}</span>
-                    <span className="mx-1 text-gray-600">/</span>
-                    <span className="text-gray-500">{r.gates.D1}</span>
-                  </td>
-                  <td className="max-w-[280px] truncate py-1.5 text-gray-500" title={r.verdict}>{r.verdict}</td>
-                  <td className={`py-1.5 text-right ${r.stages_pass === r.stages_total ? "text-gray-200" : "text-gray-500"}`}>
-                    {r.stages_pass}/{r.stages_total}
-                  </td>
-                  <td className={`py-1.5 text-right ${r.hash_ok ? "text-gray-200" : "text-white"}`}>
-                    {r.hash_ok ? "ok" : "MISMATCH"}·{r.hash_checked}
-                  </td>
-                  <td className={`py-1.5 text-right ${r.rc === 0 ? "text-gray-200" : "text-white"}`}>{r.rc}</td>
-                  <td className="py-1.5 text-right text-gray-500">{r.strict ? "ON" : "off"}</td>
+              <thead className="text-gray-500">
+                <tr>
+                  <th className="pb-2 text-left">run_id</th>
+                  <th className="pb-2 text-left">时间</th>
+                  <th className="pb-2 text-left">数据</th>
+                  <th className="pb-2 text-left">F / D / D1</th>
+                  <th className="pb-2 text-left">verdict</th>
+                  <th className="pb-2 text-right">站</th>
+                  <th className="pb-2 text-right">hash</th>
+                  <th className="pb-2 text-right">rc</th>
+                  <th className="pb-2 text-right">strict</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="font-mono tabular-nums">
+                {runs.map((r) => (
+                  <tr key={r.run_id} className="border-t border-gray-800/70 hover:bg-gray-900/40">
+                    <td className="py-1.5">
+                      <Link to={`/runs/${r.run_id}`} className="text-gray-200 hover:underline">
+                        {r.run_id}
+                      </Link>
+                    </td>
+                    <td className="py-1.5 text-gray-400">{r.created_at.replace("T", " ")}</td>
+                    <td className="py-1.5 text-gray-400">{r.data_kind}</td>
+                    <td className="py-1.5">
+                      <span className="text-red-300">{r.gates.F}</span>
+                      <span className="mx-1 text-gray-600">/</span>
+                      <span className="text-red-300">{r.gates.D}</span>
+                      <span className="mx-1 text-gray-600">/</span>
+                      <span className="text-gray-500">{r.gates.D1}</span>
+                    </td>
+                    <td className="max-w-[280px] truncate py-1.5 text-gray-500" title={r.verdict}>
+                      {r.verdict}
+                    </td>
+                    <td
+                      className={`py-1.5 text-right ${r.stages_pass === r.stages_total ? "text-gray-200" : "text-gray-500"}`}
+                    >
+                      {r.stages_pass}/{r.stages_total}
+                    </td>
+                    <td
+                      className={`py-1.5 text-right ${r.hash_ok ? "text-gray-200" : "text-white"}`}
+                    >
+                      {r.hash_ok ? "ok" : "MISMATCH"}·{r.hash_checked}
+                    </td>
+                    <td
+                      className={`py-1.5 text-right ${r.rc === 0 ? "text-gray-200" : "text-white"}`}
+                    >
+                      {r.rc}
+                    </td>
+                    <td className="py-1.5 text-right text-gray-500">{r.strict ? "ON" : "off"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </Panel>

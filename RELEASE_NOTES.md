@@ -1,4 +1,15 @@
-# RELEASE NOTES — v1.12.0（2026-12-07，最新）
+# RELEASE NOTES — v1.13.0（2026-12-07，最新）
+
+## v1.12 → v1.13（round-27：收官清扫 + 两份裁定文件）
+- **Playwright e2e（Apache-2.0）落地**：4 条真实服务冒烟（总览五导航+免责声明 / 新建审计三模式+数据源声明 / 证据中心 / 门徽章黑白语义），`npx playwright test` 本地全过；CI 新增 e2e 步骤（装 chromium → 起 serve → 跑测试）。
+- **eslint（flat config）+ prettier 落地**：高信号子集；3 处非常规空白（全角空格 U+3000）修掉；eslint 0 错误；prettier 全量格式化后 build+vitest 仍绿。
+- **GPL 引擎裁定（用户批准）**：`03_ENGINEERING/GPL_ENGINE_RULING.md`——借思想不搬码；回测引擎路径=自研向量化+vectorbt（Apache-2.0）适配器，统一经轨迹契约进审计层；引入 GPL 代码行的 PR 拒收。
+- **门开启诚实文件**：`03_ENGINEERING/GATE_OPENING_HONESTY.md`——F/D 两扇门不是工程开关：F 需研究者逐符号对一手原文销案，D 需退市股真实数据取证+来源核实；工程已备好原料（管线/出生证/对账工具），**钥匙在研究者手里，不在代码里**。任何"程序自动开门"都是伪造，本仓库不存在该代码路径。
+- 测试 236 + e2e 4；版本 1.13.0；MANIFEST 重签。
+
+---
+
+# RELEASE NOTES — v1.12.0（2026-12-07）
 
 ## v1.11 → v1.12（round-25/26 合并收官：探针 + 压力 + 实验报告 + MLflow + 证据中心）
 用户令"你都做完"。收官两轮合并：

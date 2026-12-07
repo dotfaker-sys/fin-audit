@@ -19,6 +19,15 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Build web frontend (SPA → web/dist)
         run: cd web && npm ci --no-audit --no-fund && npm run build && npm test
+      - name: E2E (Playwright, smoke)
+        run: |
+          cd web
+          npx playwright install chromium --with-deps
+          cd ..
+          pip install -e ".[web]"
+          python -m fin_audit.cli serve --port 8300 &
+          sleep 6
+          cd web && npx playwright test
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}

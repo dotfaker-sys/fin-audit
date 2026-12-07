@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+
+/** e2e 冒烟（round-27）：真实服务上的用户路径——总览 / 新建审计 / 证据中心 / 导航。 */
+
+test("总览：侧栏五项 + 免责声明 + 页面渲染", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("fin-audit")).toBeVisible();
+  for (const item of ["总览", "运行记录", "任务中心", "证据中心", "新建审计"]) {
+    await expect(page.locator("aside").getByText(item)).toBeVisible();
+  }
+  await expect(page.getByText("绿灯只裁内部一致性").first()).toBeVisible();
+});
+
+test("新建审计：三模式 + 名词气泡 + 示例 CSV 入口", async ({ page }) => {
+  await page.goto("/new");
+  await expect(page.getByText("这是什么？")).toBeVisible();
+  await expect(page.getByText("① 我的收益 CSV（推荐）")).toBeVisible();
+  await expect(page.getByText("② 在线抓取（A股 · 腾讯源）")).toBeVisible();
+  await expect(page.getByText("③ 已有契约目录")).toBeVisible();
+  await expect(page.getByText("没有数据？下载示例 CSV 试试")).toBeVisible();
+  // 切到在线抓取：数据源选择与口径声明可见
+  await page.getByText("② 在线抓取（A股 · 腾讯源）").click();
+  await expect(page.getByText("数据源（拥堵时整单切换，不混源）")).toBeVisible();
+  await expect(page.getByText("前/后复权是数据商绑定的")).toBeVisible();
+});
+
+test("证据中心：选择器与复核者三件事文案", async ({ page }) => {
+  await page.goto("/evidence");
+  await expect(page.getByText("证据中心（复核者入口）")).toBeVisible();
+  await expect(page.getByText("账目对得上、门如实钉、来源可复验")).toBeVisible();
+});
+
+test("门徽章黑白语义在总览可见（F/D 白框、D1 虚线）", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/NOT_OPEN/).first()).toBeVisible();
+  await expect(page.getByText(/BLOCKED/).first()).toBeVisible();
+  await expect(page.getByText(/PENDING/).first()).toBeVisible();
+});
