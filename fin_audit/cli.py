@@ -189,14 +189,20 @@ def run_verify(config_path: str | Path, out_dir: str | Path,
     # 未声明资产）→ 阻断进报告：站 3 EXCEPTION（失败原因可观察）+ 后续
     # 统计/聚合站 SKIP + verdict 覆盖为阻断声明 + --strict 下 rc=4（A7）。
     # 不产出任何统计读数、不静默降级（用户裁定 D2-01 补充审查）。
+    # round-31（用户复核 bug2）：panel fixture 旗标改从 env_manifest 读取——
+    # 站 3/站 4 的 from_dir 此前硬编码 True，coverage[].fixture 与顶层打架。
+    _panel_fixture = True
+    _man3 = data_dir / "env_manifest.json"
+    if _man3.is_file():
+        _panel_fixture = bool(json.loads(_man3.read_text(encoding="utf-8")).get("fixture", False))
     pan, strict_blocked = None, None
     if strict:
         try:
-            pan = pn.Panel.from_dir(data_dir, fixture=True, strict=True)
+            pan = pn.Panel.from_dir(data_dir, fixture=_panel_fixture, strict=True)
         except (ValueError, FileNotFoundError) as ex:
             strict_blocked = dict(error=str(ex), kind=type(ex).__name__)
     else:
-        pan = pn.Panel.from_dir(data_dir, fixture=True, strict=False)
+        pan = pn.Panel.from_dir(data_dir, fixture=_panel_fixture, strict=False)
     if strict_blocked is not None:
         _emit("panel_split", "RUNNING")
         stages.append(_stage(

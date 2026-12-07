@@ -102,11 +102,11 @@ def test_auto_failover_to_sina(monkeypatch, tmp_path):
                 "response_key": "day"}
     monkeypatch.setattr(ft, "fetch_daily", tencent_fail)
     monkeypatch.setattr(fs, "fetch_daily", sina_ok)
-    got = src.resolve_source(["600519"], "2020-01-01", "2020-03-31", "raw",
+    got = src.resolve_source(["600519", "000002"], "2020-01-01", "2020-03-31", "raw",
                              tmp_path / "c", source="auto")
     assert got["source_id"] == "sina"
     assert "tencent" in got["failover_errors"]
-    assert got["staging_summary"]["assets"] == 1
+    assert got["staging_summary"]["assets"] == 2
 
 
 def _synth_qfq(sym: str, n_days: int = 46, beg: str = "2020-01-01") -> bytes:
@@ -134,7 +134,7 @@ def test_auto_qfq_uses_tencent_only(monkeypatch, tmp_path):
         return {"sym": sym, "raw": raw, "url": "mock", "rows": ft.parse_fqkline(raw, sym, "qfq"),
                 "response_key": "qfqday"}
     monkeypatch.setattr(ft, "fetch_daily", tencent_ok)
-    got = src.resolve_source(["600519"], "2020-01-01", "2020-03-31", "qfq",
+    got = src.resolve_source(["600519", "000002"], "2020-01-01", "2020-03-31", "qfq",
                              tmp_path / "c", source="auto")
     assert got["source_id"] == "tencent"
     assert called.get("tencent") is True

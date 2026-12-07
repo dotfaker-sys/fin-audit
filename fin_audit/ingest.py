@@ -36,7 +36,7 @@ from pathlib import Path
 
 import pandas as pd
 
-DATE_ALIASES = ("date", "日期", "trade_date", "日期", "bar_date")
+DATE_ALIASES = ("date", "日期", "trade_date", "bar_date")
 ASSET_ALIASES = ("asset_id", "asset", "symbol", "ticker", "asset", "code")
 RET_ALIASES = ("ret", "return", "returns", "收益", "ret")
 DECLARED_FIELDS = {"eval_time.unit": "business_day", "interval": "closed",
@@ -88,20 +88,25 @@ def load_returns(path: str | Path) -> pd.DataFrame:
     long_df["date"] = pd.to_datetime(long_df["date"], errors="coerce")
     bad_dates = long_df["date"].isna()
     if bad_dates.any():
-        rows = (bad_dates.to_numpy().nonzero()[0] + 2)[:5]
-        raise IngestError(f"date 列存在无法解析的值（示例行 {list(rows)}）")
+        # round-30 用户复核：报错里不得漏出 numpy 类型名（np.int64(27) → 27）
+        rows = [int(v) for v in (bad_dates.to_numpy().nonzero()[0] + 2)[:5]]
+        raise IngestError(f"date 列存在无法解析的值（示例行 {rows}）")
     long_df["ret"] = pd.to_numeric(long_df["ret"], errors="coerce")
     nan_rows = long_df["ret"].isna().to_numpy().nonzero()[0] + 2
     if len(nan_rows):
+        rows = [int(v) for v in nan_rows[:5]]
         raise IngestError(f"ret 存在 NaN/非数值共 {len(nan_rows)} 行（示例行 "
-                          f"{list(nan_rows[:5])}）——缺失请自行决定填法后重试，ingest 不代填")
+                          f"{rows}）——缺失请自行决定填法后重试，ingest 不代填")
     long_df["asset_id"] = long_df["asset_id"].astype(str).str.strip()
     long_df["date"] = long_df["date"].dt.strftime("%Y-%m-%d")
     dup = long_df[long_df.duplicated(["asset_id", "date"], keep=False)]
     if len(dup):
+        # round-30 用户复核：计数改为"重复组数 + 涉及行数"（keep=False 会把
+        # 每组的正常行也数进去，"共 4 行"吓人又不准确）
+        n_groups = int(dup.groupby(["asset_id", "date"]).ngroups)
         ex = dup.head(3)[["asset_id", "date"]].to_dict(orient="records")
-        raise IngestError(f"存在重复 (asset_id, date) 共 {len(dup)} 行（示例 {ex}）——"
-                          "同一资产同一交易日只允许一条观测")
+        raise IngestError(f"存在重复 (asset_id, date) 共 {n_groups} 组、涉及 {len(dup)} 行"
+                          f"（示例 {ex}）——同一资产同一交易日只允许一条观测")
     if (long_df["asset_id"] == "").any():
         raise IngestError("asset_id 存在空值")
     return long_df.sort_values(["asset_id", "date"]).reset_index(drop=True)
@@ -134,6 +139,13 @@ def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
                               "请核对日历文件或改用行情并集（不传 --calendar）")
 
     # ---- 最小规模（默认审计配置 t0=20,t1=30,e=2 可运行）：不够就响亮拒绝，不静默缩参数 ----
+    # round-31（用户复核 bug1）：单资产会跑死在第 5 站（聚合 IQM/分层 CI 需要
+    # ≥2 模型 × ≥3 期）——在预览阶段挡掉，把 AssertionError 翻译成人话。
+    n_assets = int(returns["asset_id"].nunique())
+    if n_assets < 2:
+        raise IngestError(
+            f"只有 {n_assets} 只资产——聚合站需要 ≥2 个模型 × ≥3 期才能算 "
+            "IQM/分层 CI。请至少提供 2 只资产（或 2 个策略收益序列）")
     t_min = 30 + 2 + 1                    # t1 + e + 1（默认配置下的安全下界）
     if len(cal) < t_min:
         raise IngestError(

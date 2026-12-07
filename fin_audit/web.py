@@ -42,6 +42,7 @@ except ImportError as _e:                # pragma: no cover
 from .fetch_tencent import FetchError
 from .ingest import IngestError, build_contract, load_returns
 from .report import verify_hashes
+from . import sources as src_mod
 from .sources import resolve_source
 
 HERE = Path(__file__).resolve().parent          # fin_audit/
@@ -247,11 +248,14 @@ def create_app() -> FastAPI:
             _persist_job(jid)
         except (IngestError, ValueError, FileNotFoundError, json.JSONDecodeError) as ex:
             with JOBS_LOCK:
-                JOBS[jid].update(state="error", error=f"结构错误: {ex}")
+                # round-31（用户复核）：失败任务清空"当前站"——进度回调只记
+                # "最后开始的站"，崩在站内时该值会误导（显示 panel_split 实崩聚合）
+                JOBS[jid].update(state="error", error=f"结构错误: {ex}", current_stage=None)
             _persist_job(jid)
         except Exception as ex:
             with JOBS_LOCK:
-                JOBS[jid].update(state="error", error=f"{type(ex).__name__}: {ex}")
+                JOBS[jid].update(state="error", error=f"{type(ex).__name__}: {ex}",
+                                 current_stage=None)
             _persist_job(jid)
 
     def _start_job(work: Path, *, strict: bool, label: str,
@@ -317,10 +321,17 @@ def create_app() -> FastAPI:
     @rate_limited
     def fetch_online(request: Request, symbols: str = Form(...), beg: str = Form(...), end: str = Form(...),
                      adj: str = Form("qfq"), eval_lag: int = Form(1), source: str = Form("auto"),
+                     crosscheck: str = Form("none"),
                      x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=False)
         if eval_lag < 1:
             raise HTTPException(400, "eval_lag 必须 >= 1（T+1 执行纪律：eval_time 晚于 pred_time）")
+        # round-31：对拍口径检查前置——在源解析/抓取之前拒绝，避免触发真实网络
+        if crosscheck not in ("none", "raw"):
+            raise HTTPException(400, "crosscheck 必须 none 或 raw")
+        if crosscheck == "raw" and adj != "raw":
+            raise HTTPException(400, "双源对拍仅支持 raw 口径（qfq/hfq 是数据商绑定的，"
+                                     "跨源同口径不可比——round-11 实证）")
         codes = [c for c in symbols.replace(";", ",").split(",") if c.strip()]
         sid = uuid.uuid4().hex[:12]
         stage = STAGING_ROOT / sid
@@ -332,6 +343,51 @@ def create_app() -> FastAPI:
             shutil.rmtree(stage, ignore_errors=True)
             code = 400
             raise HTTPException(code, f"抓取/建契约失败: {ex}")
+        # ---- 双源对拍（round-31，用户裁定"能救 D 门"的第一格）----
+        # 同口径 raw 用第二源再抓一次，逐资产逐日对撞收盘价；
+        # 对拍报告随契约归档（进哈希账目）。仅 raw 口径可对拍（qfq 数据商绑定）。
+        cross_report = None
+        if crosscheck == "raw":
+            cands = [sid2 for sid2 in src_mod.source_candidates("auto", "raw")
+                     if sid2 != got["source_id"]]
+            if not cands:
+                shutil.rmtree(stage, ignore_errors=True)
+                raise HTTPException(400, "没有第二个支持 raw 的源可对拍")
+            second_id = cands[0]
+            second_mod = src_mod.SOURCES[second_id]["module"]
+            rows_a, rows_b, per_code = {}, {}, []
+            try:
+                for code6 in got["codes"]:
+                    pa = src_mod.SOURCES[got["source_id"]]["module"].fetch_daily(
+                        code6, beg, end, "raw")
+                    pb = second_mod.fetch_daily(code6, beg, end, "raw")
+                    da = {r["date"]: r["close"] for r in pa["rows"]}
+                    db = {r["date"]: r["close"] for r in pb["rows"]}
+                    days = sorted(set(da) & set(db))
+                    max_rel = max((abs(da[x] - db[x]) / max(da[x], db[x]) for x in days),
+                                  default=0.0)
+                    rows_a[code6] = da
+                    rows_b[code6] = db
+                    per_code.append({"symbol": code6, "days_compared": len(days),
+                                     "max_rel_diff": round(max_rel, 10),
+                                     "verdict": "一致" if max_rel <= 5e-3 else "不一致"})
+            except FetchError as ex:
+                shutil.rmtree(stage, ignore_errors=True)
+                raise HTTPException(400, f"对拍失败（{second_id}）: {ex}")
+            n_bad = sum(1 for c in per_code if c["verdict"] != "一致")
+            cross_report = {
+                "schema": "fin_audit_crosscheck/1",
+                "primary": got["source"], "secondary": second_mod.SOURCE,
+                "caliber": "raw", "tolerance": 5e-3,
+                "codes": got["codes"], "per_code": per_code,
+                "verdict": ("全部一致" if n_bad == 0 else
+                            f"{n_bad}/{len(per_code)} 只不一致——数据源需人工核查"),
+                "note": ("对拍只出报告不改数；raw 口径跨源可比（同日收盘价），"
+                         "qfq/hfq 数据商绑定不可比（round-11 实证）"),
+            }
+            (stage / "contract" / "cross_source_report.json").write_text(
+                json.dumps(cross_report, ensure_ascii=False, indent=1) + "\n",
+                encoding="utf-8")
         s = got["staging_summary"]
         warnings = [
             f"数据源={got['source']}（source_id={got['source_id']}）——接口级出生证已随契约归档，进 report SHA-256 账目（第三方可复验）",
@@ -351,6 +407,7 @@ def create_app() -> FastAPI:
                 "dropped_tail_bars": s["dropped_tail_bars"],
                 "calendar_source": s["calendar_source"], "meta_source": s["meta_source"],
                 "per_code": got["per_code"], "warnings": warnings,
+                "crosscheck": cross_report,
                 "preview_series": _preview_series(got["returns"]),
                 "next": f"POST /api/v1/jobs {{staging_id: '{sid}', strict: true|false}}"}
 
@@ -529,7 +586,9 @@ def create_app() -> FastAPI:
         p = d / "data" / "returns.csv"
         if not p.is_file():
             raise HTTPException(404, "该 run 未存档 returns 数据")
-        df = pd.read_csv(p)
+        # round-31（用户复核 bug4）：asset_id 钉死字符串——/returns 与图例曾把
+        # 000001 吃成 1，报告与图表对不上号
+        df = pd.read_csv(p, dtype={"asset_id": str})
         need = {"asset_id", "pred_time", "ret"}
         if not need <= set(df.columns):
             raise HTTPException(400, "returns.csv 缺必需列")

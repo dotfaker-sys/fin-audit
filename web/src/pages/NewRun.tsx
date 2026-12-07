@@ -91,6 +91,21 @@ function PreviewCard({ p }: { p: IngestPreview | FetchPreview }) {
             ))}
           </div>
         )}
+        {/* round-31：双源对拍结果（raw 口径跨源对撞收盘价） */}
+        {fp.crosscheck && (
+          <div style={{ marginTop: 8, fontSize: 12 }}>
+            <div style={{ color: fp.crosscheck.verdict.includes("全部一致") ? "#d9d9d9" : "#ffffff" }}>
+              双源对拍：{fp.crosscheck.primary} ↔ {fp.crosscheck.secondary}（raw）——
+              {fp.crosscheck.verdict}
+            </div>
+            {fp.crosscheck.per_code.map((c) => (
+              <div key={c.symbol} style={{ fontSize: 11, color: "#8c8c8c" }}>
+                {c.symbol}: 对比 {c.days_compared} 天 · 最大相对差 {c.max_rel_diff} · {c.verdict}
+              </div>
+            ))}
+            <div style={{ fontSize: 11, color: "#595959" }}>{fp.crosscheck.note}</div>
+          </div>
+        )}
       </div>
     </Card>
   );
@@ -116,6 +131,7 @@ export default function NewRun() {
   const [end, setEnd] = useState(() => new Date().toISOString().slice(0, 10));
   const [adj, setAdj] = useState("qfq");
   const [srcSel, setSrcSel] = useState("auto");
+  const [crossSel, setCrossSel] = useState("none");
   const [fetched, setFetched] = useState<FetchPreview | null>(null);
 
   // 契约目录模式
@@ -145,7 +161,7 @@ export default function NewRun() {
     setIngErr("");
     setFetched(null);
     try {
-      setFetched(await api.fetchOnline(codes, beg, end, adj, evalLag, srcSel));
+      setFetched(await api.fetchOnline(codes, beg, end, adj, evalLag, srcSel, crossSel));
     } catch (e) {
       setIngErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -368,6 +384,20 @@ export default function NewRun() {
                   <option value="auto">自动（优先腾讯，失败切新浪）</option>
                   <option value="tencent">腾讯 ifzq（三口径）</option>
                   <option value="sina">新浪（仅未复权 raw）</option>
+                </select>
+              </div>
+              <div>
+                <Text type="secondary">双源对拍（仅 raw；第二源对撞收盘价）</Text>
+                <br />
+                <select
+                  value={crossSel}
+                  onChange={(e) => setCrossSel(e.target.value)}
+                  style={{ width: 200, padding: "5px 10px", borderRadius: 6,
+                           border: "1px solid #262626", background: "#141414",
+                           color: "#e8e8e8", fontSize: 14 }}
+                >
+                  <option value="none">不对拍</option>
+                  <option value="raw">对拍（raw 口径）</option>
                 </select>
               </div>
             </Space>

@@ -78,7 +78,7 @@ def test_birth_certificate_enters_hash_ledger(tmp_path, monkeypatch):
                 "rows": ft.parse_fqkline(raw, sym, adj), "response_key": "qfqday"}
 
     monkeypatch.setattr(ft, "fetch_daily", fake)
-    got = build_fetch_contract(["600519"], "2020-01-01", "2020-03-31", "qfq",
+    got = build_fetch_contract(["600519", "000002"], "2020-01-01", "2020-03-31", "qfq",
                                tmp_path / "contract", eval_lag=1)
     cdir = tmp_path / "contract"
     prov = json.loads((cdir / "fetch_provenance.json").read_text(encoding="utf-8"))
@@ -95,7 +95,7 @@ def test_birth_certificate_enters_hash_ledger(tmp_path, monkeypatch):
 def test_env_manifest_data_kind_layering(tmp_path):
     """裸上传=unverified_upload。"""
     out = tmp_path / "c"
-    build_contract(_long_df(["600519"]), out, eval_lag=1)
+    build_contract(_long_df(["600519", "000002"]), out, eval_lag=1)
     man = json.loads((out / "env_manifest.json").read_text(encoding="utf-8"))
     assert man["data_kind"] == "unverified_upload"
     assert man["fixture"] is False
@@ -124,7 +124,7 @@ def test_cli_provenance_data_kind_priority():
 def test_matrix_fixture_flag_follows_manifest(tmp_path):
     """panel fixture 旗标应取 env_manifest，而不是硬编码 True。"""
     out = tmp_path / "c"
-    build_contract(_long_df(["600519"]), out, eval_lag=1)
+    build_contract(_long_df(["600519", "000002"]), out, eval_lag=1)
     from fin_audit.panel import Panel
     p = Panel.from_dir(out, fixture=False)                    # ingest 契约 fixture=False
     for a in p.axes:

@@ -58,16 +58,19 @@ def test_wide_csv_to_contract_to_panel_roundtrip(tmp_path):
 def test_long_csv_aliases_and_tail_drop(tmp_path):
     """long 形态 + 别名列；尾部 bar 无执行日 → 丢弃并计入摘要（40 日数据）。"""
     dates = pd.bdate_range("2024-01-02", periods=40).strftime("%Y-%m-%d")
-    lines = ["symbol,日期,return"] + [f"AAA,{d},{i * 0.001:.4f}" for i, d in enumerate(dates)]
+    # round-31：聚合站需要 ≥2 资产——单资产数据在预览阶段就被挡掉了
+    lines = ["symbol,日期,return"]
+    for aid in ("AAA", "BBB"):
+        lines += [f"{aid},{d},{i * 0.001:.4f}" for i, d in enumerate(dates)]
     p = tmp_path / "returns_long.csv"
     p.write_text("\n".join(lines) + "\n", encoding="utf-8")
     rets = load_returns(p)
     s = build_contract(rets, tmp_path / "c2", eval_lag=2)
-    ret = pd.read_csv(tmp_path / "c2" / "returns.csv")
-    # eval_lag=2：最后 2 个 bar（pos 38/39）越界被丢 → 38 行
-    assert s["dropped_tail_bars"] == 2 and len(ret) == 38
-    assert (ret["pred_time"] == "2024-01-02").sum() == 1
-    assert (ret["eval_time"] == dates[2]).sum() == 1     # 首行 eval = 日历 pos+2
+    ret = pd.read_csv(tmp_path / "c2" / "returns.csv", dtype={"asset_id": str})
+    # eval_lag=2：最后 2 个 bar（pos 38/39）越界被丢 → 38 行 ×2 资产
+    assert s["dropped_tail_bars"] == 4 and len(ret) == 76
+    assert (ret["pred_time"] == "2024-01-02").sum() == 2
+    assert (ret["eval_time"] == dates[2]).sum() == 2     # 首行 eval = 日历 pos+2
 
 
 def test_actionable_errors_each_class(tmp_path):
@@ -96,10 +99,18 @@ def test_actionable_errors_each_class(tmp_path):
 
 def test_too_small_data_rejected_loudly(tmp_path):
     """默认审计配置撑不起的迷你数据 → 响亮拒绝（不静默缩参数），报错可行动。"""
+    # round-31：≥2 资产规则先于"数据不足"——单资产迷你数据报单资产错
     p = tmp_path / "tiny.csv"
     p.write_text("date,AAA\n2024-01-02,0.01\n2024-01-03,0.02\n", encoding="utf-8")
-    with pytest.raises(IngestError, match="数据不足"):
+    with pytest.raises(IngestError, match="只有 1 只资产"):
         build_contract(load_returns(p), tmp_path / "tiny_contract")
+    # 两资产 + 日历不足 → "数据不足"
+    dates = pd.bdate_range("2024-01-02", periods=10).strftime("%Y-%m-%d")
+    p2 = tmp_path / "tiny2.csv"
+    lines = ["date,AAA,BBB"] + [f"{d},0.01,0.02" for d in dates]
+    p2.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with pytest.raises(IngestError, match="数据不足"):
+        build_contract(load_returns(p2), tmp_path / "tiny2_contract")
     short = tmp_path / "short_second.csv"
     dates = pd.bdate_range("2024-01-02", periods=40).strftime("%Y-%m-%d")
     lines = ["asset_id,date,ret"] + [f"AAA,{d},0.01" for d in dates] + \

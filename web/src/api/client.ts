@@ -95,6 +95,22 @@ export interface FetchPreview extends IngestPreview {
     date_range: [string, string];
     response_bytes_sha256: string;
   }>;
+  crosscheck?: {
+    schema: string;
+    primary: string;
+    secondary: string;
+    caliber: string;
+    tolerance: number;
+    codes: string[];
+    per_code: Array<{
+      symbol: string;
+      days_compared: number;
+      max_rel_diff: number;
+      verdict: string;
+    }>;
+    verdict: string;
+    note: string;
+  } | null;
 }
 
 export const api = {
@@ -121,6 +137,7 @@ export const api = {
     adj: string,
     evalLag: number,
     source: string = "auto",
+    crosscheck: string = "none",
   ) => {
     const fd = new FormData();
     fd.append("symbols", symbols);
@@ -129,6 +146,7 @@ export const api = {
     fd.append("adj", adj);
     fd.append("eval_lag", String(evalLag));
     fd.append("source", source);
+    fd.append("crosscheck", crosscheck);
     const res = await fetch(`${BASE}/fetch`, { method: "POST", headers: headers(), body: fd });
     if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
     return res.json() as Promise<FetchPreview>;
