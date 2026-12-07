@@ -18,7 +18,7 @@ from fin_audit._paths import repo_root
 def test_version_is_100_and_all_modules_present():
     """模块白名单精确闭合，不许顺手加新文件冒充完成。"""
     s = (repo_root() / "pyproject.toml").read_text(encoding="utf-8")
-    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.10.0"
+    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.11.0"
     assert "rliable>=1.2" in s and "[project.scripts]" in s
     assert 'fin-audit = "fin_audit.cli:main"' in s
     # v1.1.0 D2-01 修订（用户裁定任务清单内）：lifecycle.py（D2-00 冻结规则
@@ -30,7 +30,7 @@ def test_version_is_100_and_all_modules_present():
                 "lifecycle.py", "provenance.py", "ingest.py", "web.py",
                 "fetch_tencent.py", "fetch_sina.py", "sources.py",
                 "pools.py", "fetch_worker.py", "reconcile.py", "pipeline.py",
-                "fetch_akshare.py"}
+                "fetch_akshare.py", "trajectory.py", "grid.py"}
     # round-13 修订（用户裁定采纳工程）：ingest.py —— 把用户收益 CSV 转成
     # 离线契约（fin-audit ingest），采纳层非"顺手加文件"；验收 = 契约被
     # Panel.from_dir 原样读回 + verify 端到端（tests/test_ingest.py）。

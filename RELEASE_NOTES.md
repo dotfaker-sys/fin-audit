@@ -1,4 +1,17 @@
-# RELEASE NOTES — v1.10.0（2026-12-07，最新）
+# RELEASE NOTES — v1.11.0（2026-12-07，最新）
+
+## v1.10 → v1.11（round-24：QuantAudit 生成层接入审计层的管子）
+用户裁定 QuantAudit 方向开工。本轮落 **轨迹契约 + 候选网格**——任何回测引擎（vectorbt / 自研 / 手写）的策略输出从此有标准化审计接口：
+- **轨迹契约**（`trajectory.py`）：schema 沿用 D2-03.1 工程账本钉死的 13 列逐资产日字段（state/action/shares/cash/pnl + evidence_ref 枚举引用）；fail-closed 校验（缺字段/重复日/非 NORMAL 日空证据列=静默失败红线/自由文本引用全部响亮拒绝）；`trajectory_to_returns` 把策略层日资金收益（daily_pnl/前一日持仓市值）转成收益长表 → **进入现有 ingest 审计路径（与 CSV 模式同一引擎同一断言）**。
+- **vectorbt 适配器**（duck-typed，可选依赖语义）：orders_records → 轨迹（buy/sell 聚合、prices 可选回填）；缺接口/缺价格如实报错不猜。
+- **候选网格**（`grid.py`）：spec（schema fin_audit_grid/1）→ **确定性全枚举**（PBO 金标准：完整 trials 宇宙）；**预算预注册**（n_candidates 钉在 spec，改预算=改哈希；上限 2000）；Optuna（MIT）可选采样器（生成器不做目标优化——候选生成与评估物理隔离）。
+- **CLI**：`fin-audit traj2ret`（轨迹→收益）+ `fin-audit grid`（spec→候选文件，自述"评估=五站+PBO 在全部候选上计算"）。
+- 生成层与审计层隔离墙：生成器只产候选文件，永远摸不到审计层预注册规则；评估层照旧 run_verify。
+- 测试 227 条（+9 test_quantaudit，全离线：duck-typed stub）；版本 1.11.0；MANIFEST 重签。**round-25 排期**：泄漏探针套件 + 压力场景矩阵（走 S3/S4 批量）+ 成本敏感性。
+
+---
+
+# RELEASE NOTES — v1.10.0（2026-12-07）
 
 ## v1.9 → v1.10（round-23：S0–S5 大规模管线落地 + 第三源，QuantAudit 底盘就位）
 用户裁定 QuantAudit 方向（开源量化+AI+风险审计）后，本位（验钞机）先行——大规模管线的五段全部落地：

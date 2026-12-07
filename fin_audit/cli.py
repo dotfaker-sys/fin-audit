@@ -355,6 +355,12 @@ def main(argv=None) -> int:
     pl.add_argument("--bucket-size", type=int, default=8, help="每桶资产数上限（默认 8）")
     pl.add_argument("--eval-lag", type=int, default=1, help="eval_time 滞后交易日数（默认 1）")
     pl.add_argument("--strict", action="store_true", help="正式审计模式（数据完整性违规 rc=4）")
+    tj = sub.add_parser("traj2ret", help="轨迹契约 → 策略日收益 CSV（生成层→审计层的入口）")
+    tj.add_argument("--trajectory", required=True, help="轨迹契约 CSV（D2-03.1 13 列 schema）")
+    tj.add_argument("--out", required=True, help="收益 CSV 输出路径（long: asset,date,ret）")
+    gd = sub.add_parser("grid", help="策略候选网格：spec → 全枚举候选（预注册预算；PBO 的 trials 宇宙）")
+    gd.add_argument("--spec", required=True, help="候选 spec JSON（schema=fin_audit_grid/1）")
+    gd.add_argument("--out", required=True, help="候选 JSON 输出路径")
     args = ap.parse_args(argv)
 
     if args.command == "serve":
@@ -369,6 +375,37 @@ def main(argv=None) -> int:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sk:
             sk.bind((args.host, args.port))
         uvicorn.run(create_app(), host=args.host, port=args.port, log_level="info")
+        return 0
+
+    if args.command == "traj2ret":
+        from .trajectory import TrajectoryError, load_trajectory, save_trajectory, trajectory_to_returns
+        try:
+            traj = load_trajectory(args.trajectory)
+            rets = trajectory_to_returns(traj)
+        except TrajectoryError as ex:
+            print(f"fin-audit traj2ret: {ex}", file=sys.stderr)
+            return 2
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        rets.to_csv(out, index=False, lineterminator="\n")
+        print(f"fin-audit traj2ret: 资产 {rets['asset_id'].nunique()}，收益 {len(rets)} 行 → {out}")
+        print("  注意: 收益=策略层日资金收益口径（daily_pnl/前一日持仓市值）；审计由 verify 五站完成")
+        return 0
+
+    if args.command == "grid":
+        from .grid import GridError, generate_candidates
+        try:
+            cands, meta = generate_candidates(args.spec)
+        except GridError as ex:
+            print(f"fin-audit grid: {ex}", file=sys.stderr)
+            return 2
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"candidates": cands, **meta}, ensure_ascii=False,
+                                  indent=1) + "\n", encoding="utf-8")
+        print(f"fin-audit grid: {meta['n_candidates']} 个候选（sampler={meta['sampler']}，"
+              f"spec 哈希 {meta['spec_sha256'][:12]}…）→ {out}")
+        print("  生成层只产候选；评估 = 五站 + PBO 在全部候选上计算")
         return 0
 
     if args.command == "pipeline":

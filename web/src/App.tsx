@@ -63,7 +63,7 @@ export default function App() {
             <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontSize: 15, fontWeight: 600, color: "#fff", letterSpacing: 0.5 }}>fin-audit</span>
               <span style={{ border: "1px solid #333", borderRadius: 4, padding: "0 6px", fontSize: 10, color: "#8c8c8c", fontFamily: "JetBrains Mono, monospace" }}>
-                v1.10.0
+                v1.11.0
               </span>
             </div>
           </div>
