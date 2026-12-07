@@ -1,0 +1,109 @@
+{
+ "schema": "f_gate_ebh_alignment/1",
+ "alpha": 0.05,
+ "G": 64,
+ "reps": 2000,
+ "p1_grid": [
+  0.005,
+  0.007,
+  0.01
+ ],
+ "results": [
+  {
+   "label": "E1: 全局停时（跑满 N 步，不早停）",
+   "rejection_rate": 0.0,
+   "mean_rejected": 0.0,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E2: 连续 e-value（无 λ 网格聚合）",
+   "rejection_rate": 0.011,
+   "mean_rejected": 0.01,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E3: 步进语义 + 全局停时",
+   "rejection_rate": 0.011,
+   "mean_rejected": 0.01,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E4: 独立性收紧（独立 λ 网格）",
+   "rejection_rate": 0.0,
+   "mean_rejected": 0.0,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E1: 全局停时（跑满 N 步，不早停）",
+   "rejection_rate": 0.0,
+   "mean_rejected": 0.0,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E2: 连续 e-value（无 λ 网格聚合）",
+   "rejection_rate": 0.021,
+   "mean_rejected": 0.02,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E3: 步进语义 + 全局停时",
+   "rejection_rate": 0.021,
+   "mean_rejected": 0.02,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E4: 独立性收紧（独立 λ 网格）",
+   "rejection_rate": 0.0,
+   "mean_rejected": 0.0,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E1: 全局停时（跑满 N 步，不早停）",
+   "rejection_rate": 0.0,
+   "mean_rejected": 0.0,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E2: 连续 e-value（无 λ 网格聚合）",
+   "rejection_rate": 0.037,
+   "mean_rejected": 0.04,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E3: 步进语义 + 全局停时",
+   "rejection_rate": 0.037,
+   "mean_rejected": 0.04,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  },
+  {
+   "label": "E4: 独立性收紧（独立 λ 网格）",
+   "rejection_rate": 0.0,
+   "mean_rejected": 0.0,
+   "alpha": 0.05,
+   "reps": 2000,
+   "note": "全局 null 下 rejection rate = FDR（无真信号时任何拒绝都是假发现）"
+  }
+ ]
+}

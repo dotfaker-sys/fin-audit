@@ -26,8 +26,18 @@
 
 ## 门状态是边界声明，不是验收结论
 
-`GATE_STATES` 把 F / D / D1 三扇门硬钉在 NOT_OPEN / BLOCKED / PENDING。
-**CLI 一键跑通只裁内部一致性，绝不把工具链完工写成符合性通过。**
+`GATE_STATES` 三扇门状态由**人工复核裁定**（round-32，2026-12-07）：
+
+* **F 门 = PASS**（round-32 用户签字开启）：DSR/PBO/SPA 三项公式逐符号对一手原文
+  销案完成（`formula_audit/P05_DSR/PBO/SPA_audit.md` 三文件）；e-BH 表面冲突已裁决
+  （`f_gate_ebh_alignment_result.json`：对齐后 FDR=0.000 ≤ α，冲突源=盯盘式早停，
+  非实现 bug——arXiv:2502.08539 Supp.5.5 自带反例机制）。
+* **D 门 = BLOCKED**（不变）：真实行情含退市股取证 + 来源核实 + D1 六项 + 独立复跑，
+  仍未完成。
+* **D1 门 = PENDING**（不变）：环境提交哈希与六项回传，待回传。
+
+**F 门 PASS ≠ 验收完成**：F 只代表公式保真度可信（统计公式与原文一致）；
+不回答"策略会赚钱"、不回答"数据对现实"（那是 D 门）、不回答"环境可归因"（D1）。
 """
 from __future__ import annotations
 
@@ -59,7 +69,12 @@ __all__ = [
 ]
 
 REPORT_SCHEMA = "fin_audit_report/v1"
-GATE_STATES = {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
+# round-32（用户签字 2026-12-07）：F 门 NOT_OPEN → PASS
+# 依据：formula_audit 三文件（DSR 4 锚点 MATCH / PBO 逐字 + 方向实验 / SPA JBES 逐符号）
+#       + e-BH 对齐实验（f_gate_ebh_alignment_result.json：对齐后 FDR=0.000 ≤ α）
+# D 门 BLOCKED 与 D1 门 PENDING 不变。
+# 注意：F=PASS ≠ "策略有效"——F 只代表公式保真度可信（统计公式与原文一致）。
+GATE_STATES = {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"}
 VERDICT = ("内部一致性流水线跑通；符合性未裁。"
            "F 门（公式对一手原文）与 D 门（数据对现实）只有外部世界能回答。")
 
@@ -208,7 +223,8 @@ def build_report(*, data_dir: str | Path, config_path: str | Path,
                  run_id: str, provenance: dict,
                  env_commit_hash: str = "UNKNOWN") -> dict:
     """装配报告。**不含 wall-clock** —— 确定性的唯一来源纪律。"""
-    assert set(GATE_STATES.values()) == {"NOT_OPEN", "BLOCKED", "PENDING"}
+    # round-32：F=PASS 合法集（用户签字）
+    assert set(GATE_STATES.values()) == {"PASS", "BLOCKED", "PENDING"}
     # fail-closed（v1.0.1，ROADMAP v1.0.x #1）：空账目不许装配报告
     assert hashes.get("inputs"), "inputs 账目为空，拒绝装配报告（fail-closed）"
     assert hashes.get("artifacts"), "artifacts 账目为空，拒绝装配报告（fail-closed）"

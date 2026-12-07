@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { GateState } from "../api/client";
 
-/** 门状态徽章（黑白语义：阻断态=白框白字最醒目；等待态=灰虚线框；OPEN 不允许出现） */
+/** 门状态徽章（黑白语义：通过态=白细框=已验；阻断态=白框白字最醒目；等待态=灰虚线框） */
 export function GateBadge({
   gate,
   state,
@@ -12,11 +12,14 @@ export function GateBadge({
   size?: "sm" | "md" | "lg";
 }) {
   const blocked = state === "NOT_OPEN" || state === "BLOCKED";
-  const style: CSSProperties = blocked
-    ? { color: "#ffffff", border: "1px solid #d9d9d9" }
-    : state === "PENDING"
-      ? { color: "#8c8c8c", border: "1px dashed #595959" }
-      : { color: "#8c8c8c", border: "1px solid #333333" };
+  const passed = state === "PASS";
+  const style: CSSProperties = passed
+    ? { color: "#d9d9d9", border: "1px solid #333333" }
+    : blocked
+      ? { color: "#ffffff", border: "1px solid #d9d9d9" }
+      : state === "PENDING"
+        ? { color: "#8c8c8c", border: "1px dashed #595959" }
+        : { color: "#8c8c8c", border: "1px solid #333333" };
   const sz =
     size === "lg"
       ? "px-4 py-2 text-base"

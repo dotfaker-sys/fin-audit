@@ -152,7 +152,7 @@ def test_pipeline_end_to_end(monkeypatch, tmp_path):
                           verify_workers=2)
     assert report["pool_sha256"] == load_pool(p)["_pool_sha256"]
     assert report["aggregate"]["buckets_ok"] == 1 and report["aggregate"]["buckets_failed"] == 0
-    assert report["aggregate"]["gates_pinned"] == {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
+    assert report["aggregate"]["gates_pinned"] == {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"}
     # S3 契约：data_dir 相对化（离线可复跑纪律）
     cfg = json.loads((tmp_path / "out" / "bucket_01" / "config.json").read_text(encoding="utf-8"))
     assert cfg["data_dir"] == "data"

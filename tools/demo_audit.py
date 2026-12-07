@@ -31,7 +31,7 @@ def main() -> int:
     if r.returncode != 0:
         print(f"   (strict 运行返回 rc={r.returncode}——阻断性输出见 stderr；"
               "演示继续读已提交工件)")
-    print(f"   门状态硬钉：F=NOT_OPEN / D=BLOCKED / D1=PENDING —— 绿灯只裁内部一致性")
+    print(f"   门状态硬钉：F=PASS / D=BLOCKED / D1=PENDING —— 绿灯只裁内部一致性")
 
     # ---- 第二站：冠军翻转（同一批策略，换一种数据语义，排名就变） ----
     print("\n[2] 冠军翻转：v1 填零 vs 状态机冻结（同一策略族，两种合规数据处理）")

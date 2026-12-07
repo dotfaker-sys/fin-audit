@@ -73,11 +73,11 @@ def test_five_stages_all_pass_in_order(run):
 
 
 # ---------------------------------------------------------------- 门状态 / 措辞
-def test_gates_are_hard_pinned_and_never_open(run):
+def test_gates_are_signed_and_pinned(run):
     g = run["rep"]["gates"]
-    assert g["F"] == "NOT_OPEN" and g["D"] == "BLOCKED" and g["D1"] == "PENDING"
+    assert g["F"] == "PASS" and g["D"] == "BLOCKED" and g["D1"] == "PENDING"
     assert "OPEN" not in [g["F"], g["D"], g["D1"]]
-    assert RP.GATE_STATES == {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
+    assert RP.GATE_STATES == {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"}
     assert "工具链完工" in g["note"] and "不许" in g["note"]
     assert "符合性未裁" in run["rep"]["verdict"]
 
@@ -191,7 +191,7 @@ def test_contract_conflict_is_recorded_not_swallowed(tmp_path):
     assert len(s0["exceptions"]) == 1
     assert set(s0["exceptions"][0]) == set(dg.SCHEMA_V2_FIELDS)
     assert s0["exceptions"][0]["field"] in s0["frozen_fields"]
-    assert rep["gates"]["F"] == "NOT_OPEN" and rep["gates"]["D"] == "BLOCKED"
+    assert rep["gates"]["F"] == "PASS" and rep["gates"]["D"] == "BLOCKED"
     assert "符合性未裁" in rep["verdict"]
 
 

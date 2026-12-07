@@ -169,32 +169,35 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      {/* 门三态（硬钉常量） */}
+      {/* 门三态（从 health API 读，round-32：不再硬编码——F=PASS 时 UI 跟着变） */}
       <Row gutter={[12, 12]}>
-        {(["F", "D", "D1"] as const).map((g) => (
-          <Col xs={24} md={8} key={g}>
-            <Card size="small">
-              <div
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
-              >
-                <div>
-                  <div style={{ fontSize: 11, color: "#9aa4b2" }}>{g} 门</div>
-                  <GateBadge
-                    gate={g}
-                    state={g === "F" ? "NOT_OPEN" : g === "D" ? "BLOCKED" : "PENDING"}
-                  />
+        {(["F", "D", "D1"] as const).map((g) => {
+          const gateState = health?.gates?.[g as keyof typeof health.gates] ?? (g === "F" ? "PASS" : g === "D" ? "BLOCKED" : "PENDING");
+          return (
+            <Col xs={24} md={8} key={g}>
+              <Card size="small">
+                <div
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
+                >
+                  <div>
+                    <div style={{ fontSize: 11, color: "#9aa4b2" }}>{g} 门</div>
+                    <GateBadge
+                      gate={g}
+                      state={gateState}
+                    />
+                  </div>
+                  <div style={{ fontSize: 11, color: "#6b7280", textAlign: "right", maxWidth: 150 }}>
+                    {g === "F"
+                      ? "公式逐符号对一手原文销案完成（round-32 签字）"
+                      : g === "D"
+                        ? "真实行情 + 来源核实 + D1 六项 + 独立复跑"
+                        : "环境提交哈希与六项回传"}
+                  </div>
                 </div>
-                <div style={{ fontSize: 11, color: "#6b7280", textAlign: "right", maxWidth: 150 }}>
-                  {g === "F"
-                    ? "公式逐符号对一手原文销案后方可评估"
-                    : g === "D"
-                      ? "真实行情 + 来源核实 + D1 六项 + 独立复跑"
-                      : "环境提交哈希与六项回传"}
-                </div>
-              </div>
-            </Card>
-          </Col>
-        ))}
+              </Card>
+            </Col>
+          );
+        })}
       </Row>
 
       {/* KPI 行 */}

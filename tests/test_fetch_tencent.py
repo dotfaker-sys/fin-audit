@@ -149,7 +149,7 @@ def test_birth_certificate_archived_and_pinned_in_config(fetched_staging):
     rep = client.get(f"/api/v1/runs/{job['exec_id']}").json()
     assert rep["hash_check"]["ok"] is True
     assert {g: rep["gates"][g] for g in ("F", "D", "D1")} == {
-        "F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
+        "F": "PASS", "D": "BLOCKED", "D1": "PENDING"}
     # 出生证随执行记录归档：契约目录内有 fetch_provenance.json 全文
     exec_dir = webmod.RUNS_ROOT / job["exec_id"]
     prov = json.loads((exec_dir / "data" / "fetch_provenance.json").read_text(encoding="utf-8"))
@@ -193,7 +193,7 @@ def test_fixture_demo_job_runs():
         job = client.get(f"/api/v1/jobs/{jid}").json()
     assert job["state"] == "done", job
     assert "合成面板" in job["label"] and "非真实数据" in job["label"]
-    assert job["gates"] == {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
+    assert job["gates"] == {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"}
     # 完成态各站终态回写（round-18 修复延续）
     assert set(job["stages"].values()) == {"PASS"}
 

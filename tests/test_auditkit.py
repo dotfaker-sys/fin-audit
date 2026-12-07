@@ -117,7 +117,7 @@ def test_stress_matrix_batch(tmp_path):
     assert len(rep["results"]) == len(rep["scenarios"])
     for r in rep["results"]:
         assert r.get("rc") == 0, r
-        assert r.get("gates", {}).get("F") == "NOT_OPEN"
+        assert r.get("gates", {}).get("F") == "PASS"
     assert (tmp_path / "stress" / "stress_report.json").is_file()
     assert "base" in rep["sr_display"]
 
@@ -137,9 +137,9 @@ def test_experiment_report_assembles(tmp_path):
         "pool_sha256": "a" * 64, "rules_note": "演示", "source_id": "tencent",
         "adjust_method": "qfq", "window": {"beg": "2020-01-01", "end": "2020-03-31"},
         "aggregate": {"buckets_total": 1, "buckets_ok": 1, "buckets_failed": 0,
-                      "gates_pinned": {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}},
+                      "gates_pinned": {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"}},
         "results": [{"bucket": "01", "codes": ["600519"], "rc": 0,
-                     "gates": {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"},
+                     "gates": {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"},
                      "descriptive": {"dsr_p_value": 0.3, "pbo": 0.2, "spa_consistent": 0.1}}],
     }), encoding="utf-8")
     (tmp_path / "probes.json").write_text(json.dumps({
@@ -168,7 +168,7 @@ def test_mlflow_export_honest_without_pkg(tmp_path):
     except ImportError:
         has_mlflow = False
     (tmp_path / "report.json").write_text(json.dumps({
-        "run_id": "x-001", "gates": {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"},
+        "run_id": "x-001", "gates": {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"},
         "hash_check": {"checked": 5, "ok": True, "mismatches": []},
         "stages": [{"name": "statistics", "status": "PASS",
                     "channels": {"descriptive": {"dsr_p_value": 0.3}}}]}), encoding="utf-8")

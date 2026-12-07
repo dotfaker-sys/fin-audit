@@ -78,7 +78,7 @@ def test_health_pins_gates():
     r = client.get("/api/v1/health")
     assert r.status_code == 200
     body = r.json()
-    assert body["gates"] == {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
+    assert body["gates"] == {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"}
     assert "只裁内部一致性" in body["disclaimer"]
 
 
@@ -91,7 +91,7 @@ def test_job_progress_stages_recorded(verified_run):
 
 def test_verify_gates_and_rc(verified_run):
     assert verified_run["rc"] == 0
-    assert verified_run["gates"]["F"] == "NOT_OPEN"
+    assert verified_run["gates"]["F"] == "PASS"
     assert verified_run["gates"]["D"] == "BLOCKED"
     assert verified_run["gates"]["D1"] == "PENDING"
 

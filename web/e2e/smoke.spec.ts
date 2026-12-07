@@ -37,11 +37,11 @@ test("证据中心：选择器与复核者三件事文案", async ({ page }) => 
   await expect(page.getByText("账目对得上、门如实钉、来源可复验")).toBeVisible();
 });
 
-test("门徽章黑白语义在总览可见（F/D 白框、D1 虚线）", async ({ page }) => {
+test("门徽章在总览可见（F PASS / D BLOCKED / D1 PENDING）", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(/NOT_OPEN/).first()).toBeVisible();
-  await expect(page.getByText(/BLOCKED/).first()).toBeVisible();
-  await expect(page.getByText(/PENDING/).first()).toBeVisible();
+  await expect(page.getByText(/F PASS/).first()).toBeVisible();
+  await expect(page.getByText(/D BLOCKED/).first()).toBeVisible();
+  await expect(page.getByText(/D1 PENDING/).first()).toBeVisible();
 });
 
 test("侧栏导航：五项点击全部跳转（round-28 回归：Menu 曾未接路由）", async ({ page }) => {

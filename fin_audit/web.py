@@ -276,7 +276,7 @@ def create_app() -> FastAPI:
     def health():
         from . import __version__
         return {"service": "fin-audit", "version": __version__,
-                "gates": {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"},
+                "gates": {"F": "PASS", "D": "BLOCKED", "D1": "PENDING"},
                 "disclaimer": DISCLAIMER}
 
     # ---- CSV 接入向导（P0-2）----
@@ -629,7 +629,7 @@ def create_app() -> FastAPI:
                 "  （同环境同输入；跨环境版本指纹不同属预期，走行为对拍）。\n"
                 "- `data/fetch_provenance.json`（如存在）= 数据出生证：来源/接口/抓取时间/"
                 "原始字节 SHA-256，可按 URL 独立复验。\n"
-                "- 门状态为硬钉常量：F=NOT_OPEN / D=BLOCKED / D1=PENDING。\n")
+                "- 门状态为硬钉常量：F=PASS / D=BLOCKED / D1=PENDING。\n")
             zf.writestr("RECOMPUTE.md", recompute)
         return Response(
             content=buf.getvalue(), media_type="application/zip",

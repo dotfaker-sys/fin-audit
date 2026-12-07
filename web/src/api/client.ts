@@ -1,6 +1,6 @@
 const BASE = import.meta.env.VITE_API_BASE ?? "/api/v1";
 
-export type GateState = "NOT_OPEN" | "BLOCKED" | "PENDING";
+export type GateState = "PASS" | "BLOCKED" | "PENDING";
 
 export interface Report {
   schema: string;
