@@ -14,7 +14,7 @@ Quickstart (Linux/macOS; Windows 10.0.19041+ needs no extra config):
 ```bash
 git clone https://github.com/dotfaker-sys/fin-audit.git && cd fin-audit
 pip install -r REQUIREMENTS_LOCKED.txt && pip install -e .
-pytest -q                                    # 200 tests
+pytest -q                                    # 201 tests
 fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out /tmp/fa_out
 # → stages 5/5 · hash checked=22 mismatches=0 · gates F=NOT_OPEN D=BLOCKED D1=PENDING
 ```

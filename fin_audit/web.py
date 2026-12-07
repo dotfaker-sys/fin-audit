@@ -326,6 +326,15 @@ def create_app() -> FastAPI:
                 "preview_series": _preview_series(got["returns"]),
                 "next": f"POST /api/v1/jobs {{staging_id: '{sid}', strict: true|false}}"}
 
+    # ---- 业余友好：示例 CSV 下载（只读、无副作用；round-20）----
+    @app.get("/api/v1/sample-csv")
+    def sample_csv():
+        p = REPO / "fa_out_demo_returns.csv"
+        if not p.is_file():
+            raise HTTPException(404, "示例 CSV 不存在")
+        return FileResponse(p, media_type="text/csv",
+                            filename="fin-audit-sample-returns.csv")
+
     # ---- Job Center（P0-3）----
     @app.post("/api/v1/jobs")
     def start_job(source: str = Form(...), sid: str | None = Form(None),

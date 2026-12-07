@@ -1,15 +1,19 @@
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { ConfigProvider, theme, Layout, Menu } from "antd";
+import { ConfigProvider, theme, Layout, Menu, Result, Button, Spin } from "antd";
+import zhCN from "antd/locale/zh_CN";
+import { ErrorBoundary } from "react-error-boundary";
 import {
   DashboardOutlined, HistoryOutlined,
   RocketOutlined, PlayCircleOutlined,
 } from "@ant-design/icons";
-import Dashboard from "./pages/Dashboard";
-import Runs from "./pages/Runs";
-import NewRun from "./pages/NewRun";
-import RunDetail from "./pages/RunDetail";
-import Jobs from "./pages/Jobs";
-import JobDetail from "./pages/JobDetail";
+
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Runs = lazy(() => import("./pages/Runs"));
+const NewRun = lazy(() => import("./pages/NewRun"));
+const RunDetail = lazy(() => import("./pages/RunDetail"));
+const Jobs = lazy(() => import("./pages/Jobs"));
+const JobDetail = lazy(() => import("./pages/JobDetail"));
 
 const { Sider, Content } = Layout;
 
@@ -22,7 +26,7 @@ const nav = [
 
 export default function App() {
   return (
-    <ConfigProvider
+    <ConfigProvider locale={zhCN}
       theme={{
         algorithm: theme.darkAlgorithm,
         token: {
@@ -59,7 +63,7 @@ export default function App() {
             <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontSize: 15, fontWeight: 600, color: "#fff", letterSpacing: 0.5 }}>fin-audit</span>
               <span style={{ border: "1px solid #333", borderRadius: 4, padding: "0 6px", fontSize: 10, color: "#8c8c8c", fontFamily: "JetBrains Mono, monospace" }}>
-                v1.6.0
+                v1.7.0
               </span>
             </div>
           </div>
@@ -77,14 +81,27 @@ export default function App() {
 
         <Layout style={{ marginLeft: 220, background: "#0a0a0a" }}>
           <Content style={{ padding: 28, maxWidth: 1200, width: "100%", margin: "0 auto" }}>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/runs" element={<Runs />} />
-              <Route path="/new" element={<NewRun />} />
-              <Route path="/runs/:runId" element={<RunDetail />} />
-              <Route path="/jobs" element={<Jobs />} />
-              <Route path="/jobs/:jobId" element={<JobDetail />} />
-            </Routes>
+            <ErrorBoundary
+              fallbackRender={({ error, resetErrorBoundary }) => (
+                <Result
+                  status="error"
+                  title="页面出错了"
+                  subTitle={error instanceof Error ? error.message.slice(0, 200) : String(error).slice(0, 200)}
+                  extra={<Button type="primary" onClick={resetErrorBoundary}>重试</Button>}
+                />
+              )}
+            >
+              <Suspense fallback={<div style={{ display: "flex", justifyContent: "center", padding: 80 }}><Spin /></div>}>
+                <Routes>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/runs" element={<Runs />} />
+                  <Route path="/new" element={<NewRun />} />
+                  <Route path="/runs/:runId" element={<RunDetail />} />
+                  <Route path="/jobs" element={<Jobs />} />
+                  <Route path="/jobs/:jobId" element={<JobDetail />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
           </Content>
         </Layout>
       </Layout>

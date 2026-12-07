@@ -4,10 +4,11 @@ import {
   Alert, Button, Card, Checkbox, Col, Input, InputNumber, Radio,
   Row, Space, Statistic, Typography, Upload, Select,
 } from "antd";
-import { InboxOutlined, CloudDownloadOutlined } from "@ant-design/icons";
+import { CloudDownloadOutlined, DownloadOutlined, InboxOutlined } from "@ant-design/icons";
 import { api } from "../api/client";
 import type { IngestPreview, FetchPreview } from "../api/client";
 import { EquityChart } from "../components/charts";
+import { Glossary } from "../components/glossary";
 
 const { Text, Title } = Typography;
 const { Dragger } = Upload;
@@ -138,6 +139,20 @@ export default function NewRun() {
     <div style={{ maxWidth: 860, margin: "0 auto", display: "flex", flexDirection: "column", gap: 20 }}>
       <Title level={4} style={{ margin: 0 }}>新建审计</Title>
 
+      {/* 业余友好：这是什么（纯文案层） */}
+      <Card size="small">
+        <div style={{ fontSize: 13, lineHeight: "22px", color: "#d9d9d9" }}>
+          <Text strong>这是什么？</Text> 把你的回测收益交给一台“验钞机”——
+          <Text type="secondary">①选下面任一方式给数据 → ②点“开始审计”等它跑完五个检查站 → ③看三张“人话”数字：过拟合概率（PBO）、运气扣除后的夏普可信度（DSR）、策略是否真比基准强（SPA）。</Text>
+          <div style={{ marginTop: 6 }}>
+            <Text type="secondary">
+              只验钞，不印钞：本工具不生成策略、不预测涨跌、不推荐买卖。
+              灰色 <Text code style={{ fontSize: 10 }}>?</Text> 图标处悬停可看名词的普通话解释。
+            </Text>
+          </div>
+        </div>
+      </Card>
+
       <Radio.Group value={mode} onChange={(e) => { setMode(e.target.value); setIngErr(""); }} buttonStyle="solid">
         <Radio.Button value="csv">① 我的收益 CSV（推荐）</Radio.Button>
         <Radio.Button value="fetch">② 在线抓取（A股 · 腾讯源）</Radio.Button>
@@ -145,7 +160,10 @@ export default function NewRun() {
       </Radio.Group>
 
       {mode === "csv" && (
-        <Card size="small" title="第 1 步：上传回测收益 CSV">
+        <Card size="small" title="第 1 步：上传回测收益 CSV"
+              extra={<Button size="small" icon={<DownloadOutlined />} href="/api/v1/sample-csv" download>
+                       没有数据？下载示例 CSV 试试
+                     </Button>}>
           <Dragger accept=".csv" maxCount={1} style={{ background: "#0d1421" }}
                    beforeUpload={(f) => { setCsvFile(f); setPreview(null); setIngErr(""); return false; }}>
             <p style={{ fontSize: 32, color: "#595959", margin: 0 }}><InboxOutlined /></p>
@@ -153,7 +171,7 @@ export default function NewRun() {
               <Text type="secondary">点击或拖入 CSV — wide（date,资产列…）或 long（asset,date,ret），列名自动识别</Text>}
           </Dragger>
           <Space style={{ marginTop: 12 }} align="center" wrap>
-            <Text type="secondary">eval_lag（执行日滞后交易日数）</Text>
+            <Text type="secondary"><Glossary term="eval_lag">eval_lag（执行日滞后交易日数）</Glossary></Text>
             <InputNumber min={1} max={10} value={evalLag} onChange={(v) => setEvalLag(v ?? 1)} />
             <Button onClick={ingestCsv} disabled={!csvFile || busy}>
               {busy && !preview ? "解析中…" : "识别数据并预览"}
@@ -227,7 +245,7 @@ export default function NewRun() {
 
       <Card size="small">
         <Checkbox checked={strict} onChange={(e) => setStrict(e.target.checked)}>
-          正式审计模式（--strict；默认开启——数据完整性违规将阻断并返回 rc=4）
+          <Glossary term="strict">正式审计模式（--strict；默认开启——数据完整性违规将阻断并返回 rc=4）</Glossary>
         </Checkbox>
       </Card>
 

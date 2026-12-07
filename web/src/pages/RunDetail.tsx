@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Alert, Card, Col, Descriptions, Row, Statistic, Table, Typography, Button, Tag } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { api } from "../api/client";
+import type { EChartsCoreOption } from "echarts/core";
 import { GateBadge } from "../components/ui";
 import { DrawdownChart, EquityChart, SRBars } from "../components/charts";
+import { EChart, equalWeightDaily } from "../components/echarts";
+import { Glossary } from "../components/glossary";
 
 const { Text, Title } = Typography;
 
@@ -16,6 +21,27 @@ function statsOf(stages: Stage[] | undefined) {
     | { channels?: { descriptive?: Record<string, number>; decision?: Record<string, unknown> }; matrix_info?: { n_active?: number; common_bars?: number; asset_ids?: string[] } }
     | undefined;
   return { desc: st?.channels?.descriptive ?? {}, decision: st?.channels?.decision ?? {}, matrix: st?.matrix_info ?? {} };
+}
+
+/** 人话版结论（纯文案层：只复述已出读数与边界，不新增判断）。 */
+function plainVerdict(rep: {
+  stages: Stage[];
+  hash_check: { ok: boolean; mismatches: string[]; checked: number };
+  desc: Record<string, number>;
+}): string[] {
+  const pass = rep.stages.filter((s) => s.status === "PASS").length;
+  const lines: string[] = [];
+  const failed = rep.stages.filter((s) => s.status !== "PASS");
+  if (failed.length > 0) {
+    lines.push(`流水线没有全部跑通：${failed.map((s) => s.name).join("、")} 站未通过（${failed[0].summary}）。这份读数不可引用。`);
+  } else if (!rep.hash_check.ok || rep.hash_check.mismatches.length > 0) {
+    lines.push("输入或工件与记录哈希对不上——读数不可作为证据引用。");
+  } else {
+    lines.push(`流水线 ${pass}/5 全部跑通，报告自带 ${rep.hash_check.checked} 条 SHA-256 账目全部对得上——这份读数可以原样交给别人复核。`);
+  }
+  lines.push("三个数字怎么读：DSR p 值越小，“运气解释不了这个夏普”的证据越强；PBO 越低，靠反复调参撞出好成绩的嫌疑越小；SPA 检查是否真有策略比基准强。");
+  lines.push("边界（不变）：以上只裁内部一致性——不代表公式验真，更不代表策略未来有效。F/D 两扇门只有外部世界能回答。");
+  return lines;
 }
 
 export default function RunDetail() {
@@ -74,17 +100,26 @@ export default function RunDetail() {
       <Row gutter={[12, 12]}>
         <Col xs={12} md={4}><Card size="small"><Statistic title="五站" value={rep.stages.filter((s) => s.status === "PASS").length}
           suffix={`/ ${rep.stages.length}`} valueStyle={{ color: "#d9d9d9" }} /></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title="哈希账目" value={rep.hash_check.checked}
+        <Col xs={12} md={4}><Card size="small"><Statistic title={<Glossary term="hash">哈希账目</Glossary>} value={rep.hash_check.checked}
           suffix={rep.hash_check.ok ? "ok" : "FAIL"} valueStyle={{ color: rep.hash_check.ok ? "#d9d9d9" : "#ffffff" }} /></Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title="资产数" value={matrix.n_active ?? "—"}
           suffix={`bars ${matrix.common_bars ?? "—"}`} /></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title="DSR p 值" value={typeof desc.dsr_p_value === "number" ? desc.dsr_p_value.toFixed(4) : "—"} />
+        <Col xs={12} md={4}><Card size="small"><Statistic title={<Glossary term="DSR">DSR p 值</Glossary>} value={typeof desc.dsr_p_value === "number" ? desc.dsr_p_value.toFixed(4) : "—"} />
           <div style={{ fontSize: 11, color: "#6b7280" }}>Deflated Sharpe（口径读数）</div></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title="PBO" value={typeof desc.pbo === "number" ? desc.pbo.toFixed(4) : "—"} />
+        <Col xs={12} md={4}><Card size="small"><Statistic title={<Glossary term="PBO">PBO</Glossary>} value={typeof desc.pbo === "number" ? desc.pbo.toFixed(4) : "—"} />
           <div style={{ fontSize: 11, color: "#6b7280" }}>回测过拟合概率（口径读数）</div></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title="SPA consistent" value={typeof desc.spa_consistent === "number" ? desc.spa_consistent.toFixed(4) : "—"} />
+        <Col xs={12} md={4}><Card size="small"><Statistic title={<Glossary term="SPA">SPA consistent</Glossary>} value={typeof desc.spa_consistent === "number" ? desc.spa_consistent.toFixed(4) : "—"} />
           <div style={{ fontSize: 11, color: "#6b7280" }}>Hansen SPA（口径读数）</div></Card></Col>
       </Row>
+
+      {/* 人话版结论（文案层翻译，边界照抄） */}
+      <Card size="small" title="人话版结论（这段话只是把上面读数翻译成普通话，不新增任何判断）">
+        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: "22px", fontSize: 13, color: "#d9d9d9" }}>
+          {plainVerdict({ stages: rep.stages, hash_check: rep.hash_check, desc }).map((l, i) => (
+            <li key={i}>{l}</li>
+          ))}
+        </ul>
+      </Card>
 
       {/* 图表 */}
       <Card size="small" title={
@@ -107,6 +142,67 @@ export default function RunDetail() {
           </Card>
         </Col>
       </Row>
+
+      {/* ECharts（round-20）：日历热力图 + 收益分布（等权口径，展示层） */}
+      {rets && rets.assets.length > 0 && (() => {
+        const daily = equalWeightDaily(rets.assets);
+        const dates = daily.map((d) => d.date);
+        const beg = dates[0], end = dates[dates.length - 1];
+        const calRange: [string, string] = [`${beg.slice(0, 4)}-01-01`, end];
+        const maxAbs = Math.max(...daily.map((d) => Math.abs(d.ret)), 1e-6);
+        const heatOption: EChartsCoreOption = {
+          tooltip: { formatter: (p: unknown) => {
+            const v = (p as { data?: unknown })?.data as [string, number] | undefined;
+            return Array.isArray(v) ? `${v[0]}　日收益 ${(Number(v[1]) * 100).toFixed(2)}%` : "";
+          } },
+          visualMap: {
+            min: -maxAbs, max: maxAbs, calculable: false, show: false,
+            inRange: { color: ["#3a3a3a", "#141414", "#e8e8e8"] },   // 亏=暗灰，赚=白
+          },
+          calendar: {
+            top: 30, left: 50, right: 20, cellSize: ["auto", 13],
+            range: calRange,
+            itemStyle: { color: "#1a1a1a", borderColor: "#0a0a0a" },
+            yearLabel: { show: false },
+            monthLabel: { color: "#8c8c8c", fontSize: 10 },
+            dayLabel: { color: "#595959", fontSize: 9, firstDay: 1 },
+            splitLine: { show: false },
+          },
+          series: [{
+            type: "heatmap", coordinateSystem: "calendar",
+            data: daily.map((d) => [d.date, d.ret]),
+          }],
+        };
+        const bins = 30;
+        const lo = Math.min(...daily.map((d) => d.ret)), hi = Math.max(...daily.map((d) => d.ret));
+        const w = (hi - lo) / bins || 1e-6;
+        const counts = new Array<number>(bins).fill(0);
+        daily.forEach((d) => { counts[Math.min(bins - 1, Math.floor((d.ret - lo) / w))] += 1; });
+        const histOption: EChartsCoreOption = {
+          tooltip: { trigger: "axis" },
+          grid: { left: 40, right: 12, top: 12, bottom: 24 },
+          xAxis: { type: "category", data: counts.map((_, i) => `${((lo + i * w) * 100).toFixed(1)}%`),
+                   axisLabel: { color: "#595959", fontSize: 9, interval: 5 },
+                   axisLine: { lineStyle: { color: "#333" } } },
+          yAxis: { type: "value", axisLabel: { color: "#595959", fontSize: 9 },
+                   splitLine: { lineStyle: { color: "#1e1e1e" } } },
+          series: [{ type: "bar", data: counts, itemStyle: { color: "#b8b8b8" }, barCategoryGap: "10%" }],
+        };
+        return (
+          <Row gutter={[12, 12]}>
+            <Col xs={24} lg={12}>
+              <Card size="small" title="每日收益日历（等权口径 · 白=赚 / 灰=亏 · 展示层，非审计结论）">
+                <EChart option={heatOption} height={200} />
+              </Card>
+            </Col>
+            <Col xs={24} lg={12}>
+              <Card size="small" title="每日收益分布（等权口径 · 展示层，非审计结论）">
+                <EChart option={histOption} height={200} />
+              </Card>
+            </Col>
+          </Row>
+        );
+      })()}
 
       {/* 五站 + 决策通道 */}
       <Card size="small" title="五站流水线">
@@ -206,7 +302,9 @@ export default function RunDetail() {
         </span>
       }>
         {tab === "md"
-          ? <pre style={{ maxHeight: 400, overflow: "auto", whiteSpace: "pre-wrap", fontSize: 12 }}>{md}</pre>
+          ? <div style={{ maxHeight: 400, overflow: "auto", fontSize: 13 }} className="report-md">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{md ?? ""}</ReactMarkdown>
+            </div>
           : <pre style={{ maxHeight: 400, overflow: "auto", fontSize: 11 }}>{JSON.stringify(rep, null, 2)}</pre>}
       </Card>
 

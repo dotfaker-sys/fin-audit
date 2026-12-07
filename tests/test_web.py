@@ -289,3 +289,12 @@ def test_env_pin_lives_in_package_init():
     src = (repo_root() / "fin_audit" / "__init__.py").read_text(encoding="utf-8")
     assert 'os.environ.setdefault("PYTHONUTF8", "1")' in src
     assert 'os.environ.setdefault("PYTHONIOENCODING", "utf-8")' in src
+
+
+def test_sample_csv_download():
+    """round-20 业余友好：示例 CSV 可下载（只读端点，Content-Disposition 附件）。"""
+    r = client.get("/api/v1/sample-csv")
+    assert r.status_code == 200, r.text
+    assert "attachment" in r.headers.get("content-disposition", "")
+    assert r.headers["content-type"].startswith("text/csv")
+    assert b"date" in r.content[:200] or b"asset" in r.content[:200]

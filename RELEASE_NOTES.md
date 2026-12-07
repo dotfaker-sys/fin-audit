@@ -1,4 +1,17 @@
-# RELEASE NOTES — v1.6.0（2026-12-07，最新）
+# RELEASE NOTES — v1.7.0（2026-12-07，最新）
+
+## v1.6 → v1.7（round-20：更多开源长处 + 业余友好层）
+- **ECharts**（Apache-2.0，echarts/core 按需注册）：执行记录新增**每日收益日历热力图**（白=赚/灰=亏，一眼看出哪天亏）与**收益分布直方图**（等权口径，展示层非审计结论）；TradingView lightweight-charts 继续承担净值折线。
+- **react-markdown + remark-gfm**（MIT）：report.md 从裸 `<pre>` 源码 → 排版化渲染（标题/表格/列表）。
+- **react-error-boundary**（MIT）：页面崩溃友好降级 + 重试按钮（不再白屏）。
+- **antd zhCN locale**：分页/日期/空态全中文。
+- **业余友好六件**：①名词解释气泡（DSR/PBO/SPA/eval_lag/strict/哈希账目，纯文案层）②NewRun「这是什么」三步卡③RunDetail「人话版结论」卡（只复述已出读数与边界，不新增判断）④「下载示例 CSV」按钮 + `GET /api/v1/sample-csv`（只读端点）⑤路由级代码分割⑥全中文文案。
+- 纪律不变：Web 层零统计代码；人话词典与结论翻译是文案不是计算；门状态硬钉。
+- 测试 201 条（+1：sample-csv 下载）。
+
+---
+
+# RELEASE NOTES — v1.6.0（2026-12-07）
 
 ## v1.5 → v1.6（round-19：在线抓取 + 预览曲线 + 一键 Demo）
 - **① Web 在线抓取模式**（新模块 `fin_audit/fetch_tencent.py`）：腾讯 ifzq fqkline 直连（无需 API key）——输代码+日期区间+复权口径 → 抓取即出生证（来源/接口 URL/抓取时间/原始字节 SHA-256）→ `fetch_provenance.json` 随契约归档、摘要钉进 verify_config（config 进 report 哈希账目）→ 同一 Job 执行。口径红线在 UI 与 provenance 双重声明：前/后复权是数据商绑定的（round-11 实证），换源/换口径属预注册级变更。
