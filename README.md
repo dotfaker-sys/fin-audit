@@ -14,7 +14,7 @@ Quickstart (Linux/macOS; Windows 10.0.19041+ needs no extra config):
 ```bash
 git clone https://github.com/dotfaker-sys/fin-audit.git && cd fin-audit
 pip install -r REQUIREMENTS_LOCKED.txt && pip install -e .
-pytest -q                                    # 191 tests
+pytest -q                                    # 200 tests
 fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out /tmp/fa_out
 # → stages 5/5 · hash checked=22 mismatches=0 · gates F=NOT_OPEN D=BLOCKED D1=PENDING
 ```
@@ -25,7 +25,7 @@ Use **your own backtest returns** (CSV, wide `date,A,B,...` or long `asset,date,
 fin-audit ingest --returns your_returns.csv --out my_contract   # 10-minute path
 fin-audit verify --config my_contract/verify_config.json --out my_report
 python tools/demo_audit.py                                      # 3-minute what-it-caught demo
-fin-audit serve --port 8300                                     # pip install -e ".[web]" 全功能 Web 工作台（React SPA + /api/v1：Dashboard/Runs/Jobs/New Run/Run Detail，异步任务 + 门状态硬钉）
+fin-audit serve --port 8300                                     # pip install -e ".[web]" 全功能 Web 工作台（React SPA + /api/v1：CSV/在线抓取/契约三模式、Job Center、预览曲线、一键 Demo，门状态硬钉）
 ```
 
 一个金融回测统计有效性评估工具 / 现成方法的严格适配与证据验收层。它不输出买卖信号、不接实盘、不预测价格、不产生 alpha、不训练模型。输入是一组回测回报与实验配置，输出一份带 SHA-256 账目的判定报告：在防泄漏切分、多重检验校正、跨种子聚合之后，这批读数内部是否自洽。
@@ -78,7 +78,7 @@ python 03_EXPERIMENTS/d_gate/d_gate_realdata_v2.py   # 四口径实验；C0≡v1
 
 | 路径 | 内容 |
 |---|---|
-| `fin_audit/` | 15 个模块：路径解析、切分、口径对齐、预注册阈值、面板、D 门、数据状态机（lifecycle）、数据溯源（provenance）、多种子聚合、e-BH、CLI、报告、数据接入（ingest） |
+| `fin_audit/` | 17 个模块：路径解析、切分、口径对齐、预注册阈值、面板、D 门、数据状态机（lifecycle）、数据溯源（provenance）、多种子聚合、e-BH、CLI、报告、数据接入（ingest）、Web 工作台（web）、在线抓取（fetch_tencent，出生证随契约归档） |
 | `tests/` | 17 个测试文件，170 条；同环境同输入可全绿，跨环境以行为层对拍为准 |
 | `tools/` | `build_manifest.py`：MANIFEST 机器生成器（公开复算）；`demo_audit.py`：3 分钟演示（真实数据五站 + 冠军翻转 + 复算读数） |
 | `01_SEALED_PROTOCOL/` | 封板协议、切分门禁、变异电池、两代冒烟、哈希梯子 |

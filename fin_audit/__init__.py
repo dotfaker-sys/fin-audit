@@ -16,5 +16,5 @@ _os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
 from ._paths import repo_root, sealed_root, artifact, out_path
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 __all__ = ["repo_root", "sealed_root", "artifact", "out_path"]

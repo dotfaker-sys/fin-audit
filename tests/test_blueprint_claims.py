@@ -19,7 +19,7 @@ from fin_audit._paths import repo_root
 def test_version_is_100_and_all_modules_present():
     """模块白名单精确闭合，不许顺手加新文件冒充完成。"""
     s = (repo_root() / "pyproject.toml").read_text(encoding="utf-8")
-    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.5.0"
+    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.6.0"
     assert "rliable>=1.2" in s and "[project.scripts]" in s
     assert 'fin-audit = "fin_audit.cli:main"' in s
     # v1.1.0 D2-01 修订（用户裁定任务清单内）：lifecycle.py（D2-00 冻结规则
@@ -28,13 +28,17 @@ def test_version_is_100_and_all_modules_present():
     expected = {"__init__.py", "_paths.py", "splitter.py", "guards.py",
                 "metrics.py", "prereg.py", "panel.py", "d_gate.py",
                 "aggregate.py", "ebh.py", "cli.py", "report.py",
-                "lifecycle.py", "provenance.py", "ingest.py", "web.py"}
+                "lifecycle.py", "provenance.py", "ingest.py", "web.py",
+                "fetch_tencent.py"}
     # round-13 修订（用户裁定采纳工程）：ingest.py —— 把用户收益 CSV 转成
     # 离线契约（fin-audit ingest），采纳层非"顺手加文件"；验收 = 契约被
     # Panel.from_dir 原样读回 + verify 端到端（tests/test_ingest.py）。
     # round-14 修订：web.py —— 最小 Web 工作台（总作战计划第六阶段 v0.2 预览；
     # 可选依赖 [web]，审计核心锁定不动）；验收 = tests/test_web.py 上传→五站→
     # 门状态硬钉展示；CLI serve 子命令懒加载 uvicorn。
+    # round-19 修订：fetch_tencent.py —— Web 在线抓取层（腾讯 ifzq fqkline 直连 +
+    # 出生证 provenance-at-birth，承 round-11 fetch_realdata_sources.py 血统）；
+    # 数据层非统计层，验收 = tests/test_fetch_tencent.py（解析/校验/端点/归档）。
     actual = {p.name for p in (repo_root() / "fin_audit").glob("*.py")}
     assert actual == expected, f"模块白名单不符: {actual ^ expected}"
 

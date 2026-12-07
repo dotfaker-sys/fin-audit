@@ -63,6 +63,23 @@ export interface AssetReturns {
   rets: number[];
 }
 
+export interface PreviewSeries {
+  truncated: boolean;
+  assets: AssetReturns[];
+}
+
+export interface IngestPreview {
+  staging_id: string; assets: number; rows: number; calendar_days: number;
+  eval_lag: number; dropped_tail_bars: number; calendar_source: string;
+  meta_source: string; warnings: string[]; preview_series?: PreviewSeries;
+}
+
+export interface FetchPreview extends IngestPreview {
+  source: string; adjust_method: string; window: [string, string];
+  codes: string[]; fetch_at_utc: string;
+  per_code: Array<{ symbol: string; rows: number; date_range: [string, string]; response_bytes_sha256: string }>;
+}
+
 export const api = {
   health: () => req<{ service: string; version: string; gates: Record<string, string>; disclaimer: string }>("/health"),
   runs: () => req<RunSummary[]>("/runs"),
@@ -76,12 +93,24 @@ export const api = {
     fd.append("eval_lag", String(evalLag));
     const res = await fetch(`${BASE}/ingest`, { method: "POST", headers: headers(), body: fd });
     if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
-    return res.json() as Promise<{
-      staging_id: string; assets: number; rows: number; calendar_days: number;
-      eval_lag: number; dropped_tail_bars: number; calendar_source: string;
-      meta_source: string; warnings: string[];
-    }>;
+    return res.json() as Promise<IngestPreview>;
   },
+  fetchOnline: async (symbols: string, beg: string, end: string, adj: string, evalLag: number) => {
+    const fd = new FormData();
+    fd.append("symbols", symbols);
+    fd.append("beg", beg);
+    fd.append("end", end);
+    fd.append("adj", adj);
+    fd.append("eval_lag", String(evalLag));
+    const res = await fetch(`${BASE}/fetch`, { method: "POST", headers: headers(), body: fd });
+    if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+    return res.json() as Promise<FetchPreview>;
+  },
+  startJobFixture: (strict: boolean) =>
+    req<{ job_id: string }>("/jobs", {
+      method: "POST",
+      body: (() => { const fd = new FormData(); fd.append("source", "fixture"); fd.append("strict", String(strict)); return fd; })(),
+    }),
   startJobStaging: (stagingId: string, strict: boolean) =>
     req<{ job_id: string }>("/jobs", {
       method: "POST",

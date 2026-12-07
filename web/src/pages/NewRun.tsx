@@ -1,29 +1,90 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Alert, Button, Card, Checkbox, Col, InputNumber, Radio, Row, Space, Statistic, Typography, Upload } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
+import {
+  Alert, Button, Card, Checkbox, Col, Input, InputNumber, Radio,
+  Row, Space, Statistic, Typography, Upload, Select,
+} from "antd";
+import { InboxOutlined, CloudDownloadOutlined } from "@ant-design/icons";
 import { api } from "../api/client";
+import type { IngestPreview, FetchPreview } from "../api/client";
+import { EquityChart } from "../components/charts";
 
 const { Text, Title } = Typography;
 const { Dragger } = Upload;
 
-type Mode = "csv" | "contract";
+type Mode = "csv" | "fetch" | "contract";
 
-interface IngestPreview {
-  staging_id: string; assets: number; rows: number; calendar_days: number;
-  eval_lag: number; dropped_tail_bars: number; calendar_source: string;
-  meta_source: string; warnings: string[];
+function PreviewCard({ p }: { p: IngestPreview | FetchPreview }) {
+  const fp = p as FetchPreview;
+  return (
+    <Card size="small" style={{ marginTop: 12 }} title="数据预览（执行前可见；曲线为展示口径，非审计结论）">
+      <Row gutter={[8, 8]}>
+        <Col span={6}><Statistic title="资产" value={p.assets} /></Col>
+        <Col span={6}><Statistic title="观测" value={p.rows} /></Col>
+        <Col span={6}><Statistic title="日历日" value={p.calendar_days} /></Col>
+        <Col span={6}><Statistic title="尾部丢弃" value={p.dropped_tail_bars} /></Col>
+      </Row>
+      {p.preview_series && p.preview_series.assets.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <EquityChart assets={p.preview_series.assets} />
+          {p.preview_series.truncated && (
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              预览曲线按每资产最近 600 个观测截尾、最多展示 12 个资产——完整序列以执行记录为准。
+            </Text>
+          )}
+        </div>
+      )}
+      <div style={{ marginTop: 10, fontSize: 12 }}>
+        {fp.source && (
+          <div style={{ color: "#d9d9d9" }}>
+            数据源：{fp.source} · 口径={fp.adjust_method} · 窗口 {fp.window[0]} ~ {fp.window[1]} ·
+            {" "}抓取 {String(fp.fetch_at_utc).replace("T", " ")}Z
+          </div>
+        )}
+        <div style={{ color: p.calendar_source === "provided" ? "#d9d9d9" : "#8c8c8c" }}>
+          交易日历来源：{p.calendar_source}
+          {p.calendar_source !== "provided" && " —— 建议提供真实交易日历，否则非交易日对齐=error"}
+        </div>
+        <div style={{ color: p.meta_source === "provided" ? "#d9d9d9" : "#8c8c8c" }}>
+          生命周期元数据：{p.meta_source}
+          {p.meta_source !== "provided" && " —— 幸存者偏差声明资格降级 HAND_PICKED_POOL_ONLY"}
+        </div>
+        {fp.per_code && (
+          <div style={{ marginTop: 6 }}>
+            {fp.per_code.map((e) => (
+              <div key={e.symbol} style={{ display: "flex", gap: 8, fontSize: 11, color: "#8c8c8c" }}>
+                <Text code style={{ fontSize: 11 }}>{e.symbol}</Text>
+                <span>{e.rows} 行 · {e.date_range[0]}~{e.date_range[1]} · sha256 {e.response_bytes_sha256.slice(0, 12)}…</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Card>
+  );
 }
 
 export default function NewRun() {
   const nav = useNavigate();
   const [mode, setMode] = useState<Mode>("csv");
+
+  // CSV 模式
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [evalLag, setEvalLag] = useState(1);
   const [preview, setPreview] = useState<IngestPreview | null>(null);
   const [ingErr, setIngErr] = useState("");
+
+  // 在线抓取模式
+  const [codes, setCodes] = useState("600519, 000002");
+  const [beg, setBeg] = useState("2019-01-02");
+  const [end, setEnd] = useState("2020-12-31");
+  const [adj, setAdj] = useState("qfq");
+  const [fetched, setFetched] = useState<FetchPreview | null>(null);
+
+  // 契约目录模式
   const [config, setConfig] = useState<File | null>(null);
   const [data, setData] = useState<File | null>(null);
+
   const [strict, setStrict] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,6 +99,15 @@ export default function NewRun() {
     } finally { setBusy(false); }
   }
 
+  async function fetchOnline() {
+    setBusy(true); setIngErr(""); setFetched(null);
+    try {
+      setFetched(await api.fetchOnline(codes, beg, end, adj, evalLag));
+    } catch (e) {
+      setIngErr(e instanceof Error ? e.message : String(e));
+    } finally { setBusy(false); }
+  }
+
   async function runAudit() {
     setBusy(true); setError("");
     try {
@@ -45,6 +115,9 @@ export default function NewRun() {
       if (mode === "csv") {
         if (!preview) { setBusy(false); return; }
         jid = (await api.startJobStaging(preview.staging_id, strict)).job_id;
+      } else if (mode === "fetch") {
+        if (!fetched) { setBusy(false); return; }
+        jid = (await api.startJobStaging(fetched.staging_id, strict)).job_id;
       } else {
         if (!config || !data) { setBusy(false); return; }
         jid = (await api.startJobUpload(config, data, strict)).job_id;
@@ -56,15 +129,19 @@ export default function NewRun() {
     }
   }
 
-  const canRun = (mode === "csv" && preview) || (mode === "contract" && config && data);
+  const canRun =
+    (mode === "csv" && preview) ||
+    (mode === "fetch" && fetched) ||
+    (mode === "contract" && config && data);
 
   return (
     <div style={{ maxWidth: 860, margin: "0 auto", display: "flex", flexDirection: "column", gap: 20 }}>
       <Title level={4} style={{ margin: 0 }}>新建审计</Title>
 
-      <Radio.Group value={mode} onChange={(e) => setMode(e.target.value)} buttonStyle="solid">
+      <Radio.Group value={mode} onChange={(e) => { setMode(e.target.value); setIngErr(""); }} buttonStyle="solid">
         <Radio.Button value="csv">① 我的收益 CSV（推荐）</Radio.Button>
-        <Radio.Button value="contract">② 已有契约目录</Radio.Button>
+        <Radio.Button value="fetch">② 在线抓取（A股 · 腾讯源）</Radio.Button>
+        <Radio.Button value="contract">③ 已有契约目录</Radio.Button>
       </Radio.Group>
 
       {mode === "csv" && (
@@ -82,30 +159,54 @@ export default function NewRun() {
               {busy && !preview ? "解析中…" : "识别数据并预览"}
             </Button>
           </Space>
-          {ingErr && (
-            <Alert type="error" style={{ marginTop: 12 }} showIcon
-                   message="输入不合法" description={ingErr} />
-          )}
-          {preview && (
-            <Card size="small" style={{ marginTop: 12 }} title="数据预览（执行前可见）">
-              <Row gutter={[8, 8]}>
-                <Col span={6}><Statistic title="资产" value={preview.assets} /></Col>
-                <Col span={6}><Statistic title="观测" value={preview.rows} /></Col>
-                <Col span={6}><Statistic title="日历日" value={preview.calendar_days} /></Col>
-                <Col span={6}><Statistic title="尾部丢弃" value={preview.dropped_tail_bars} /></Col>
-              </Row>
-              <div style={{ marginTop: 10, fontSize: 12 }}>
-                <div style={{ color: preview.calendar_source === "provided" ? "#d9d9d9" : "#8c8c8c" }}>
-                  交易日历来源：{preview.calendar_source}
-                  {preview.calendar_source !== "provided" && " —— 建议提供真实交易日历，否则非交易日对齐=error"}
-                </div>
-                <div style={{ color: preview.meta_source === "provided" ? "#d9d9d9" : "#8c8c8c" }}>
-                  生命周期元数据：{preview.meta_source}
-                  {preview.meta_source !== "provided" && " —— 幸存者偏差声明资格降级 HAND_PICKED_POOL_ONLY"}
-                </div>
+          {ingErr && <Alert type="error" style={{ marginTop: 12 }} showIcon message="输入不合法" description={ingErr} />}
+          {preview && <PreviewCard p={preview} />}
+        </Card>
+      )}
+
+      {mode === "fetch" && (
+        <Card size="small" title="第 1 步：在线抓取 A 股日线（腾讯 ifzq fqkline；无需 API key）">
+          <Space direction="vertical" style={{ width: "100%" }} size={10}>
+            <div>
+              <Text type="secondary">股票代码（6 位数字，逗号分隔，最多 8 只，如 600519, 000002）</Text>
+              <Input value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="600519, 000002" />
+            </div>
+            <Space wrap>
+              <div>
+                <Text type="secondary">起始日　</Text>
+                <Input type="date" value={beg} onChange={(e) => setBeg(e.target.value)}
+                       style={{ width: 150 }} />
               </div>
-            </Card>
-          )}
+              <div>
+                <Text type="secondary">结束日　</Text>
+                <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)}
+                       style={{ width: 150 }} />
+              </div>
+              <div>
+                <Text type="secondary">复权口径</Text>
+                <br />
+                <Select value={adj} onChange={setAdj} style={{ width: 190 }}
+                        options={[
+                          { value: "qfq", label: "qfq 前复权（默认）" },
+                          { value: "hfq", label: "hfq 后复权" },
+                          { value: "raw", label: "raw 不复权" },
+                        ]} />
+              </div>
+            </Space>
+            <Space align="center" wrap>
+              <Text type="secondary">eval_lag（默认 1 = T+1 执行纪律）</Text>
+              <InputNumber min={1} max={10} value={evalLag} onChange={(v) => setEvalLag(v ?? 1)} />
+              <Button icon={<CloudDownloadOutlined />} onClick={fetchOnline} disabled={busy}>
+                {busy ? "抓取中…" : "抓取并预览（出生证随契约归档）"}
+              </Button>
+            </Space>
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              抓取即出生证：来源 / 接口 URL / 抓取时间 / 原始字节 SHA-256 随契约归档并进 report 哈希账目。
+              注意：前/后复权是数据商绑定的（腾讯 qfq ≠ 其他源 qfq）；换源/换口径属预注册级变更。
+            </Text>
+          </Space>
+          {ingErr && <Alert type="error" style={{ marginTop: 12 }} showIcon message="抓取/建契约失败" description={ingErr} />}
+          {fetched && <PreviewCard p={fetched} />}
         </Card>
       )}
 
@@ -138,9 +239,9 @@ export default function NewRun() {
       </Button>
 
       <Text type="secondary" style={{ fontSize: 12 }}>
-        执行为异步任务：提交后进入 Job 页，实时查看五站进度；刷新浏览器不丢失。
+        执行为异步任务：提交后进入 Job 页，实时查看五站进度；完成后自动进入执行记录页。
         Web 层只触发 CLI；统计内核仍在 fin_audit/ 中。门状态不会被 Web 层改写。
-        data.zip 中的契约目录会原样存档于执行记录目录下——第三方可离线复算。
+        {mode === "fetch" && " 在线抓取的契约目录会原样存档于执行记录目录下——第三方可离线复算。"}
       </Text>
     </div>
   );

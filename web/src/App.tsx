@@ -56,7 +56,12 @@ export default function App() {
                    background: "#0a0a0a", borderRight: "1px solid #1a1a1a" }}
         >
           <div style={{ padding: "24px 20px 16px" }}>
-            <div style={{ fontSize: 15, fontWeight: 600, color: "#fff", letterSpacing: 0.5 }}>fin-audit</div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <span style={{ fontSize: 15, fontWeight: 600, color: "#fff", letterSpacing: 0.5 }}>fin-audit</span>
+              <span style={{ border: "1px solid #333", borderRadius: 4, padding: "0 6px", fontSize: 10, color: "#8c8c8c", fontFamily: "JetBrains Mono, monospace" }}>
+                v1.6.0
+              </span>
+            </div>
           </div>
           <Menu
             theme="dark"

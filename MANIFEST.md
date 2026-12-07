@@ -1,16 +1,16 @@
 # MANIFEST — FINAL_DELIVERY（全量，v7 / v1.0.0）
 
 > 机器生成。哈希取自包内文件本体；自检件只作交叉索引，不替代对 Markdown 本体独立复算。
-> 本 MANIFEST 自身不列入清单；清单 305 条 + 本文件 = 包内 306 条目（打包时等式断言已验）。
+> 本 MANIFEST 自身不列入清单；清单 308 条 + 本文件 = 包内 309 条目（打包时等式断言已验）。
 > 文本文件的哈希按 LF 归一后计算（见 `.gitattributes`），二进制按原字节。
 
 ## 规模
 
 ```
-清单条目     305   (+ 本 MANIFEST = 包内 306)
-唯一内容     301
+清单条目     308   (+ 本 MANIFEST = 包内 309)
+唯一内容     304
 同源组       3
-清单总字节   14,009,013
+清单总字节   14,048,050
 ```
 
 ## 逐文件清单
@@ -34,16 +34,16 @@
 | `01_SEALED_PROTOCOL/seal/mutation_battery_v31.py` | 8454 | 123 | `70ddba6c886304c4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke.py` | 15450 | 258 | `80b7618bfc4cf6a4` | ① 协议封板 | — |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_stdout.txt` | 2734 | 49 | `c36058dd0850583c` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `01_SEALED_PROTOCOL/smoke/eval_smoke_v11_stdout.txt` | 2859 | 51 | `17af40bc9a7f0348` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
-| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G005 |
+| `01_SEALED_PROTOCOL/src_axis/C1.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
+| `01_SEALED_PROTOCOL/src_axis/C1a.py` | 18148 | 285 | `f7a2a23f2937ffd0` | ① 协议封板 | G002 |
 | `01_SEALED_PROTOCOL/src_axis/C1b.py` | 18107 | 284 | `d2417cff88ced564` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
-| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G006 |
+| `01_SEALED_PROTOCOL/src_axis/C2 .py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
+| `01_SEALED_PROTOCOL/src_axis/C2.py` | 18119 | 284 | `661967c01a05f851` | ① 协议封板 | G003 |
 | `01_SEALED_PROTOCOL/src_axis/hash_ladder.py` | 1106 | 14 | `5db9c016bae8c2a2` | ① 协议封板 | — |
-| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
-| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G004 |
+| `01_SEALED_PROTOCOL/src_axis/T1.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
+| `01_SEALED_PROTOCOL/src_axis/T2.py` | 18119 | 284 | `ed529148e942ec12` | ① 协议封板 | G001 |
 | `02_COVERAGE_AUDIT/coverage_v1_6.md` | 88829 | 745 | `9f358c9deb673f65` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_7.md` | 93635 | 793 | `9615815b604ab864` | ② 覆盖度审计 | — |
 | `02_COVERAGE_AUDIT/coverage_v1_8.md` | 100240 | 832 | `6a4c1782e9835340` | ② 覆盖度审计 | — |
@@ -255,12 +255,13 @@
 | `CITATION.cff` | 786 | 21 | `86b18fdbfc466e4e` | ⑧ 发布治理 | — |
 | `docker-compose.yml` | 1444 | 42 | `0d1a0d74b84048db` | 总览/包根 | — |
 | `Dockerfile` | 2900 | 63 | `9f82dd96ac58ccb4` | 总览/包根 | — |
-| `fin_audit/__init__.py` | 1070 | 20 | `137460779c443daf` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/__init__.py` | 1070 | 20 | `d445500cf82a877d` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/_paths.py` | 2208 | 53 | `6d51c48838e3abcf` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/aggregate.py` | 8809 | 194 | `0e50aa863bff90b4` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/cli.py` | 21396 | 418 | `a7b2b2c56dd9fc2f` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/d_gate.py` | 8680 | 198 | `b7e467d9089c7e79` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/ebh.py` | 5427 | 119 | `c752b92842464c74` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/fetch_tencent.py` | 12982 | 249 | `f546e04125dc183e` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/guards.py` | 2288 | 48 | `f336ddc94d32a3b9` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/ingest.py` | 11152 | 211 | `23f6edb5bbd84ab9` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/lifecycle.py` | 6656 | 143 | `36f490bbc67a2293` | ⑦ 适配层(v1.0.0) | — |
@@ -270,25 +271,27 @@
 | `fin_audit/provenance.py` | 10360 | 212 | `9a2e2658b022fa84` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/report.py` | 13553 | 298 | `dfa01ad7049cf296` | ⑦ 适配层(v1.0.0) | — |
 | `fin_audit/splitter.py` | 7707 | 172 | `297adc3ddef1367e` | ⑦ 适配层(v1.0.0) | — |
-| `fin_audit/web.py` | 22304 | 450 | `ab06b5ed80be324c` | ⑦ 适配层(v1.0.0) | — |
+| `fin_audit/web.py` | 27419 | 532 | `905339ee0161f166` | ⑦ 适配层(v1.0.0) | — |
 | `LICENSE` | 11352 | 201 | `78c1db8ff101f4b0` | ⑧ 发布治理 | — |
 | `NOTICE` | 2077 | 46 | `9d799a9d07dda886` | ⑧ 发布治理 | — |
-| `pyproject.toml` | 759 | 33 | `6014a593003eab4b` | 总览/包根 | — |
-| `README.md` | 6503 | 100 | `39e863f0ae6a551a` | ⑧ 发布治理 | — |
-| `RELEASE_NOTES.md` | 4014 | 48 | `cd5b6de6ecf48b30` | 总览/包根 | — |
+| `pyproject.toml` | 759 | 33 | `836b930e6e1a3fb0` | 总览/包根 | — |
+| `README.md` | 6610 | 100 | `6dbb2c6c37e962c8` | ⑧ 发布治理 | — |
+| `RELEASE_NOTES.md` | 5557 | 59 | `044562fc43c6ba37` | 总览/包根 | — |
 | `REPRODUCE.md` | 6706 | 132 | `c0562fa8e17b3dcb` | 总览/包根 | — |
 | `REQUIREMENTS_LOCKED.txt` | 290 | 10 | `0cc7bb39cbf77c19` | ⑧ 发布治理 | — |
 | `ROADMAP.md` | 9698 | 118 | `5a93e97b3777b44c` | ⑨ 升级计划 | — |
 | `SECURITY.md` | 1013 | 31 | `7b75ac8103645eb4` | ⑧ 发布治理 | — |
-| `STATUS.md` | 38768 | 82 | `5ccbf1e4e742db4f` | 总览/包根 | — |
+| `STATUS.md` | 40413 | 84 | `0569c122a7fa0310` | 总览/包根 | — |
 | `tests/conftest.py` | 1412 | 36 | `cf86d15030cd0943` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/fixtures/fqkline_sample.json` | 434 | 16 | `c41ab32429457a8d` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_aggregate_ebh.py` | 8475 | 185 | `598142913aa1d2c7` | ⑥ pytest 门禁(v1.0.0) | — |
-| `tests/test_blueprint_claims.py` | 5428 | 97 | `e522c974b6fa5709` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_blueprint_claims.py` | 5756 | 101 | `93fe7d5254de5c84` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_caliber_crosscheck.py` | 4194 | 83 | `bef5f2eeb6e337ed` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_cli_report.py` | 9623 | 203 | `c8b97d9e82de1a1d` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_d2_semantics.py` | 29782 | 549 | `ee979c40bb0556c1` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_d2_v3_engine.py` | 11387 | 215 | `26f70224225d071e` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_dind_audit.py` | 2387 | 56 | `68af7f8889191b1d` | ⑥ pytest 门禁(v1.0.0) | — |
+| `tests/test_fetch_tencent.py` | 9029 | 204 | `f52c516d1049537f` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_h1_ledger.py` | 4766 | 102 | `8e79fff954ea8fec` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_ingest.py` | 6953 | 139 | `5ec062934cf85eff` | ⑥ pytest 门禁(v1.0.0) | — |
 | `tests/test_input_contracts.py` | 5072 | 142 | `6f84107684a4c1b2` | ⑥ pytest 门禁(v1.0.0) | — |
@@ -303,19 +306,19 @@
 | `tools/build_manifest.py` | 5993 | 157 | `2df67aff297cdeec` | ⑧ 复算工具 | — |
 | `tools/demo_audit.py` | 3910 | 73 | `2a175d3c2d6bf30a` | ⑧ 复算工具 | — |
 | `web/index.html` | 306 | 12 | `008217a21b0af479` | 总览/包根 | — |
-| `web/package-lock.json` | 130618 | 3794 | `f9677e21d1f9d173` | 总览/包根 | — |
-| `web/package.json` | 706 | 30 | `9c552451873f83f8` | 总览/包根 | — |
+| `web/package-lock.json` | 130618 | 3794 | `c6994e75964b7e1f` | 总览/包根 | — |
+| `web/package.json` | 706 | 30 | `24e620300d42c6c8` | 总览/包根 | — |
 | `web/postcss.config.js` | 81 | 6 | `e32657baf631d7c5` | 总览/包根 | — |
-| `web/src/api/client.ts` | 4700 | 134 | `bdcd2733cfce5fe8` | 总览/包根 | — |
-| `web/src/App.tsx` | 3431 | 89 | `7f75bcfb371818c5` | 总览/包根 | — |
+| `web/src/api/client.ts` | 5880 | 163 | `5d2d2570c15381e5` | 总览/包根 | — |
+| `web/src/App.tsx` | 3743 | 94 | `911f91cf8bba7a61` | 总览/包根 | — |
 | `web/src/components/charts.tsx` | 5442 | 138 | `27404363594f46b9` | 总览/包根 | — |
 | `web/src/components/ui.tsx` | 3385 | 75 | `51a241095a098aa1` | 总览/包根 | — |
 | `web/src/index.css` | 248 | 8 | `c69d29b5566aeeeb` | 总览/包根 | — |
 | `web/src/main.tsx` | 503 | 17 | `7e8e42f3bbe5df1f` | 总览/包根 | — |
-| `web/src/pages/Dashboard.tsx` | 5728 | 121 | `d645b76ca9fada28` | 总览/包根 | — |
-| `web/src/pages/JobDetail.tsx` | 3394 | 78 | `c6ebde129d1af135` | 总览/包根 | — |
+| `web/src/pages/Dashboard.tsx` | 6428 | 138 | `0a9e451a6a078584` | 总览/包根 | — |
+| `web/src/pages/JobDetail.tsx` | 4461 | 100 | `f104f012a5b44890` | 总览/包根 | — |
 | `web/src/pages/Jobs.tsx` | 2202 | 46 | `b885dea7612b6077` | 总览/包根 | — |
-| `web/src/pages/NewRun.tsx` | 7027 | 147 | `ed638b3c870dc6c9` | 总览/包根 | — |
+| `web/src/pages/NewRun.tsx` | 11622 | 248 | `c835987f9231c292` | 总览/包根 | — |
 | `web/src/pages/RunDetail.tsx` | 11265 | 220 | `144e87298ed659e6` | 总览/包根 | — |
 | `web/src/pages/Runs.tsx` | 4523 | 94 | `2d114b41f2fcd42c` | 总览/包根 | — |
 | `web/src/vite-env.d.ts` | 38 | 1 | `65996936fbb04291` | 总览/包根 | — |
@@ -327,16 +330,16 @@
 
 > 重复不是遗漏，是同一交付件在不同线的副本；编号与上表一致。
 
-**G004** · `ed529148e942ec12` · 3 个路径
+**G001** · `ed529148e942ec12` · 3 个路径
   - `01_SEALED_PROTOCOL/smoke/eval_smoke_v11.py`
   - `01_SEALED_PROTOCOL/src_axis/T1.py`
   - `01_SEALED_PROTOCOL/src_axis/T2.py`
 
-**G005** · `f7a2a23f2937ffd0` · 2 个路径
+**G002** · `f7a2a23f2937ffd0` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C1.py`
   - `01_SEALED_PROTOCOL/src_axis/C1a.py`
 
-**G006** · `661967c01a05f851` · 2 个路径
+**G003** · `661967c01a05f851` · 2 个路径
   - `01_SEALED_PROTOCOL/src_axis/C2 .py`
   - `01_SEALED_PROTOCOL/src_axis/C2.py`
 
@@ -580,12 +583,13 @@
 - `CITATION.cff` — `86b18fdbfc466e4e719711fb9c85ca6bd259fb9433a30b04ea2e3bead04abc7f`
 - `docker-compose.yml` — `0d1a0d74b84048db91c503510cc20f889d509247b699d0ceb1fbbcf17baa0250`
 - `Dockerfile` — `9f82dd96ac58ccb4b069bf7310d3a6859f61060aba4369ef3d3ae938802a5b6b`
-- `fin_audit/__init__.py` — `137460779c443daf2bb93ff05cd81456071201744122806b81290149cc8e14f2`
+- `fin_audit/__init__.py` — `d445500cf82a877d4739f3592e0e4d8b89ade8ec1e8081b44faaa440494f2fee`
 - `fin_audit/_paths.py` — `6d51c48838e3abcf81ea52190606d5ac506942b24ee677ceaf38a57487955847`
 - `fin_audit/aggregate.py` — `0e50aa863bff90b43e5d684dd858f29f33b9c8f75891563af5cbcf857c72d2c9`
 - `fin_audit/cli.py` — `a7b2b2c56dd9fc2fe0e731e094fd41bc2b58ade980309ab3299229d061ad7b31`
 - `fin_audit/d_gate.py` — `b7e467d9089c7e798e6c9adbcdd81524e5846b2166e040cb1dd6bffbdb925021`
 - `fin_audit/ebh.py` — `c752b92842464c74c04ce933b0a11698b6c182f1959a84d537695a97b9c6e2a8`
+- `fin_audit/fetch_tencent.py` — `f546e04125dc183e888ce7048343dc810c8eea8e4ba4c1f1a8c48b1b270bbdb3`
 - `fin_audit/guards.py` — `f336ddc94d32a3b91020f6cee5278ebf28bca11fd653bd5c356c8b12ce161617`
 - `fin_audit/ingest.py` — `23f6edb5bbd84ab9d1c20a73c39a4a2ec2956153cf7bb5b23c55ec7f91612e30`
 - `fin_audit/lifecycle.py` — `36f490bbc67a22936f9831493a9302dabc3e48005e92a7a9ba2e51b699b57515`
@@ -595,25 +599,27 @@
 - `fin_audit/provenance.py` — `9a2e2658b022fa8423c2dfb021269f8e5df90f752703bce7958ec15d43ecb73f`
 - `fin_audit/report.py` — `dfa01ad7049cf296e605102d2cbe13217931a18f5db7af6361c22eea7f86f15d`
 - `fin_audit/splitter.py` — `297adc3ddef1367e9eb430b9eb60f020bdbfb6810e6c38cece8c7b4d062ee07a`
-- `fin_audit/web.py` — `ab06b5ed80be324c697310be752407c3fdadc51da696737f6647fbe1e5765f39`
+- `fin_audit/web.py` — `905339ee0161f16665561e84d5dae4578d6a1209d52ae2ccabb9261f0f506b63`
 - `LICENSE` — `78c1db8ff101f4b0babbd07f351c19c3b1cbddb6497c92707603fe190d66b5e1`
 - `NOTICE` — `9d799a9d07dda8860c410e2a7fc5a74732cc3835ac171aff05ea04814944a171`
-- `pyproject.toml` — `6014a593003eab4b06e2b68f4206c02c3c341df143d7fd4f1075d382b91a6118`
-- `README.md` — `39e863f0ae6a551aebd296b2b292a4d2cff22ff3e2fab27d26b941f69a742333`
-- `RELEASE_NOTES.md` — `cd5b6de6ecf48b3095590913e26bdc4542fb47cd11b25ccfabd357187f1248cd`
+- `pyproject.toml` — `836b930e6e1a3fb00761908710ce29ce990795ebe8190ec1eeac5f2d8dfda207`
+- `README.md` — `6dbb2c6c37e962c82d5603d8935542390b74c99818f394ce49f2bb1d52761076`
+- `RELEASE_NOTES.md` — `044562fc43c6ba37c8acf0dbb7ac0e3c6ccd78ecc1d37dcca37dacfc5a195c01`
 - `REPRODUCE.md` — `c0562fa8e17b3dcbd5779d40200528c334aad8f56917bb249b1c2e437bc0b6e5`
 - `REQUIREMENTS_LOCKED.txt` — `0cc7bb39cbf77c194af6993eb7074ee4f0f0496f8490f169396daf396c7e97ff`
 - `ROADMAP.md` — `5a93e97b3777b44c8fa3a60aad4c8ee0367dc2c6d8ceb9e85c92b016e2cec67e`
 - `SECURITY.md` — `7b75ac8103645eb4b34e3dfa79c368624f631a254f128d6e83854bd1a9675b17`
-- `STATUS.md` — `5ccbf1e4e742db4f6079fbdf647794ce96e02d962dedb8bb9cece7933c4b4d00`
+- `STATUS.md` — `0569c122a7fa031054e2422a3b7b6573c24848f74b9d939918e9dd3921adc766`
 - `tests/conftest.py` — `cf86d15030cd0943c5c5483b7a4d627e00156987c35c419c28a7030556e683f3`
+- `tests/fixtures/fqkline_sample.json` — `c41ab32429457a8d87e6c8f98e4d27b5f2acdd0454c6c0680008e0ddd514408e`
 - `tests/test_aggregate_ebh.py` — `598142913aa1d2c7d808dd70feac77c199289085014daa8ce47e1430f75db642`
-- `tests/test_blueprint_claims.py` — `e522c974b6fa5709af234fbf10028e9fc04f2b1b1966567fc179c9c14592143a`
+- `tests/test_blueprint_claims.py` — `93fe7d5254de5c8490ba65b2e9d4229551a8a9ec80d46af8e55925d61ef387d0`
 - `tests/test_caliber_crosscheck.py` — `bef5f2eeb6e337ed826ed0a4ce8798004bd06d83121ae1b0d4708d71e06d3a2e`
 - `tests/test_cli_report.py` — `c8b97d9e82de1a1d9f757e2f42b374c3a0e456c9732cfa969920ff23bf71da7c`
 - `tests/test_d2_semantics.py` — `ee979c40bb0556c120bff7a5f928888303b7792831eb6d8972f6e063ea802aed`
 - `tests/test_d2_v3_engine.py` — `26f70224225d071e29a3acae3029a94d22a1f5e2415e128de9f2bc391c6f8642`
 - `tests/test_dind_audit.py` — `68af7f8889191b1d324bd7354cbb2d73be038c62406cb551e64173adc2476829`
+- `tests/test_fetch_tencent.py` — `f52c516d1049537f165dc2fcb447da007bea55f7b7f4dc4f74710ab52103f60e`
 - `tests/test_h1_ledger.py` — `8e79fff954ea8fec21d5eb4b1df7d2cd2a078a0a6171a9109db90256b9a7db7f`
 - `tests/test_ingest.py` — `5ec062934cf85effcd90816c8eb7d3cc58b449db3768e00646549ed631a68bfa`
 - `tests/test_input_contracts.py` — `6f84107684a4c1b22c7faa2b8439038470221bf824168c66a6650d62d6038d28`
@@ -628,19 +634,19 @@
 - `tools/build_manifest.py` — `2df67aff297cdeecd317e5a7bff022874d53dd68cda6c1549baa4451705d70a3`
 - `tools/demo_audit.py` — `2a175d3c2d6bf30ae8bb31a43568c30b06b765becea87a275cbb0ca58674242a`
 - `web/index.html` — `008217a21b0af479405f234635fa705b60534932687c2dd3bb448fa64bd01b6e`
-- `web/package-lock.json` — `f9677e21d1f9d173d50565dc5ad125c6b982ac3610d7daf384bd3cd430d91828`
-- `web/package.json` — `9c552451873f83f8446c902b6847f2b12d181e3fae3824841d5fce4f606ad1a1`
+- `web/package-lock.json` — `c6994e75964b7e1fa0a8b8b433bb26afab2f7deb035e4110c7e97e96d916ce9d`
+- `web/package.json` — `24e620300d42c6c8e5ffa845895857e347ca101300d7a0f2540e16f6d6395683`
 - `web/postcss.config.js` — `e32657baf631d7c5f4dc67b4b2ee0ec8e7d5b3c41860e09cddce7c0377cd80bc`
-- `web/src/api/client.ts` — `bdcd2733cfce5fe8e9940d39b686cb107672659b3e38b5c806d1baae3b609cc4`
-- `web/src/App.tsx` — `7f75bcfb371818c51713afaa075cc720a8a143de22a84465fb75d34bba4185a6`
+- `web/src/api/client.ts` — `5d2d2570c15381e51297cea62ea68ba4cdf11eb84861a9da347309c33b367549`
+- `web/src/App.tsx` — `911f91cf8bba7a61182e09de3aca8222369bb46c7dd4270a335e847965e05493`
 - `web/src/components/charts.tsx` — `27404363594f46b9b3308e52b5a683d69a04ebb17cb605ea9932423bc1b120e0`
 - `web/src/components/ui.tsx` — `51a241095a098aa127ae42c79479058f8b225213f34763addd2d91f7b2deae01`
 - `web/src/index.css` — `c69d29b5566aeeeb5ece8218527341b3e7a162bfd53caf18baac2bb22e33a599`
 - `web/src/main.tsx` — `7e8e42f3bbe5df1f9b96b2f2960ce3c176b756a184c1a417ca08d29e1ae6b7fb`
-- `web/src/pages/Dashboard.tsx` — `d645b76ca9fada289979b6684b3eb6e1c07d8845704e66323250b596e676ae39`
-- `web/src/pages/JobDetail.tsx` — `c6ebde129d1af135cec76103565e441e9b5b82316056a24ade35ab4bb5db602c`
+- `web/src/pages/Dashboard.tsx` — `0a9e451a6a078584a2103f7f11cfce16f8d1c4e8b1bea3767a00db27f4af1adc`
+- `web/src/pages/JobDetail.tsx` — `f104f012a5b44890785cae3604e3ae890654430aaf355470d9d0078a6732d216`
 - `web/src/pages/Jobs.tsx` — `b885dea7612b6077d9435bc6c040faea83054530ca0c738ec876ab0c4bf4b8ad`
-- `web/src/pages/NewRun.tsx` — `ed638b3c870dc6c95dbcc109625e812a6524c0dd2086ddf4cd00e3c342de58fd`
+- `web/src/pages/NewRun.tsx` — `c835987f9231c292725efdc33d8ba761a81ae2af0af3f2590fc2708945c7ac31`
 - `web/src/pages/RunDetail.tsx` — `144e87298ed659e64e79dee864dcf252a5e7a6881a95f2f3789922ab5a94ee64`
 - `web/src/pages/Runs.tsx` — `2d114b41f2fcd42c6ac3b6e460d6f89743f2d73c6a5d9396f4b9f8287f710c1c`
 - `web/src/vite-env.d.ts` — `65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5`

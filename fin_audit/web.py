@@ -36,6 +36,7 @@ try:                                     # 可选依赖：审计核心不 import
 except ImportError as _e:                # pragma: no cover
     raise ImportError("web 界面需要可选依赖：pip install -e .[web]") from _e
 
+from .fetch_tencent import FetchError, build_fetch_contract
 from .ingest import IngestError, build_contract, load_returns
 from .report import verify_hashes
 
@@ -50,6 +51,26 @@ MAX_ZIP_BYTES = 50 * 1024 * 1024
 MAX_MEMBERS = 2000
 MAX_TOTAL_UNCOMPRESSED = 200 * 1024 * 1024
 DISCLAIMER = "绿灯只裁内部一致性，不代表公式验真或真实金融有效性。"
+
+PREVIEW_POINTS = 600                                  # 预览曲线每资产最多点数（截尾并声明）
+PREVIEW_ASSETS = 12                                   # 预览曲线最多资产数
+
+
+def _preview_series(returns) -> dict:
+    """收益长表 → 预览曲线数据（截尾并如实声明；展示口径，非审计结论）。"""
+    assets, truncated = [], False
+    for aid, g in returns.groupby("asset_id", sort=True):
+        g = g.sort_values("date")
+        if len(g) > PREVIEW_POINTS:
+            g = g.tail(PREVIEW_POINTS)
+            truncated = True
+        assets.append({"asset_id": str(aid),
+                       "dates": [str(d) for d in g["date"]],
+                       "rets": [float(x) for x in g["ret"]]})
+    if len(assets) > PREVIEW_ASSETS:
+        assets = assets[:PREVIEW_ASSETS]
+        truncated = True
+    return {"truncated": truncated, "assets": assets}
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
@@ -256,6 +277,7 @@ def create_app() -> FastAPI:
             "dropped_tail_bars": summary["dropped_tail_bars"],
             "calendar_source": summary["calendar_source"],
             "meta_source": summary["meta_source"],
+            "preview_series": _preview_series(rets),
             "warnings": [
                 *(["日历=行情日期并集——建议提供真实交易日历（非交易日对齐=error）"]
                   if summary["calendar_source"] != "provided" else []),
@@ -265,6 +287,44 @@ def create_app() -> FastAPI:
             "next": f"POST /api/v1/jobs {{staging_id: '{sid}', strict: true|false}}",
         }
         return preview
+
+    # ---- 在线抓取（round-19：腾讯源，出生证纪律不变）----
+    @app.post("/api/v1/fetch")
+    def fetch_online(symbols: str = Form(...), beg: str = Form(...), end: str = Form(...),
+                     adj: str = Form("qfq"), eval_lag: int = Form(1),
+                     x_api_key: str | None = Header(default=None, alias="X-API-Key")):
+        require_write_key(x_api_key, destructive=False)
+        if eval_lag < 1:
+            raise HTTPException(400, "eval_lag 必须 >= 1（T+1 执行纪律：eval_time 晚于 pred_time）")
+        codes = [c for c in symbols.replace(";", ",").split(",") if c.strip()]
+        sid = uuid.uuid4().hex[:12]
+        stage = STAGING_ROOT / sid
+        stage.mkdir(parents=True, exist_ok=True)
+        try:
+            got = build_fetch_contract(codes, beg, end, adj, stage / "contract",
+                                       eval_lag=eval_lag)
+        except (FetchError, IngestError) as ex:
+            shutil.rmtree(stage, ignore_errors=True)
+            code = 400
+            raise HTTPException(code, f"抓取/建契约失败: {ex}")
+        s = got["staging_summary"]
+        warnings = [
+            f"数据源={got['source']}——接口级出生证已随契约归档，进 report SHA-256 账目（第三方可复验）",
+            f"复权口径={got['adjust_method']}——前/后复权是数据商绑定的（round-11 实证），换源/换口径属预注册级变更",
+            "日历=行情日期并集——建议提供真实交易日历（非交易日对齐=error）",
+            "代码为手工挑选且无生命周期元数据——幸存者偏差声明资格=HAND_PICKED_POOL_ONLY",
+            "收益=close_to_close（复权价）；公司行为已隐含在复权价中",
+        ]
+        return {"staging_id": sid, "source": got["source"],
+                "adjust_method": got["adjust_method"], "window": got["window"],
+                "codes": got["codes"], "fetch_at_utc": got["fetch_at_utc"],
+                "assets": s["assets"], "rows": s["rows"],
+                "calendar_days": s["calendar_days"], "eval_lag": s["eval_lag"],
+                "dropped_tail_bars": s["dropped_tail_bars"],
+                "calendar_source": s["calendar_source"], "meta_source": s["meta_source"],
+                "per_code": got["per_code"], "warnings": warnings,
+                "preview_series": _preview_series(got["returns"]),
+                "next": f"POST /api/v1/jobs {{staging_id: '{sid}', strict: true|false}}"}
 
     # ---- Job Center（P0-3）----
     @app.post("/api/v1/jobs")
@@ -320,7 +380,29 @@ def create_app() -> FastAPI:
             jid = _start_job(work, strict=strict_bool, label="契约目录审计",
                              config_name=config.filename, data_name=data.filename)
             return {"job_id": jid}
-        raise HTTPException(400, "source 必须是 staging 或 upload")
+        if source == "fixture":
+            # 内置样例（合成面板）：只复制契约四件，绝不复制 conflict 变体与构建脚本
+            pf = REPO / "03_EXPERIMENTS" / "panel_fixture"
+            needed = ("returns.csv", "asset_meta.csv", "trading_calendar.csv",
+                      "env_manifest.json")
+            if not all((pf / n).is_file() for n in needed):
+                raise HTTPException(404, "内置样例（03_EXPERIMENTS/panel_fixture）缺失")
+            work = JOBS_ROOT / f"JOB-{uuid.uuid4().hex[:8]}"
+            work.mkdir(parents=True, exist_ok=True)
+            (work / "data").mkdir()
+            for n in needed:
+                shutil.copy(pf / n, work / "data" / n)
+            cfg = json.loads((REPO / "03_EXPERIMENTS" / "cli_fixture" / "verify_config.json")
+                             .read_text(encoding="utf-8"))
+            cfg["data_dir"] = "data"             # 执行与归档同一份配置（离线可复跑）
+            cfg["data_dir_note"] = ("相对本执行目录（round-18 执行身份修复）；"
+                                    "离线复跑：cd 到本目录后 fin-audit verify --config config.json --out report")
+            (work / "config.json").write_text(
+                json.dumps(cfg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            jid = _start_job(work, strict=strict_bool, label="内置样例演示（合成面板，非真实数据）",
+                             config_name="cli_fixture 预注册配置", data_name="panel_fixture（合成）")
+            return {"job_id": jid}
+        raise HTTPException(400, "source 必须是 staging、upload 或 fixture")
 
     @app.get("/api/v1/jobs")
     def jobs_list():

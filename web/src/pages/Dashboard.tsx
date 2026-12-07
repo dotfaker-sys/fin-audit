@@ -1,19 +1,30 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Alert, Button, Card, Col, Row, Statistic, Table, Typography } from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
+import { PlayCircleOutlined, ReloadOutlined } from "@ant-design/icons";
 import { api } from "../api/client";
 import { GateBadge } from "../components/ui";
 
 const { Text } = Typography;
 
 export default function Dashboard() {
+  const nav = useNavigate();
+  const [demoBusy, setDemoBusy] = useState(false);
   const { data: runs, isLoading, isError, refetch } = useQuery({
     queryKey: ["runs"], queryFn: () => api.runs(), retry: 2,
   });
   const { data: count } = useQuery({ queryKey: ["runsCount"], queryFn: () => api.runCount() });
   const { data: health } = useQuery({ queryKey: ["health"], queryFn: () => api.health() });
   const last = runs?.[0];
+
+  async function startDemo() {
+    setDemoBusy(true);
+    try {
+      nav(`/jobs/${(await api.startJobFixture(true)).job_id}`);
+    } finally { setDemoBusy(false); }
+  }
 
   const columns = [
     {
@@ -51,7 +62,13 @@ export default function Dashboard() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <Typography.Title level={4} style={{ margin: 0 }}>Dashboard</Typography.Title>
+      <Row justify="space-between" align="middle">
+        <Typography.Title level={4} style={{ margin: 0 }}>Dashboard</Typography.Title>
+        <Button icon={<PlayCircleOutlined />} onClick={startDemo} loading={demoBusy}
+                title="跑一个内置合成样例，60 秒看完全流程；样例为合成面板，非真实数据">
+          60 秒演示（内置样例，非真实数据）
+        </Button>
+      </Row>
 
       {/* 门三态（硬钉常量） */}
       <Row gutter={[12, 12]}>

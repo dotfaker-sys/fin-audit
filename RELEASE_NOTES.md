@@ -1,4 +1,15 @@
-# RELEASE NOTES — v1.5.0（2026-12-06，最新）
+# RELEASE NOTES — v1.6.0（2026-12-07，最新）
+
+## v1.5 → v1.6（round-19：在线抓取 + 预览曲线 + 一键 Demo）
+- **① Web 在线抓取模式**（新模块 `fin_audit/fetch_tencent.py`）：腾讯 ifzq fqkline 直连（无需 API key）——输代码+日期区间+复权口径 → 抓取即出生证（来源/接口 URL/抓取时间/原始字节 SHA-256）→ `fetch_provenance.json` 随契约归档、摘要钉进 verify_config（config 进 report 哈希账目）→ 同一 Job 执行。口径红线在 UI 与 provenance 双重声明：前/后复权是数据商绑定的（round-11 实证），换源/换口径属预注册级变更。
+- **② 预览即画图 + 完成自动跳转**：CSV/抓取两模式的预览阶段直接渲染收益曲线（截尾≤600 点/资产、≤12 资产，截尾如实声明）；Job 完成后 3 秒倒计时自动进入执行记录页（仅对本页亲历 running→done 的任务生效，回看历史不跳）。
+- **③ 一键 Demo**：Dashboard「60 秒演示」按钮——内置合成面板样例（明确标注非真实数据），60 秒看完全流程（上传态→五站→门→曲线）。
+- 纪律不变：抓取层零新增依赖（stdlib urllib）；数据层零统计代码；门状态硬钉 F=NOT_OPEN / D=BLOCKED / D1=PENDING；契约原样存档于执行记录目录，第三方可离线复算。
+- 新测试 9 条（test_fetch_tencent.py）：解析/校验/端点（monkeypatch 零联网）/出生证归档与 config 钉入/内置样例 Job/非法 source。200 tests 全绿。
+
+---
+
+# RELEASE NOTES — v1.5.0（2026-12-06）
 
 ## v1.3 → v1.5（round-16~18：全功能 Web 层 + 可信工作台）
 - v1.3：全功能 Web 层（React SPA + /api/v1；Dashboard/New Run/Run Detail；zip-slip/symlink/超限拒绝；DELETE fail-closed）

@@ -1,4 +1,5 @@
-import { useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Card, Spin, Steps, Tag, Typography } from "antd";
 import { Link } from "react-router-dom";
@@ -14,12 +15,32 @@ const stageLabel: Record<string, string> = {
 
 export default function JobDetail() {
   const { jobId = "" } = useParams();
+  const nav = useNavigate();
+  const [autoJumpIn, setAutoJumpIn] = useState<number | null>(null);
+  const prevState = useRef<string | undefined>(undefined);
   const { data: job } = useQuery({
     queryKey: ["job", jobId],
     queryFn: () => api.job(jobId),
     enabled: !!jobId,
     refetchInterval: (q) => (q.state.data?.state === "running" ? 2000 : false),
   });
+
+  // 完成自动跳转（round-19 ②）：仅对"本页亲历 running→done"的任务生效；
+  // 直接打开一个已完成任务的页面不跳（用户可能就是回来看记录的）。
+  useEffect(() => {
+    if (!job) return;
+    if (job.state === "done" && job.exec_id && prevState.current === "running") {
+      setAutoJumpIn(3);
+    }
+    prevState.current = job.state;
+  }, [job?.state, job?.exec_id]);
+  useEffect(() => {
+    if (autoJumpIn === null || !job?.exec_id) return;
+    if (autoJumpIn <= 0) { nav(`/runs/${job.exec_id}`, { replace: true }); return; }
+    const t = setTimeout(() => setAutoJumpIn(autoJumpIn - 1), 1000);
+    return () => clearTimeout(t);
+  }, [autoJumpIn, job?.exec_id]);
+
   if (!job) return <Spin />;
   const stages = job.stages ?? {};
   const stageState = (name: string) =>
@@ -66,6 +87,7 @@ export default function JobDetail() {
                description={<span>
                  <Link to={`/runs/${job.exec_id}`} style={{ fontFamily: "JetBrains Mono, monospace" }}>{job.exec_id}</Link>
                  {typeof job.rc === "number" && <Text type="secondary"> · rc={job.rc}</Text>}
+                 {autoJumpIn !== null && <Text type="secondary"> · {autoJumpIn} 秒后自动进入执行记录页…</Text>}
                </span>} />
       )}
 
