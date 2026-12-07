@@ -20,13 +20,16 @@ jobs:
       - name: Build web frontend (SPA → web/dist)
         run: cd web && npm ci --no-audit --no-fund && npm run build && npm test
       - name: E2E (Playwright, smoke)
+        # CI #47 教训：本步骤曾含 `pip install -e ".[web]"`——裸 pip 在 runner 上解析到
+        # 系统 python3.14 的 user-site，把锁定环境污染（numpy 等升级→rliable/arch import
+        # 崩→serve 启动即死→四条 e2e 全部 CONNECTION_REFUSED）。前面步骤已装好一切，
+        # 本步骤只装浏览器、起服务、跑测试，**不碰 pip**。
         run: |
           cd web
           npx playwright install chromium --with-deps
           cd ..
-          pip install -e ".[web]"
           python -m fin_audit.cli serve --port 8300 &
-          sleep 6
+          sleep 8
           cd web && npx playwright test
       - uses: actions/setup-python@v5
         with:
