@@ -347,6 +347,14 @@ def main(argv=None) -> int:
     s = sub.add_parser("serve", help="启动本地 Web 工作台（可选依赖 [web]）")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8300)
+    pl = sub.add_parser("pipeline", help="S1→S5 大规模管线：池→限速抓取→回放清洗→分桶契约→批量审计→聚合读数")
+    pl.add_argument("--pool", required=True, help="池文件 JSON（schema=fin_audit_pool/1，含 rules_note）")
+    pl.add_argument("--out", required=True, help="管线输出目录")
+    pl.add_argument("--source", default="auto", help="数据源 auto/tencent/sina/akshare（整单 fail-over，不混池）")
+    pl.add_argument("--qps", type=float, default=2.0, help="每源请求速率上限（礼貌抓取，默认 2）")
+    pl.add_argument("--bucket-size", type=int, default=8, help="每桶资产数上限（默认 8）")
+    pl.add_argument("--eval-lag", type=int, default=1, help="eval_time 滞后交易日数（默认 1）")
+    pl.add_argument("--strict", action="store_true", help="正式审计模式（数据完整性违规 rc=4）")
     args = ap.parse_args(argv)
 
     if args.command == "serve":
@@ -362,6 +370,26 @@ def main(argv=None) -> int:
             sk.bind((args.host, args.port))
         uvicorn.run(create_app(), host=args.host, port=args.port, log_level="info")
         return 0
+
+    if args.command == "pipeline":
+        from .pipeline import run_pipeline
+        from .pools import load_pool
+        try:
+            load_pool(args.pool)                    # 先校验池（fail-closed 提前到入口）
+            report = run_pipeline(args.pool, args.out, source=args.source, qps=args.qps,
+                                  bucket_size=args.bucket_size, eval_lag=args.eval_lag,
+                                  strict=args.strict)
+        except Exception as ex:                     # noqa: BLE001 - CLI 入口如实转述
+            print(f"fin-audit pipeline: {type(ex).__name__}: {ex}", file=sys.stderr)
+            return 2
+        agg = report["aggregate"]
+        print(f"fin-audit pipeline: 池={report['pool_name']}（sha256 {report['pool_sha256'][:12]}…） "
+              f"源={report['source_id']} 口径={report['adjust_method']}")
+        print(f"  桶 {agg['buckets_ok']}/{agg['buckets_total']} 成功"
+              f"（失败 {agg['buckets_failed']}，失败详情见 pipeline_report.json）")
+        print(f"  门状态（硬钉）: {agg['gates_pinned']}")
+        print(f"  完整报告: {Path(args.out) / 'pipeline_report.json'}")
+        return 0 if agg["buckets_failed"] == 0 else 1
 
     if args.command == "ingest":
         from .ingest import IngestError, build_contract, load_returns

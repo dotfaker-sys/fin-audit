@@ -36,7 +36,7 @@ fin-audit serve --port 8300          # 浏览器打开 http://127.0.0.1:8300
 pip install -e .
 fin-audit ingest --returns your_returns.csv --out my_contract   # CSV → 契约目录
 fin-audit verify --config my_contract/verify_config.json --out my_report --strict
-pytest -q                                    # 210 tests
+pytest -q                                    # 218 tests
 ```
 
 **场景 D · 我收到一份报告要复核**
@@ -75,9 +75,9 @@ fin-audit verify --config config.json --out recomputed --strict   # 离线复跑
 git clone https://github.com/dotfaker-sys/fin-audit.git
 cd fin-audit
 pip install -r REQUIREMENTS_LOCKED.txt && pip install -e ".[web]"
-pytest -q                                    # 210 tests（CI: Linux + 锁定依赖）
+pytest -q                                    # 218 tests（CI: Linux + 锁定依赖）
 fin-audit serve --port 8300                  # 全功能工作台（React SPA + /api/v1）
-python tools/demo_audit.py                   # 3 分钟"它抓到过什么"演示
+fin-audit pipeline --pool pool.json --out out/  # S1→S5 大规模管线（池→抓取→回放→分桶→批量审计→聚合）
 ```
 
 - 架构：**Web 只做壳，统计只在 `run_verify()` 五站**；门状态由 `report.py` 常量硬钉，任何层不得改 OPEN

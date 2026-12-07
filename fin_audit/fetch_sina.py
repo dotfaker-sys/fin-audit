@@ -106,6 +106,8 @@ def build_fetch_contract(codes: list[str], beg: str, end: str, adj: str,
                          fixture_note: str = "fetch(sina) 生成：生命周期信息未提供") -> dict:
     """新浪源契约构建（与 fetch_tencent.build_fetch_contract 同构；raw-only）。"""
     code6s = [_norm_code(c) for c in codes]
+    if len(set(code6s)) != len(code6s):
+        raise FetchError("存在重复代码")
     beg, end = _validate_window(beg, end)
     adj = adj.strip().lower()
 

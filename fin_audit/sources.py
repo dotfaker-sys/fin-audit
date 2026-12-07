@@ -13,9 +13,11 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import fetch_sina, fetch_tencent
-from .fetch_tencent import FetchError
+from .fetch_tencent import FetchError, _norm_code, _validate_window
 
 __all__ = ["SOURCES", "resolve_source", "source_candidates"]
+
+MAX_CODES = 8
 
 SOURCES: dict[str, dict] = {
     "tencent": {"module": fetch_tencent, "calibers": ("qfq", "hfq", "raw"),
@@ -23,6 +25,11 @@ SOURCES: dict[str, dict] = {
     "sina": {"module": fetch_sina, "calibers": ("raw",),
              "label": "新浪 getKLineData（仅未复权；datalen≤1900 行，实测约 7.7 年）"},
 }
+# 第三源（round-23，可选依赖）：fetch_akshare 模块本身可导入（akshare 懒加载），
+# 未安装 akshare 时该源会在 fetch_daily 处响亮报错——注册表如实保留条目。
+from . import fetch_akshare as _fa                                        # noqa: E402
+SOURCES["akshare"] = {"module": _fa, "calibers": ("qfq", "hfq", "raw"),
+                      "label": "akshare 东财日线（可选依赖；行为随版本浮动，锁版本）"}
 
 
 def source_candidates(source: str, adj: str) -> list[str]:
@@ -44,13 +51,24 @@ def source_candidates(source: str, adj: str) -> list[str]:
 def resolve_source(codes: list[str], beg: str, end: str, adj: str,
                    out_dir: str | Path, *, source: str = "auto", eval_lag: int = 1,
                    fixture_note: str = "fetch 生成：生命周期信息未提供") -> dict:
-    """整单 fail-over：按候选顺序尝试，全部失败则汇总错误（失败清单入账）。"""
+    """整单 fail-over：按候选顺序尝试，全部失败则汇总错误（失败清单入账）。
+
+    **用户输入错误在轮换前前置校验**（代码格式/重复/数量/窗口/口径）——输入错误不是
+    源的错，fail-over 不该替它换源重试（round-22 CI 教训：dup 码竟 fail-over 到第三源
+    还触发了真实网络请求）。
+    """
+    code6s = [_norm_code(c) for c in codes]
+    if len(set(code6s)) != len(code6s):
+        raise FetchError("存在重复代码")
+    if not 1 <= len(code6s) <= MAX_CODES:
+        raise FetchError(f"代码数量必须在 1..{MAX_CODES}")
+    beg, end = _validate_window(beg, end)
     candidates = source_candidates(source, adj)
     errors: dict[str, str] = {}
     for sid in candidates:
         try:
             got = SOURCES[sid]["module"].build_fetch_contract(
-                codes, beg, end, adj, out_dir, eval_lag=eval_lag, fixture_note=fixture_note)
+                code6s, beg, end, adj, out_dir, eval_lag=eval_lag, fixture_note=fixture_note)
         except Exception as ex:
             errors[sid] = f"{type(ex).__name__}: {ex}"
             continue

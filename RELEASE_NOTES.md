@@ -1,4 +1,21 @@
-# RELEASE NOTES — v1.9.0（2026-12-07，最新）
+# RELEASE NOTES — v1.10.0（2026-12-07，最新）
+
+## v1.9 → v1.10（round-23：S0–S5 大规模管线落地 + 第三源，QuantAudit 底盘就位）
+用户裁定 QuantAudit 方向（开源量化+AI+风险审计）后，本位（验钞机）先行——大规模管线的五段全部落地：
+- **S0 池预注册**（`pools.py`）：池文件 = 预注册对象（schema fin_audit_pool/1，加载即算 SHA-256 随全管线产物钉住；**rules_note 必填**——没有选取规则的池不可入管线，幸存者偏差纪律不破）。
+- **S1 限速批量抓取**（`fetch_worker.py`）：**池级单源**（round-11 口径纪律：覆盖不了整池就如实报错，不混池）+ 每源 QPS 限速 + 指数退避重试 + 原始字节不可变落盘 + 出生证 + FETCH_MANIFEST（**失败是账目**，逐代码入清单）。
+- **S2 确定性回放 + 跨源对账**（`reconcile.py`）：回放不重抓（wall-clock 留在 S1）；跨源对账**只支持 raw**（qfq 数据商绑定不可比），只出报告不改数。
+- **S3 契约分桶**（`pipeline.py`）：池收益 → N 桶契约，**对齐执行记录形态**（config.json + data/），data_dir 相对化 + 池溯源键钉进 config。
+- **S4 批量审计**：线程池逐桶 run_verify（与 Web Job Center 同一函数）；**桶失败入账不中断**。
+- **S5 聚合读数**：只汇总已有 report 字段；门状态硬钉（管线层不可改写）。
+- **第三源 akshare（可选依赖）**：`fetch_akshare.py` 懒加载——**不进锁定环境**（akshare 的 pandas 约束可能破坏审计核心）；实测踩到 1.20.46 API 改名（stock_zh_a_hist→em）并兼容处理；真网络端到端通（600519 2024 qfq 242 行，出生证钉 akshare.emoney.hist）。
+- **CLI**：`fin-audit pipeline --pool ... --out ...`（--source/--qps/--bucket-size/--strict）。
+- **真数据全管线 smoke**：live_demo 池（600519+000002，2024 全年 qfq，池哈希预注册）→ 桶 1/1 成功 → 门硬钉 NOT_OPEN/BLOCKED/PENDING。
+- 测试 218 条（+8 test_pipeline，全离线：fake 源 + 合成字节）；三源（腾讯/新浪/akshare）全部真网络实测。版本 1.10.0；MANIFEST 重签。**round-24 排期**：轨迹契约适配器（vectorbt 优先）+ 策略模板 DSL + Optuna 网格（QuantAudit 生成层接入审计层的管子）。
+
+---
+
+# RELEASE NOTES — v1.9.0（2026-12-07）
 
 ## v1.8 → v1.9（round-22：多源轮换 + 业余友好 A 组 + 工程质量 B 组，全量采纳用户点单）
 - **第二数据源新浪 + 整单 fail-over 轮换（"多 API 减拥堵"的口径纪律兼容解）**：新模块 `fetch_sina.py`（新浪 getKLineData 日线；**端点行为 2026-12-07 实测记档**：仅未复权、datalen≤1900 行≈7.7 年、超限返回 null）+ `sources.py` 注册表（auto=腾讯→新浪按口径过滤）。**轮换语义=整单切换，不做资产级混源**——round-11 实证"前复权是数据商绑定的"（腾讯 qfq ≠ 新浪 qfq，13% 发散），一份契约只能有一个来源，provenance 记录实际源；源失败清单全部入账。真网络实测：auto 选腾讯、强制新浪均端到端通（同窗口 242 行，双源各自字节哈希）。raw 口径新增"未复权跳变"诚实警告。
