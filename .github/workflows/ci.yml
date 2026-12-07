@@ -20,18 +20,13 @@ jobs:
       - name: Build web frontend (SPA → web/dist)
         run: cd web && npm ci --no-audit --no-fund && npm run build && npm test
       - name: E2E (Playwright, smoke)
-        # CI #47/#48 两次教训：
-        # ① 裸 pip 重装污染锁定环境（#47）；② 裸 `python` 与 `pytest` 在 runner 上
-        # 可能解析到不同解释器（#48：pytest 环境有 numpy，python 环境没有，serve 启动即死）。
-        # 修复：用 pytest 同目录的 python 起 serve——与跑测试的解释器完全同一。
+        # CI #47/#48/#50 三次教训（详见 STATUS）：pip 污染 / 解释器不一致 / bash 后台
+        # 生命周期不可靠。最终方案：服务器生命周期交给 Playwright webServer 托管
+        # （起服务→轮询 /api/v1/health→测毕清理），本步骤只装浏览器+跑测试。
         run: |
           cd web
           npx playwright install chromium --with-deps
-          cd ..
-          SERVE_PY="$(dirname "$(command -v pytest)")/python"
-          "$SERVE_PY" -m fin_audit.cli serve --port 8300 &
-          sleep 8
-          cd web && npx playwright test
+          npx playwright test
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
