@@ -27,9 +27,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r REQUIREMENTS_LOCKED.txt
           pip install -e .
-          pip install -e ".[web]"   # round-14：web 工作台可选项（TestClient 覆盖）
+          pip install -e ".[web,dev]"   # round-14：web 工作台可选项；round-21：dev=xdist 并行
       - name: Run full test suite
-        run: pytest -q
+        # round-21：xdist 并行 + 测试密封化（FIN_AUDIT_WEB_ROOT 每 worker 独立临时根）
+        run: pytest -q -n auto --dist loadfile
       - name: CLI smoke (verify pipeline)
         run: |
           fin-audit verify --config 03_EXPERIMENTS/cli_fixture/verify_config.json --out ./ci_out

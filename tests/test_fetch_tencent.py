@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient   # noqa: E402
 
 import fin_audit.fetch_tencent as ft        # noqa: E402
 from fin_audit._paths import repo_root      # noqa: E402
+import fin_audit.web as webmod              # noqa: E402
 from fin_audit.web import app               # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -151,7 +152,7 @@ def test_birth_certificate_archived_and_pinned_in_config(fetched_staging):
     assert {g: rep["gates"][g] for g in ("F", "D", "D1")} == {
         "F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
     # 出生证随执行记录归档：契约目录内有 fetch_provenance.json 全文
-    exec_dir = repo_root() / "web_runs" / job["exec_id"]
+    exec_dir = webmod.RUNS_ROOT / job["exec_id"]
     prov = json.loads((exec_dir / "data" / "fetch_provenance.json").read_text(encoding="utf-8"))
     assert prov["schema"] == "fin_audit_data_provenance/v2"
     assert prov["dataset"]["source"] == "tencent.ifzq.fqkline"

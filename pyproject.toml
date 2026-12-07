@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fin-audit"
-version = "1.7.0"
+version = "1.8.0"
 description = "金融回测统计有效性评估工具 / 现成方法的严格适配层（不宣称统计方法创新）"
 requires-python = ">=3.10"
 dependencies = [
@@ -18,8 +18,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
-web = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "python-multipart>=0.0.9"]
+dev = ["pytest>=8", "pytest-xdist>=3.5"]
+web = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "python-multipart>=0.0.9", "slowapi>=0.1.9"]
 
 [project.scripts]
 fin-audit = "fin_audit.cli:main"

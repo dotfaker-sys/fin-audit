@@ -31,8 +31,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 try:                                     # 可选依赖：审计核心不 import 本模块即不受影响
-    from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+    from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
     from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+    from slowapi import Limiter, _rate_limit_exceeded_handler
+    from slowapi.errors import RateLimitExceeded
+    from slowapi.util import get_remote_address
 except ImportError as _e:                # pragma: no cover
     raise ImportError("web 界面需要可选依赖：pip install -e .[web]") from _e
 
@@ -42,9 +45,12 @@ from .report import verify_hashes
 
 HERE = Path(__file__).resolve().parent          # fin_audit/
 REPO = HERE.parent                              # 仓库根
-RUNS_ROOT = REPO / "web_runs"                   # 执行记录（每 exec 一目录）
-STAGING_ROOT = REPO / "web_staging"             # CSV 接入暂存
-JOBS_ROOT = REPO / "web_jobs"                   # 任务工作区 + job.json
+# round-21：根目录可用 FIN_AUDIT_WEB_ROOT 覆写（测试密封化——不再污染仓库目录；
+# xdist 并行 worker 各自独立临时根）。默认行为不变（仓库根下 web_runs/web_staging/web_jobs）。
+_WEB_ROOT = Path(os.environ["FIN_AUDIT_WEB_ROOT"]) if os.environ.get("FIN_AUDIT_WEB_ROOT") else REPO
+RUNS_ROOT = _WEB_ROOT / "web_runs"              # 执行记录（每 exec 一目录）
+STAGING_ROOT = _WEB_ROOT / "web_staging"        # CSV 接入暂存
+JOBS_ROOT = _WEB_ROOT / "web_jobs"              # 任务工作区 + job.json
 DIST = REPO / "web" / "dist"
 
 MAX_ZIP_BYTES = 50 * 1024 * 1024
@@ -86,7 +92,23 @@ NOT_BUILT_PAGE = (
 def create_app() -> FastAPI:
     app = FastAPI(title="fin-audit API", docs_url="/api/docs", redoc_url=None)
     for d in (RUNS_ROOT, STAGING_ROOT, JOBS_ROOT):
-        d.mkdir(exist_ok=True)
+        d.mkdir(parents=True, exist_ok=True)
+
+    # ---- 限流（round-21：~50 条异常任务事件的悬案落地）----
+    # 默认 30 次/分钟/IP，作用于重量级写端点（ingest/fetch/jobs）。
+    # FIN_AUDIT_RATE_LIMIT 覆写（如 "5/minute"）；设 "0" 关闭（测试默认关闭）。
+    _limit = os.environ.get("FIN_AUDIT_RATE_LIMIT", "30/minute")
+    limiter: Limiter | None = None
+    if _limit != "0":
+        limiter = Limiter(key_func=get_remote_address)
+        app.state.limiter = limiter
+        app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+    def rate_limited(fn):
+        """限流装饰器：关闭时原样返回，避免每个端点写条件分支。"""
+        if limiter is not None:
+            return limiter.limit(_limit)(fn)
+        return fn
 
     # ================= 帮助函数 =================
     def require_write_key(x_api_key: str | None, *, destructive: bool) -> None:
@@ -254,7 +276,8 @@ def create_app() -> FastAPI:
 
     # ---- CSV 接入向导（P0-2）----
     @app.post("/api/v1/ingest")
-    def ingest(file: UploadFile = File(...), eval_lag: int = Form(1)):
+    @rate_limited
+    def ingest(request: Request, file: UploadFile = File(...), eval_lag: int = Form(1)):
         if not file.filename or not file.filename.lower().endswith(".csv"):
             raise HTTPException(400, "请上传 .csv 文件")
         raw = file.file.read()
@@ -290,7 +313,8 @@ def create_app() -> FastAPI:
 
     # ---- 在线抓取（round-19：腾讯源，出生证纪律不变）----
     @app.post("/api/v1/fetch")
-    def fetch_online(symbols: str = Form(...), beg: str = Form(...), end: str = Form(...),
+    @rate_limited
+    def fetch_online(request: Request, symbols: str = Form(...), beg: str = Form(...), end: str = Form(...),
                      adj: str = Form("qfq"), eval_lag: int = Form(1),
                      x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=False)
@@ -339,7 +363,8 @@ def create_app() -> FastAPI:
 
     # ---- Job Center（P0-3）----
     @app.post("/api/v1/jobs")
-    def start_job(source: str = Form(...), sid: str | None = Form(None),
+    @rate_limited
+    def start_job(request: Request, source: str = Form(...), sid: str | None = Form(None),
                   config: UploadFile | None = File(None), data: UploadFile | None = File(None),
                   strict: str = Form("true"), x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=False)
@@ -534,7 +559,9 @@ def create_app() -> FastAPI:
 def _report_file(rid: str, name: str, media: str) -> FileResponse:
     if not rid or "/" in rid or "\\" in rid:
         raise HTTPException(400, "非法 run_id")
-    p = REPO / "web_runs" / rid / name
+    # round-21：必须走 RUNS_ROOT（密封根可覆写）——硬编码 REPO/web_runs 曾在
+    # 密封根模式下捞到旧会话陈旧 run（CI 无法发现，本机陈旧数据才能触发）
+    p = RUNS_ROOT / rid / name
     if not p.is_file():
         raise HTTPException(404, "报告文件缺失")
     return FileResponse(p, media_type=media, filename=name)   # 原字节，不重编码

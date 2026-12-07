@@ -123,7 +123,7 @@ def test_execution_records_not_overwritten(tmp_path_factory):
 def test_archived_config_offline_rerun(verified_run):
     """P0-1 验收：归档 config（相对 data_dir）可在 run 目录内离线复跑。"""
     rid = verified_run["run_id"]
-    run_dir = repo_root() / "web_runs" / rid
+    run_dir = webmod.RUNS_ROOT / rid
     cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     assert cfg["data_dir"] == "data", "归档配置未相对化（临时绝对路径回归）"
     # 直接以 config-dir 相对解析验证（_resolve_data_dir 新语义）
@@ -163,7 +163,7 @@ def test_report_downloads_byte_identical(verified_run):
     rid = verified_run["run_id"]
     for name in ("report.md", "report.json"):
         r = client.get(f"/api/v1/runs/{rid}/{name}")
-        stored = (repo_root() / "web_runs" / rid / name).read_bytes()
+        stored = (webmod.RUNS_ROOT / rid / name).read_bytes()
         assert r.content == stored
 
 
@@ -301,3 +301,17 @@ def test_sample_csv_download():
     assert "attachment" in r.headers.get("content-disposition", "")
     assert r.headers["content-type"].startswith("text/csv")
     assert b"date" in r.content[:200] or b"asset" in r.content[:200]
+
+
+def test_rate_limit_429_on_write_endpoints(monkeypatch):
+    """round-21 限流落地：限流打开时重量级写端点超限返回 429（测试环境默认关闭限流）。"""
+    from fin_audit.web import create_app
+    monkeypatch.setenv("FIN_AUDIT_RATE_LIMIT", "2/minute")
+    fresh = TestClient(create_app())
+    for _ in range(2):
+        r = fresh.post("/api/v1/jobs", data={"source": "staging"})   # 缺 sid -> 400（快速失败路径）
+        assert r.status_code == 400, r.text
+    r = fresh.post("/api/v1/jobs", data={"source": "staging"})
+    assert r.status_code == 429, r.text
+    # 限流只作用于写端点：读端点不受影响
+    assert fresh.get("/api/v1/health").status_code == 200

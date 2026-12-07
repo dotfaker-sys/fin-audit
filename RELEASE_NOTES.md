@@ -1,4 +1,17 @@
-# RELEASE NOTES — v1.7.0（2026-12-07，最新）
+# RELEASE NOTES — v1.8.0（2026-12-07，最新）
+
+## v1.7 → v1.8（round-21：大规模计算的地基与护栏）
+用户裁定 ABCD 四组集成全收；本轮先落 **D 组治理件 + 工程地基**，为 round-23 大规模管线（S0–S5）铺路：
+- **slowapi 限流（MIT）落地悬案**：重量级写端点（ingest/fetch/jobs）默认 30 次/分钟/IP——此前 ~50 条异常自动任务的直接对策；`FIN_AUDIT_RATE_LIMIT` 覆写、`"0"` 关闭（测试默认关闭，另设 429 专项测试）。
+- **测试密封化**：`FIN_AUDIT_WEB_ROOT` 可覆写 runs/staging/jobs 根目录——pytest 不再写仓库 web_runs/web_staging/web_jobs；xdist 并行 worker 各自独立临时根。
+- **顺带抓出潜伏缺陷**：`_report_file` 硬编码 `REPO/web_runs`，在密封根下会把**陈旧会话的旧 run**当下载源（本地陈旧数据才触发，CI 抓不到）——已改为统一走 `RUNS_ROOT` 常量并留注释。
+- **pytest-xdist（MIT）**：CI 改为 `pytest -n auto --dist loadfile` 并行（密封根使然），测试提速。
+- **README 人群化重写**：三问三答（这是什么/给谁用/**不做什么**负面清单置顶）+ 五场景 Quickstart（研究者/开发者/复核者/教师 ≤5 步）+ 人话名词表 10 条——对齐"业余友好"方向。
+- 版本 1.8.0 同步；202 tests（+1 限流 429）；并行与串行双模式全绿。
+
+---
+
+# RELEASE NOTES — v1.7.0（2026-12-07）
 
 ## v1.6 → v1.7（round-20：更多开源长处 + 业余友好层）
 - **ECharts**（Apache-2.0，echarts/core 按需注册）：执行记录新增**每日收益日历热力图**（白=赚/灰=亏，一眼看出哪天亏）与**收益分布直方图**（等权口径，展示层非审计结论）；TradingView lightweight-charts 继续承担净值折线。

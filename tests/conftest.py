@@ -9,6 +9,12 @@ from pathlib import Path
 # 钉 UTF-8——Linux/CI 原生 UTF-8 不受影响，Windows 用户无需任何手动环境变量。
 os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+# round-21：Web 层测试密封化——限流关闭 + 根目录指向临时目录（xdist 每 worker 独立根，
+# 不再污染仓库 web_runs/web_staging/web_jobs）。生产/真实 serve 不受影响。
+os.environ.setdefault("FIN_AUDIT_RATE_LIMIT", "0")
+import tempfile as _tempfile
+os.environ.setdefault("FIN_AUDIT_WEB_ROOT",
+                      _tempfile.mkdtemp(prefix="fa_web_test_"))
 
 HERE = Path(__file__).resolve()
 ROOT = next((q for q in (HERE, *HERE.parents)
