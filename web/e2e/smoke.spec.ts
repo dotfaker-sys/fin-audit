@@ -39,9 +39,9 @@ test("证据中心：选择器与复核者三件事文案", async ({ page }) => 
 
 test("门徽章在总览可见（F PASS / D BLOCKED / D1 PENDING）", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(/F PASS/).first()).toBeVisible();
-  await expect(page.getByText(/D BLOCKED/).first()).toBeVisible();
-  await expect(page.getByText(/D1 PENDING/).first()).toBeVisible();
+  await expect(page.getByText(/FPASS/).first()).toBeVisible();
+  await expect(page.getByText(/DBLOCKED/).first()).toBeVisible();
+  await expect(page.getByText(/D1PENDING/).first()).toBeVisible();
 });
 
 test("侧栏导航：五项点击全部跳转（round-28 回归：Menu 曾未接路由）", async ({ page }) => {
