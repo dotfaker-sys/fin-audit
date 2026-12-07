@@ -34,7 +34,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 DATE_ALIASES = ("date", "日期", "trade_date", "日期", "bar_date")
@@ -199,7 +198,7 @@ def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
     from .panel import Panel
     panel = Panel.from_dir(out, fixture=False)
     summary = dict(
-        assets=int(ret_df["asset_id"].nunique()), rows=int(len(ret_df)),
+        assets=int(ret_df["asset_id"].nunique()), rows=len(ret_df),
         calendar_days=len(cal), eval_lag=eval_lag,
         dropped_tail_bars=dropped_tail, calendar_source=calendar_source,
         meta_source=meta_source, out_dir=str(out),

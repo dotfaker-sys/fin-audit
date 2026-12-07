@@ -27,9 +27,8 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field as dc_field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 
@@ -37,8 +36,15 @@ from . import panel
 from ._paths import artifact
 from .prereg import PREREG
 
-__all__ = ["load_frozen_fields", "ExceptionRecord", "ContractNotice", "ContractReport",
-           "ProtocolContractError", "validate_protocol_contract", "SCHEMA_V2_FIELDS"]
+__all__ = [
+    "SCHEMA_V2_FIELDS",
+    "ContractNotice",
+    "ContractReport",
+    "ExceptionRecord",
+    "ProtocolContractError",
+    "load_frozen_fields",
+    "validate_protocol_contract",
+]
 
 SCHEMA_V2_FIELDS = ("field", "frozen", "observed", "source",
                     "env_commit_hash", "disposition")
@@ -106,7 +112,7 @@ class ContractReport:
 
 
 class ProtocolContractError(Exception):
-    def __init__(self, report: "ContractReport"):
+    def __init__(self, report: ContractReport):
         super().__init__(f"离线数据契约与冻结口径冲突: {[e.field for e in report.exceptions]}")
         self.report = report
 

@@ -11,7 +11,6 @@
 """
 import subprocess
 import sys
-from pathlib import Path
 
 from fin_audit._paths import repo_root
 from fin_audit.provenance import validate_provenance

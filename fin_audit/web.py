@@ -39,9 +39,10 @@ try:                                     # 可选依赖：审计核心不 import
 except ImportError as _e:                # pragma: no cover
     raise ImportError("web 界面需要可选依赖：pip install -e .[web]") from _e
 
-from .fetch_tencent import FetchError, build_fetch_contract
+from .fetch_tencent import FetchError
 from .ingest import IngestError, build_contract, load_returns
 from .report import verify_hashes
+from .sources import resolve_source
 
 HERE = Path(__file__).resolve().parent          # fin_audit/
 REPO = HERE.parent                              # 仓库根
@@ -248,7 +249,7 @@ def create_app() -> FastAPI:
             with JOBS_LOCK:
                 JOBS[jid].update(state="error", error=f"结构错误: {ex}")
             _persist_job(jid)
-        except Exception as ex:                     # noqa: BLE001 - 任务级兜底
+        except Exception as ex:
             with JOBS_LOCK:
                 JOBS[jid].update(state="error", error=f"{type(ex).__name__}: {ex}")
             _persist_job(jid)
@@ -315,7 +316,7 @@ def create_app() -> FastAPI:
     @app.post("/api/v1/fetch")
     @rate_limited
     def fetch_online(request: Request, symbols: str = Form(...), beg: str = Form(...), end: str = Form(...),
-                     adj: str = Form("qfq"), eval_lag: int = Form(1),
+                     adj: str = Form("qfq"), eval_lag: int = Form(1), source: str = Form("auto"),
                      x_api_key: str | None = Header(default=None, alias="X-API-Key")):
         require_write_key(x_api_key, destructive=False)
         if eval_lag < 1:
@@ -325,21 +326,24 @@ def create_app() -> FastAPI:
         stage = STAGING_ROOT / sid
         stage.mkdir(parents=True, exist_ok=True)
         try:
-            got = build_fetch_contract(codes, beg, end, adj, stage / "contract",
-                                       eval_lag=eval_lag)
+            got = resolve_source(codes, beg, end, adj, stage / "contract",
+                                 source=source, eval_lag=eval_lag)
         except (FetchError, IngestError) as ex:
             shutil.rmtree(stage, ignore_errors=True)
             code = 400
             raise HTTPException(code, f"抓取/建契约失败: {ex}")
         s = got["staging_summary"]
         warnings = [
-            f"数据源={got['source']}——接口级出生证已随契约归档，进 report SHA-256 账目（第三方可复验）",
-            f"复权口径={got['adjust_method']}——前/后复权是数据商绑定的（round-11 实证），换源/换口径属预注册级变更",
+            f"数据源={got['source']}（source_id={got['source_id']}）——接口级出生证已随契约归档，进 report SHA-256 账目（第三方可复验）",
+            f"复权口径={got['adjust_method']}——前/后复权是数据商绑定的（round-11 实证）；整单 fail-over 切换来源，不做资产级混源",
             "日历=行情日期并集——建议提供真实交易日历（非交易日对齐=error）",
             "代码为手工挑选且无生命周期元数据——幸存者偏差声明资格=HAND_PICKED_POOL_ONLY",
-            "收益=close_to_close（复权价）；公司行为已隐含在复权价中",
+            *(["收益=close_to_close（复权价）；公司行为已隐含在复权价中"]
+              if got["adjust_method"] != "raw" else
+              ["收益=close_to_close（**未复权**）——分红/拆分日存在人为跳变，读数必须随口径声明解读"]),
         ]
-        return {"staging_id": sid, "source": got["source"],
+        return {"staging_id": sid, "source": got["source"], "source_id": got["source_id"],
+                "failover_errors": got.get("failover_errors") or {},
                 "adjust_method": got["adjust_method"], "window": got["window"],
                 "codes": got["codes"], "fetch_at_utc": got["fetch_at_utc"],
                 "assets": s["assets"], "rows": s["rows"],
@@ -470,7 +474,7 @@ def create_app() -> FastAPI:
                 continue
             try:
                 s = _summary(d)
-            except Exception:                    # noqa: BLE001 - 损坏条目跳过
+            except Exception:
                 continue
             if hash_ok is not None and s["hash_ok"] != (hash_ok.lower() == "true"):
                 continue
@@ -535,7 +539,7 @@ def create_app() -> FastAPI:
             assets.append({"asset_id": str(aid),
                            "dates": [str(x)[:10] for x in g["pred_time"]],
                            "rets": [float(x) for x in g["ret"]]})
-        return {"assets": assets, "rows": int(len(df))}
+        return {"assets": assets, "rows": len(df)}
 
     @app.delete("/api/v1/runs/{rid}")
     def delete_run(rid: str, x_api_key: str | None = Header(default=None, alias="X-API-Key")):

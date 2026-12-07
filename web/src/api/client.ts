@@ -76,6 +76,7 @@ export interface IngestPreview {
 
 export interface FetchPreview extends IngestPreview {
   source: string; adjust_method: string; window: [string, string];
+  source_id: string; failover_errors: Record<string, string>;
   codes: string[]; fetch_at_utc: string;
   per_code: Array<{ symbol: string; rows: number; date_range: [string, string]; response_bytes_sha256: string }>;
 }
@@ -95,13 +96,14 @@ export const api = {
     if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
     return res.json() as Promise<IngestPreview>;
   },
-  fetchOnline: async (symbols: string, beg: string, end: string, adj: string, evalLag: number) => {
+  fetchOnline: async (symbols: string, beg: string, end: string, adj: string, evalLag: number, source: string = "auto") => {
     const fd = new FormData();
     fd.append("symbols", symbols);
     fd.append("beg", beg);
     fd.append("end", end);
     fd.append("adj", adj);
     fd.append("eval_lag", String(evalLag));
+    fd.append("source", source);
     const res = await fetch(`${BASE}/fetch`, { method: "POST", headers: headers(), body: fd });
     if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
     return res.json() as Promise<FetchPreview>;

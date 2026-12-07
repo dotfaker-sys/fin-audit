@@ -1,4 +1,14 @@
-# RELEASE NOTES — v1.8.0（2026-12-07，最新）
+# RELEASE NOTES — v1.9.0（2026-12-07，最新）
+
+## v1.8 → v1.9（round-22：多源轮换 + 业余友好 A 组 + 工程质量 B 组，全量采纳用户点单）
+- **第二数据源新浪 + 整单 fail-over 轮换（"多 API 减拥堵"的口径纪律兼容解）**：新模块 `fetch_sina.py`（新浪 getKLineData 日线；**端点行为 2026-12-07 实测记档**：仅未复权、datalen≤1900 行≈7.7 年、超限返回 null）+ `sources.py` 注册表（auto=腾讯→新浪按口径过滤）。**轮换语义=整单切换，不做资产级混源**——round-11 实证"前复权是数据商绑定的"（腾讯 qfq ≠ 新浪 qfq，13% 发散），一份契约只能有一个来源，provenance 记录实际源；源失败清单全部入账。真网络实测：auto 选腾讯、强制新浪均端到端通（同窗口 242 行，双源各自字节哈希）。raw 口径新增"未复权跳变"诚实警告。
+- **业余友好 A 组**：**SheetJS (xlsx)**——Excel 拖入自动转 CSV（首个工作表，动态 import 不增首屏）；**react-copy-to-clipboard**——run_id/每条哈希一键复制（审计分享）；**jspdf+html2canvas**——报告页一键导出 PDF；**katex**（remark-math+rehype-katex）——报告公式排版。mermaid 流程图顺延 round-23（避免本轮 1MB 包体为一张静态图）。
+- **工程质量 B 组**：**vitest + @testing-library/react**（MIT）——前端测试从零起步（6 条：门徽章黑白语义/状态亮度/人话词典/等权序列），CI Node 步骤接入 `npm test`；**ruff（MIT）**——高信号子集 lint（显式豁免与项目纪律冲突项：UP009 UTF-8 声明=GBK 纪律、B008=FastAPI 惯用、RUF001/2/3=中文全角标点是内容），安全项已 autofix 并全量测试兜底；eslint/prettier 顺延（避免本轮大 churn）。akshare 第三源顺延 round-23（随 S1 管线一起进 registry，锁定版本纪律）。
+- 版本 1.9.0 同步；Python 210 tests（+8 多源/轮换）× 并行+串行双绿；前端 6 tests；MANIFEST 重签。
+
+---
+
+# RELEASE NOTES — v1.8.0（2026-12-07）
 
 ## v1.7 → v1.8（round-21：大规模计算的地基与护栏）
 用户裁定 ABCD 四组集成全收；本轮先落 **D 组治理件 + 工程地基**，为 round-23 大规模管线（S0–S5）铺路：

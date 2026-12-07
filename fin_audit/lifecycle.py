@@ -18,7 +18,6 @@
 """
 from __future__ import annotations
 
-from typing import Any
 
 # ---------------- 状态常量（预注册 §2，七个互斥状态） ----------------
 PRE_LISTING = "PRE_LISTING"

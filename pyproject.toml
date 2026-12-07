@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fin-audit"
-version = "1.8.0"
+version = "1.9.0"
 description = "金融回测统计有效性评估工具 / 现成方法的严格适配层（不宣称统计方法创新）"
 requires-python = ">=3.10"
 dependencies = [
@@ -18,11 +18,22 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-xdist>=3.5"]
+dev = ["pytest>=8", "pytest-xdist>=3.5", "ruff>=0.8"]
 web = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "python-multipart>=0.0.9", "slowapi>=0.1.9"]
 
 [project.scripts]
 fin-audit = "fin_audit.cli:main"
+
+# round-22：ruff 高信号子集（B 组工程质量）。与项目纪律冲突的风格项显式豁免：
+# UP009=coding 声明是 Windows GBK 纪律故意保留（round-13）；B008=FastAPI Form/File
+# 默认参数是框架标准写法；I001/E501/C408 等风格 churn 留待专门轮次。
+[tool.ruff.lint]
+select = ["F", "E4", "E7", "E9", "W", "UP", "B", "RUF"]
+ignore = ["UP009", "I001", "E501", "B008", "C408", "PLW1510", "TRY004",
+          "BLE001", "ISC004", "RUF007", "SIM102", "PERF102", "RUF059", "F841",
+          "RUF001", "RUF002", "RUF003",  # 中文全角标点是内容，不是"歧义字符"
+          "RUF043",                       # pytest.raises 中文消息匹配同理
+          "B905", "E741", "E702", "E402"]
 
 [tool.setuptools.packages.find]
 include = ["fin_audit*"]

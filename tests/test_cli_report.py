@@ -13,18 +13,16 @@
 """
 import hashlib
 import json
-import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
 from fin_audit import cli
 from fin_audit import d_gate as dg
 from fin_audit import report as RP
-from fin_audit._paths import repo_root, sealed_root
+from fin_audit._paths import repo_root
 from fin_audit.guards import sealed_hashes_unchanged
 
 CFG = repo_root() / "03_EXPERIMENTS" / "cli_fixture" / "verify_config.json"

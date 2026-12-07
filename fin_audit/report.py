@@ -39,13 +39,24 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ._paths import repo_root, sealed_root
+from ._paths import sealed_root
 from . import d_gate as dg
 
-__all__ = ["GATE_STATES", "VERDICT", "HashCheck", "sha256_file", "input_hashes",
-           "artifact_hashes", "runtime_fingerprint", "verify_hashes",
-           "build_report", "render_json", "render_markdown",
-           "REPORT_SCHEMA", "SELF_HASH_SCOPE_NOTE"]
+__all__ = [
+    "GATE_STATES",
+    "REPORT_SCHEMA",
+    "SELF_HASH_SCOPE_NOTE",
+    "VERDICT",
+    "HashCheck",
+    "artifact_hashes",
+    "build_report",
+    "input_hashes",
+    "render_json",
+    "render_markdown",
+    "runtime_fingerprint",
+    "sha256_file",
+    "verify_hashes",
+]
 
 REPORT_SCHEMA = "fin_audit_report/v1"
 GATE_STATES = {"F": "NOT_OPEN", "D": "BLOCKED", "D1": "PENDING"}
@@ -148,7 +159,7 @@ def _ver(name: str) -> str:
     except Exception:
         pass
     try:
-        from importlib.metadata import version, PackageNotFoundError
+        from importlib.metadata import version
         return str(version(name))
     except Exception:
         return "UNKNOWN"

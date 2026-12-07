@@ -22,7 +22,7 @@
 from __future__ import annotations
 
 import importlib.util
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +33,7 @@ from . import splitter
 from ._paths import artifact
 from .prereg import PREREG
 
-__all__ = ["AssetAxis", "KillLedger", "Notice", "Panel", "SEALED_COMPARE_FIELDS"]
+__all__ = ["SEALED_COMPARE_FIELDS", "AssetAxis", "KillLedger", "Notice", "Panel"]
 
 SEALED_COMPARE_FIELDS = ("T", "test", "naive", "pairs", "obs", "bo", "ao",
                          "kf0", "kfE", "emb", "last_idx", "kf0_set", "kfE_set")
@@ -142,12 +142,12 @@ class Panel:
     # ---------------------------------------------------------------- 构造
     @classmethod
     def from_frames(cls, calendar, meta: pd.DataFrame, returns: pd.DataFrame, *,
-                    source: str, fixture: bool = True, strict: bool = False) -> "Panel":
+                    source: str, fixture: bool = True, strict: bool = False) -> Panel:
         return cls(calendar, meta, returns, source=source, fixture=fixture, strict=strict)
 
     @classmethod
     def from_dir(cls, directory, *, fixture: bool = True,
-                 strict: bool = False) -> "Panel":
+                 strict: bool = False) -> Panel:
         """离线数据契约目录 → Panel。
 
         strict（v1.1.0 D2-01 模式边界）：

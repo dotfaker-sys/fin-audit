@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """门禁 02：快路径与封板件逐元素等价（fixture + 100 组随机轴）+ 契约参数 + 非交易日策略。"""
-import numpy as np, pandas as pd, pytest
+import numpy as np
+import pandas as pd
+import pytest
 from fin_audit.splitter import purge_split, index_of_eval_times, SplitConfig
 
 FIELDS = ["T", "test", "naive", "pairs", "obs", "bo", "ao",
@@ -91,7 +93,8 @@ def test_f_a_symmetric_difference_is_fully_parameterized(d4_module):
     边界如实：purgedcv 的 n_splits=6 切分点与 d4 单折 test=[20,30) 不是同一折定义，
     本断言只覆盖该已归因夹具，不推广为两实现普遍等价（F 门仍待核）。
     """
-    import numpy as np, purgedcv
+    import numpy as np
+    import purgedcv
     pred, evl, t0, t1, e = d4_module.fixture_axes()["main"]
     cv = purgedcv.PurgedKFold(n_splits=6,
                               prediction_times=np.array(pred, dtype="datetime64[ns]"),

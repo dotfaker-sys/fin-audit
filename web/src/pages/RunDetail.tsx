@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Alert, Card, Col, Descriptions, Row, Statistic, Table, Typography, Button, Tag } from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
+import CopyToClipboard from "react-copy-to-clipboard";
+import { Alert, Button, Card, Col, Descriptions, Row, Statistic, Table, Typography, Tag, message } from "antd";
+import { CopyOutlined, ReloadOutlined, FilePdfOutlined } from "@ant-design/icons";
 import { api } from "../api/client";
 import type { EChartsCoreOption } from "echarts/core";
 import { GateBadge } from "../components/ui";
@@ -48,6 +52,25 @@ export default function RunDetail() {
   const { runId = "" } = useParams();
   const [tab, setTab] = useState<"md" | "json">("md");
   const qc = useQueryClient();
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  async function exportPdf() {
+    if (!pageRef.current) return;
+    message.loading({ content: "正在生成 PDF…", key: "pdf", duration: 0 });
+    try {
+      const [{ default: html2canvas }, { default: jsPDF }] =
+        await Promise.all([import("html2canvas"), import("jspdf")]);
+      const canvas = await html2canvas(pageRef.current, { backgroundColor: "#0a0a0a", scale: 2 });
+      const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+      const w = pdf.internal.pageSize.getWidth();
+      const h = (canvas.height * w) / canvas.width;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, w, h);
+      pdf.save(`fin-audit-${runId}.pdf`);
+      message.success({ content: "PDF 已生成", key: "pdf" });
+    } catch (e) {
+      message.error({ content: `PDF 生成失败: ${e instanceof Error ? e.message : String(e)}`, key: "pdf" });
+    }
+  }
   const { data: rep, isLoading } = useQuery({
     queryKey: ["run", runId], queryFn: () => api.run(runId), enabled: !!runId,
   });
@@ -75,7 +98,7 @@ export default function RunDetail() {
   ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <div ref={pageRef} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {hashBad && (
         <Alert type="error" showIcon
                message="哈希账目异常"
@@ -87,9 +110,14 @@ export default function RunDetail() {
         <Col>
           <div style={{ fontSize: 11, color: "#9aa4b2" }}>run_id</div>
           <Title level={4} style={{ fontFamily: "JetBrains Mono, monospace", margin: 0 }}>{rep.run_id}</Title>
+          <CopyToClipboard text={rep.run_id}>
+            <Button size="small" type="text" icon={<CopyOutlined />}
+                    onClick={() => message.success("run_id 已复制——发给复核人即可定位这份报告")}>复制</Button>
+          </CopyToClipboard>
           <Typography.Paragraph type="secondary" style={{ marginTop: 6, maxWidth: 720 }}>{rep.verdict}</Typography.Paragraph>
         </Col>
         <Col style={{ display: "flex", gap: 8 }}>
+          <Button size="small" icon={<FilePdfOutlined />} onClick={exportPdf}>导出 PDF</Button>
           <GateBadge gate="F" state={rep.gates.F} />
           <GateBadge gate="D" state={rep.gates.D} />
           <GateBadge gate="D1" state={rep.gates.D1} />
@@ -225,7 +253,13 @@ export default function RunDetail() {
               {Object.entries(rep.hashes.inputs).map(([k, v]) => (
                 <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 8, borderBottom: "1px solid #1f2937", padding: "3px 0", fontSize: 11 }}>
                   <Text type="secondary" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{k}</Text>
-                  <Text code style={{ flexShrink: 0 }}>{String(v).slice(0, 16)}…</Text>
+                  <span style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
+                    <Text code>{String(v).slice(0, 16)}…</Text>
+                    <CopyToClipboard text={String(v)}>
+                      <Button size="small" type="text" icon={<CopyOutlined />}
+                              onClick={() => message.success("完整哈希已复制")} style={{ padding: 0 }} />
+                    </CopyToClipboard>
+                  </span>
                 </div>
               ))}
             </div>
@@ -303,7 +337,8 @@ export default function RunDetail() {
       }>
         {tab === "md"
           ? <div style={{ maxHeight: 400, overflow: "auto", fontSize: 13 }} className="report-md">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{md ?? ""}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]}
+                             rehypePlugins={[rehypeKatex]}>{md ?? ""}</ReactMarkdown>
             </div>
           : <pre style={{ maxHeight: 400, overflow: "auto", fontSize: 11 }}>{JSON.stringify(rep, null, 2)}</pre>}
       </Card>

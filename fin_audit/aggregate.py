@@ -41,8 +41,13 @@ import numpy as np
 from rliable import library as rlib
 from rliable import metrics as rmet
 
-__all__ = ["AGGREGATE_SEED", "AggregateReport", "aggregate_scores",
-           "curve_to_scalar", "DEFAULT_TAU"]
+__all__ = [
+    "AGGREGATE_SEED",
+    "DEFAULT_TAU",
+    "AggregateReport",
+    "aggregate_scores",
+    "curve_to_scalar",
+]
 
 AGGREGATE_SEED = 20261204
 DEFAULT_REPS = 2000

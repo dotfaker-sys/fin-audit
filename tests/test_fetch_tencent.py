@@ -19,7 +19,6 @@ httpx = pytest.importorskip("httpx")
 from fastapi.testclient import TestClient   # noqa: E402
 
 import fin_audit.fetch_tencent as ft        # noqa: E402
-from fin_audit._paths import repo_root      # noqa: E402
 import fin_audit.web as webmod              # noqa: E402
 from fin_audit.web import app               # noqa: E402
 

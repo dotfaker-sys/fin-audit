@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-__all__ = ["Prereg", "PREREG"]
+__all__ = ["PREREG", "Prereg"]
 
 # 覆盖率初值来自蓝图修订 06（行动清单 04）：写死在冻结配置内，改动走对拍协议。
 MIN_ASSET_COVERAGE = 0.5

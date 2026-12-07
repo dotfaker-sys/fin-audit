@@ -7,11 +7,14 @@
   **绝不原地 import**。封板件字节必须保持只读。
 """
 from __future__ import annotations
-import subprocess, sys, zipfile, hashlib
+import subprocess
+import sys
+import zipfile
+import hashlib
 from pathlib import Path
 from ._paths import artifact, sealed_root, repo_root
 
-__all__ = ["run_sealed", "run_batteries", "sealed_hashes_unchanged", "SEAL_DIR", "SMOKE_DIR"]
+__all__ = ["SEAL_DIR", "SMOKE_DIR", "run_batteries", "run_sealed", "sealed_hashes_unchanged"]
 
 SEAL_DIR = artifact("seal/d4_crosscheck.py").parent
 SMOKE_DIR = artifact("smoke/eval_smoke_v11.py").parent

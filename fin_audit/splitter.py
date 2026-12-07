@@ -17,10 +17,11 @@ O(T log T) 快路径，并把 F 门 F-A 暴露的两处契约差异参数化：
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-from dataclasses import dataclass, asdict
-from typing import Any, Sequence
+from dataclasses import dataclass
+from typing import Any
+from collections.abc import Sequence
 
-__all__ = ["purge_split", "SplitConfig", "index_of_eval_times", "DEFAULT_COVERAGE_MIN"]
+__all__ = ["DEFAULT_COVERAGE_MIN", "SplitConfig", "index_of_eval_times", "purge_split"]
 
 DEFAULT_COVERAGE_MIN = 0.5  # 预注册阈值: 改动走对拍协议, 不散落在实现里
 

@@ -8,7 +8,6 @@ R3 三层读数分离模板生效：erratum 的经验 FDP / FDR 估计 / 理论�
 
 本文件只锁账本与下游材料的引用纪律；不重跑任何实验、不改判据。
 """
-from pathlib import Path
 
 import hashlib
 

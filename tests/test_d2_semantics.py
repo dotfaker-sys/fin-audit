@@ -353,7 +353,6 @@ def _run_cli_strict(tmp: Path, contract_dir: Path):
 
 def test_cli_e2e_duplicate_bars_blocked_in_report(tmp_path):
     """T6 端到端：重复 bar_index → 正式 CLI 阻断 + 失败原因进报告。"""
-    from fin_audit import cli
     d = _make_contract_dir(tmp_path, dup_bar=True)
     rc, rep = _run_cli_strict(tmp_path, d)
     assert rc == 4, f"strict 正式路径违规数据必须非零退出，实得 rc={rc}"
@@ -370,7 +369,6 @@ def test_cli_e2e_duplicate_bars_blocked_in_report(tmp_path):
 
 def test_cli_e2e_nan_returns_blocked_in_report(tmp_path):
     """T7 端到端：NaN 收益 → 正式 CLI 阻断 + 失败原因进报告。"""
-    from fin_audit import cli
     d = _make_contract_dir(tmp_path, nan_ret=True)
     rc, rep = _run_cli_strict(tmp_path, d)
     assert rc == 4
@@ -381,7 +379,6 @@ def test_cli_e2e_nan_returns_blocked_in_report(tmp_path):
 
 def test_cli_e2e_contract_conflict_still_reported(tmp_path):
     """站 1 路径端到端：契约例外在 strict 下进报告（不静默吞）。"""
-    from fin_audit import cli
     # 复制真实夹具（轴长满足封板件对拍）并篡改 declared_fields 制造契约冲突
     src = repo_root() / "03_EXPERIMENTS" / "panel_fixture"
     d = tmp_path / "fixture_conflict"

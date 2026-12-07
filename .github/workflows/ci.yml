@@ -18,7 +18,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Build web frontend (SPA → web/dist)
-        run: cd web && npm ci --no-audit --no-fund && npm run build
+        run: cd web && npm ci --no-audit --no-fund && npm run build && npm test
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}

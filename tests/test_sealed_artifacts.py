@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 """门禁 01：封板件主入口 / 电池 / 冒烟 / 哈希梯子 / 字节只读 / 跨 CWD 复跑。"""
-import subprocess, sys, zipfile, io
+import subprocess
+import sys
+import zipfile
+import io
 from pathlib import Path
 from fin_audit import guards
-from fin_audit._paths import artifact, sealed_root, repo_root
+from fin_audit._paths import artifact, repo_root
 
 def test_gate_main_7of7_6of6():
     r = guards.run_sealed("seal/d4_crosscheck.py")

@@ -29,8 +29,14 @@ from dataclasses import dataclass
 
 import numpy as np
 
-__all__ = ["EBHResult", "DualChannelReport", "ebh_reject",
-           "separate_channels", "assert_no_fusion", "FUSION_KEYS"]
+__all__ = [
+    "FUSION_KEYS",
+    "DualChannelReport",
+    "EBHResult",
+    "assert_no_fusion",
+    "ebh_reject",
+    "separate_channels",
+]
 
 FUSION_KEYS = ("combined", "total", "overall_score", "weighted",
                "fused", "aggregate_score", "sum", "dsr_plus_ebh")

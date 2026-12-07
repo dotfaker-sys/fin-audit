@@ -36,7 +36,7 @@ from . import ebh
 from . import metrics as mt
 from . import panel as pn
 from . import report as rp
-from ._paths import repo_root, sealed_root
+from ._paths import repo_root
 from .guards import run_batteries, run_sealed, sealed_hashes_unchanged
 
 __all__ = ["main", "run_verify"]

@@ -32,10 +32,20 @@ import numpy as np
 from ._paths import artifact
 
 __all__ = [
-    "smoke", "DSRReport", "dsr_report", "DdofReport", "ddof_declaration",
-    "psr_moment_sensitivity", "SPAReport", "spa_report", "PBOReport", "pbo_report",
-    "cpcv_folds", "n_monotonicity",
-    "SPAHansenReport", "spa_hansen_report",
+    "DSRReport",
+    "DdofReport",
+    "PBOReport",
+    "SPAHansenReport",
+    "SPAReport",
+    "cpcv_folds",
+    "ddof_declaration",
+    "dsr_report",
+    "n_monotonicity",
+    "pbo_report",
+    "psr_moment_sensitivity",
+    "smoke",
+    "spa_hansen_report",
+    "spa_report",
 ]
 
 # ---------------------------------------------------------------- 封板件只读导入

@@ -5,7 +5,6 @@
 结构化 BLOCKED 输出、严格 NORMAL 畸形行检出。
 """
 import importlib.util
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +16,7 @@ spec = importlib.util.spec_from_file_location("d_gate_v3", HERE / "d_gate_realda
 v3 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v3)
 
-from fin_audit.lifecycle import (classify_asset_day, treatment_action, ACT_FREEZE)
+from fin_audit.lifecycle import (classify_asset_day, treatment_action)
 
 
 def _mk_fixture(n_days=40, n_assets=2):

@@ -80,6 +80,7 @@ export default function NewRun() {
   const [beg, setBeg] = useState("2019-01-02");
   const [end, setEnd] = useState("2020-12-31");
   const [adj, setAdj] = useState("qfq");
+  const [srcSel, setSrcSel] = useState("auto");
   const [fetched, setFetched] = useState<FetchPreview | null>(null);
 
   // 契约目录模式
@@ -103,7 +104,7 @@ export default function NewRun() {
   async function fetchOnline() {
     setBusy(true); setIngErr(""); setFetched(null);
     try {
-      setFetched(await api.fetchOnline(codes, beg, end, adj, evalLag));
+      setFetched(await api.fetchOnline(codes, beg, end, adj, evalLag, srcSel));
     } catch (e) {
       setIngErr(e instanceof Error ? e.message : String(e));
     } finally { setBusy(false); }
@@ -160,15 +161,33 @@ export default function NewRun() {
       </Radio.Group>
 
       {mode === "csv" && (
-        <Card size="small" title="第 1 步：上传回测收益 CSV"
+        <Card size="small" title="第 1 步：上传回测收益数据（CSV 或 Excel，业余友好）"
               extra={<Button size="small" icon={<DownloadOutlined />} href="/api/v1/sample-csv" download>
                        没有数据？下载示例 CSV 试试
                      </Button>}>
-          <Dragger accept=".csv" maxCount={1} style={{ background: "#0d1421" }}
-                   beforeUpload={(f) => { setCsvFile(f); setPreview(null); setIngErr(""); return false; }}>
+          <Dragger accept=".csv,.xlsx,.xls" maxCount={1} style={{ background: "#0d1421" }}
+                   beforeUpload={async (f) => {
+                     const name = f.name.toLowerCase();
+                     if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
+                       try {
+                         const XLSX = await import("xlsx");
+                         const buf = await f.arrayBuffer();
+                         const wb = XLSX.read(buf, { type: "array" });
+                         const csv = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);
+                         const csvFile = new File([csv], f.name.replace(/\.(xlsx|xls)$/i, ".csv"),
+                                                  { type: "text/csv" });
+                         setCsvFile(csvFile); setPreview(null); setIngErr("");
+                       } catch (e) {
+                         setIngErr(`Excel 解析失败: ${e instanceof Error ? e.message : String(e)}`);
+                       }
+                     } else {
+                       setCsvFile(f); setPreview(null); setIngErr("");
+                     }
+                     return false;
+                   }}>
             <p style={{ fontSize: 32, color: "#595959", margin: 0 }}><InboxOutlined /></p>
-            {csvFile ? <Text code>{csvFile.name}</Text> :
-              <Text type="secondary">点击或拖入 CSV — wide（date,资产列…）或 long（asset,date,ret），列名自动识别</Text>}
+            {csvFile ? <Text code>{csvFile.name}（Excel 已自动转为 CSV）</Text> :
+              <Text type="secondary">点击或拖入 CSV / Excel — wide（date,资产列…）或 long（asset,date,ret），列名自动识别；Excel 首个工作表自动转 CSV</Text>}
           </Dragger>
           <Space style={{ marginTop: 12 }} align="center" wrap>
             <Text type="secondary"><Glossary term="eval_lag">eval_lag（执行日滞后交易日数）</Glossary></Text>
@@ -203,11 +222,22 @@ export default function NewRun() {
               <div>
                 <Text type="secondary">复权口径</Text>
                 <br />
-                <Select value={adj} onChange={setAdj} style={{ width: 190 }}
+                <Select value={adj} onChange={(v) => { setAdj(v); if (v !== "raw" && srcSel === "sina") setSrcSel("auto"); }}
+                        style={{ width: 190 }}
                         options={[
                           { value: "qfq", label: "qfq 前复权（默认）" },
                           { value: "hfq", label: "hfq 后复权" },
                           { value: "raw", label: "raw 不复权" },
+                        ]} />
+              </div>
+              <div>
+                <Text type="secondary">数据源（拥堵时整单切换，不混源）</Text>
+                <br />
+                <Select value={srcSel} onChange={setSrcSel} style={{ width: 220 }}
+                        options={[
+                          { value: "auto", label: "自动（优先腾讯，失败切新浪）" },
+                          { value: "tencent", label: "腾讯 ifzq（三口径）" },
+                          { value: "sina", label: "新浪（仅未复权 raw）" },
                         ]} />
               </div>
             </Space>

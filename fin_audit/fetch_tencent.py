@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .ingest import IngestError, build_contract
+from .ingest import build_contract
 
 __all__ = ["FetchError", "build_fetch_contract", "daily_to_returns",
            "fetch_daily", "parse_fqkline"]
@@ -91,7 +91,7 @@ def fetch_daily(code6: str, beg: str, end: str, adj: str = "qfq") -> dict:
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             raw = r.read()
-    except Exception as ex:                                 # noqa: BLE001 - 网络层如实转述
+    except Exception as ex:
         raise FetchError(f"{sym} 抓取失败: {type(ex).__name__}: {ex}") from ex
     parsed = parse_fqkline(raw, sym, adj)
     return {"sym": sym, "raw": raw, "url": url, "rows": parsed,

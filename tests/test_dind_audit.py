@@ -9,7 +9,6 @@ dind_ledger_audit_result.txt（确定性 + 源码变更强制重新审计），�
 """
 import subprocess
 import sys
-from pathlib import Path
 
 from fin_audit._paths import repo_root
 
