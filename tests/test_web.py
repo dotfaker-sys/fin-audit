@@ -293,6 +293,9 @@ def test_env_pin_lives_in_package_init():
 
 def test_sample_csv_download():
     """round-20 业余友好：示例 CSV 可下载（只读端点，Content-Disposition 附件）。"""
+    # CI #36 教训：端点依赖的文件必须入库——干净 checkout 上没有就会 404
+    asset = repo_root() / "assets" / "sample_returns.csv"
+    assert asset.is_file(), "assets/sample_returns.csv 必须是入库资产（示例下载端点依赖）"
     r = client.get("/api/v1/sample-csv")
     assert r.status_code == 200, r.text
     assert "attachment" in r.headers.get("content-disposition", "")

@@ -327,9 +327,11 @@ def create_app() -> FastAPI:
                 "next": f"POST /api/v1/jobs {{staging_id: '{sid}', strict: true|false}}"}
 
     # ---- 业余友好：示例 CSV 下载（只读、无副作用；round-20）----
+    # CI 红灯教训（#36）：端点依赖的文件必须入库——assets/sample_returns.csv 是
+    # 正式仓库资产；根目录 fa_out_demo_* 是本地演示残留（.gitignore 排除）。
     @app.get("/api/v1/sample-csv")
     def sample_csv():
-        p = REPO / "fa_out_demo_returns.csv"
+        p = REPO / "assets" / "sample_returns.csv"
         if not p.is_file():
             raise HTTPException(404, "示例 CSV 不存在")
         return FileResponse(p, media_type="text/csv",
