@@ -45,6 +45,12 @@ web_staging/
 web/test-results/
 web/playwright-report/
 
+# round-34: MLflow 默认本地追踪存储（可选依赖运行时产物，绝不进仓库）
+mlruns/
+mlflow.db
+mlflow.db-journal
+
+
 # verify/demo runtime outputs
 03_EXPERIMENTS/d_gate/verify_out_*/
 fa_out_demo_*

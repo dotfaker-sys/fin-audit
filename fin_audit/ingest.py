@@ -109,7 +109,12 @@ def load_returns(path: str | Path) -> pd.DataFrame:
                           f"（示例 {ex}）——同一资产同一交易日只允许一条观测")
     if (long_df["asset_id"] == "").any():
         raise IngestError("asset_id 存在空值")
-    return long_df.sort_values(["asset_id", "date"]).reset_index(drop=True)
+    out = long_df.sort_values(["asset_id", "date"]).reset_index(drop=True)
+    # round-34：pandera 形式化第二道校验（手写可行动报错已在前；这里补形式化
+    # 契约 + ±inf 拦截。行为零改动：校验不变换数据）。
+    from .contracts import validate_returns_long
+    validate_returns_long(out)
+    return out
 
 
 def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
@@ -227,6 +232,10 @@ def build_contract(returns: pd.DataFrame, out_dir: str | Path, *,
         manifest["source_note"] += f" 策略={manifest['prereg']['strategy_name']}。"
     (out / "verify_config.json").write_text(
         json.dumps(cfg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # round-34：pandera 数据质量报告工件（schema 级，进哈希账目，随复核包可复验）
+    # 帧形态=存档契约长表（contract_long/1）：bar_index/pred_time/eval_time/ret
+    from .contracts import write_quality_report
+    write_quality_report(ret_df, out, source_frame="contract_long/1")
 
     # ---- 落地即校验：契约必须能被 Panel.from_dir 原样读回 ----
     from .panel import Panel

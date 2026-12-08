@@ -383,6 +383,16 @@ def main(argv=None) -> int:
     er = sub.add_parser("experiment-report", help="实验级报告：汇编 pipeline/probes/stress 已有产物")
     er.add_argument("--dir", required=True, help="实验目录（含各产物 JSON）")
     er.add_argument("--title", default="QuantAudit 实验")
+    # round-34：MLflow 实验追踪（可选依赖，懒加载；导出与 UI 默认都指 ./mlruns）
+    me = sub.add_parser("mlflow-export", help="执行记录 → MLflow run（可选依赖 mlflow）")
+    me.add_argument("--run", required=True, help="执行记录目录（含 report.json/meta.json/config.json）")
+    me.add_argument("--tracking-uri", default=None, help="MLflow tracking URI（默认 ./mlruns）")
+    me.add_argument("--experiment", default="fin-audit", help="实验名（默认 fin-audit）")
+    mu = sub.add_parser("mlflow-ui", help="启动 MLflow 实验 UI（可选依赖 mlflow）")
+    mu.add_argument("--backend-store-uri", default=None,
+                    help="后端存储目录（默认 ./mlruns——与 mlflow-export 默认一致）")
+    mu.add_argument("--host", default="127.0.0.1")
+    mu.add_argument("--port", type=int, default=8500)
     args = ap.parse_args(argv)
 
     if args.command == "serve":
@@ -398,6 +408,49 @@ def main(argv=None) -> int:
             sk.bind((args.host, args.port))
         uvicorn.run(create_app(), host=args.host, port=args.port, log_level="info")
         return 0
+
+    if args.command == "mlflow-export":
+        # round-34：执行记录 → MLflow run。mlflow 为可选依赖（懒加载，如实报错）。
+        try:
+            from .mlflow_export import export_run_to_mlflow
+        except ImportError:
+            pass
+        try:
+            run_id = export_run_to_mlflow(args.run, tracking_uri=args.tracking_uri,
+                                          experiment_name=args.experiment)
+        except Exception as ex:
+            print(f"fin-audit mlflow-export: {ex}", file=sys.stderr)
+            return 2
+        print(f"fin-audit mlflow-export: run_id={run_id} "
+              f"(tracking={args.tracking_uri or './mlruns'}，experiment={args.experiment})")
+        print("  门状态只作标签记录（gate_F/D/D1），MLflow 层不可改写审计结论")
+        print(f"  查看: fin-audit mlflow-ui 或 mlflow ui --backend-store-uri "
+              f"{args.tracking_uri or './mlruns'}")
+        return 0
+
+    if args.command == "mlflow-ui":
+        try:
+            import os
+            # 同 mlflow_export：文件后端显式 opt-in（可移植目录证据模型）+ 静音提示
+            os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
+            os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
+            import mlflow                                    # 可选依赖，懒加载
+        except ImportError:
+            print("fin-audit mlflow-ui: 需要 mlflow —— pip install mlflow "
+                  "（可选依赖，不进锁定环境核心）", file=sys.stderr)
+            return 2
+        uri = args.backend_store_uri or "./mlruns"
+        print(f"fin-audit mlflow-ui: http://{args.host}:{args.port} （后端 {uri}）")
+        print("  该 UI 只读已导出的参数/读数/标签；审计权威仍在 fin-audit 报告与哈希账目")
+        try:
+            import subprocess
+            rc = subprocess.call([sys.executable, "-m", "mlflow", "ui",
+                                  "--backend-store-uri", uri,
+                                  "--host", args.host, "--port", str(args.port)])
+        except FileNotFoundError as ex:
+            print(f"fin-audit mlflow-ui: 启动失败 {ex}", file=sys.stderr)
+            return 2
+        return rc
 
     if args.command == "traj2ret":
         from .trajectory import TrajectoryError, load_trajectory, save_trajectory, trajectory_to_returns

@@ -105,8 +105,9 @@ def input_hashes(data_dir: str | Path, config_path: str | Path) -> dict[str, str
         out[f"inputs/{f}"] = sha256_file(p)
     # round-30（用户复核）：出生证若随契约归档，必须进哈希账目——
     # "来源/接口/抓取时间/原始字节哈希"随契约进 ledger 才算兑现"随归档可复验"。
+    # round-34：pandera 数据质量报告同理——随契约归档即进账目。
     for extra in ("fetch_provenance.json", "data_provenance.json",
-                  "cross_source_report.json"):
+                  "cross_source_report.json", "data_quality_report.json"):
         p = d / extra
         if p.is_file():
             out[f"inputs/{extra}"] = sha256_file(p)

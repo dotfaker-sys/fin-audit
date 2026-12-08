@@ -1,4 +1,33 @@
-# RELEASE NOTES — v1.16.0（2026-12-07，最新）
+# RELEASE NOTES — v1.17.0（2026-12-08，最新）
+
+## v1.16 → v1.17（round-34：选型裁定"先上三件"——MLflow / pandera / Quarto）
+依据用户选型单与"组件越多越像玩具"的反直觉警告，逐条裁定（详见
+03_ENGINEERING/STACK_ADOPTION_RULING.md）。**采纳**低耦合三件：
+- **pandera 0.36.0（MIT，进锁定环境）**：`fin_audit/contracts.py` 形式化 schema
+  （returns_long/1 与 contract_long/1）——手写行级可行动报错原样保留，pandera 为
+  第二道形式化契约 + 新拦截 ±inf；`build_contract` 落 `data_quality_report.json`
+  工件（schema 级，进哈希账目白名单，随复核包可复验）；`/data-health` 端点带
+  读时契约校验。兼容性证据：安装后 250 tests 全绿，numpy/pandas/scipy/
+  statsmodels/pydantic pin 全部未动。
+- **MLflow（可选依赖，懒加载）**：`fin-audit mlflow-export --run <exec_dir>` 与
+  `fin-audit mlflow-ui` 两个 CLI 子命令（此前 mlflow_export.py 模块存在但无入口
+  ——复查发现的"有后端无入口"又一例）。文件后端显式 opt-in
+  （MLFLOW_ALLOW_FILE_STORE，可移植目录证据模型）；门状态只作标签记录，
+  MLflow 层不可改写审计结论。
+- **Quarto（外部 CLI，零 Python 依赖）**：`fin_audit/render_quarto.py` 检测→
+  调用→诚实降级——无 CLI 时内建 HTML/PDF 导出不受影响，绝不伪造 Quarto 产物。
+- **明确缓议（写进裁定文件，含理由）**：SQLModel/Alembic/SQLite（run 目录+
+  哈希账目就是证据模型，DB 反而对抗它；仅 Job 注册表重启丢失留待观察）、
+  DVC（内容寻址账目已覆盖，GB 级/多人同步再议）、Great Expectations（重依赖，
+  锁冲突风险，pandera 已覆盖需求）、Prefect/Dagster（线性五站+Job Center 已够）、
+  shadcn/ui 全量替换（antd 僵尸实例已用原生 select 解决，重写零审计价值）、
+  DoWhy/EconML/pyfixest（D 门研究线候选，当前不进锁定环境）。
+- 测试 +12（test_contracts.py）；模块白名单 +2（contracts/render_quarto）；
+  版本 1.17.0；MANIFEST 重签。
+
+---
+
+# RELEASE NOTES — v1.16.0（2026-12-07）
 
 ## v1.15 → v1.16（round-33：用户复核八件建议全落地）
 用户二轮复核的八条建议全部实现（除交易所官方源为外部依赖留 TODO）：

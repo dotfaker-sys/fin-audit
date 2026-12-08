@@ -18,7 +18,7 @@ from fin_audit._paths import repo_root
 def test_version_is_100_and_all_modules_present():
     """模块白名单精确闭合，不许顺手加新文件冒充完成。"""
     s = (repo_root() / "pyproject.toml").read_text(encoding="utf-8")
-    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.16.0"
+    assert re.search(r'version\s*=\s*"([^"]+)"', s).group(1) == "1.17.0"
     assert "rliable>=1.2" in s and "[project.scripts]" in s
     assert 'fin-audit = "fin_audit.cli:main"' in s
     # v1.1.0 D2-01 修订（用户裁定任务清单内）：lifecycle.py（D2-00 冻结规则
@@ -31,7 +31,13 @@ def test_version_is_100_and_all_modules_present():
                 "fetch_tencent.py", "fetch_sina.py", "sources.py",
                 "pools.py", "fetch_worker.py", "reconcile.py", "pipeline.py",
                 "fetch_akshare.py", "trajectory.py", "grid.py",
-                "probes.py", "stress.py", "experiment_report.py", "mlflow_export.py"}
+                "probes.py", "stress.py", "experiment_report.py", "mlflow_export.py",
+                "contracts.py", "render_quarto.py"}
+    # round-34 修订（用户裁定选型单"先上三件"）：contracts.py —— pandera 形式化
+    # 数据契约 + data_quality_report.json 工件进哈希账目（pandera 已过锁定环境
+    # 兼容性证据：250 tests 全绿后采纳）；render_quarto.py —— Quarto CLI 可选
+    # 渲染（检测→调用→诚实降级，零 Python 依赖，无 CLI 时内建导出不受影响）。
+    # 非顺手加文件；验收 = tests/test_contracts.py。
     # round-13 修订（用户裁定采纳工程）：ingest.py —— 把用户收益 CSV 转成
     # 离线契约（fin-audit ingest），采纳层非"顺手加文件"；验收 = 契约被
     # Panel.from_dir 原样读回 + verify 端到端（tests/test_ingest.py）。

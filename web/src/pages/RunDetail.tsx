@@ -736,6 +736,16 @@ export default function RunDetail() {
                     </tbody>
                   </table>
                 </div>
+                {/* round-34：pandera 契约 schema 校验（形态级，非审计结论） */}
+                {health.contract_check && (
+                  <Typography.Paragraph type="secondary" style={{ fontSize: 11, marginTop: 8, marginBottom: 0 }}>
+                    契约 schema（{health.contract_check.schema}）：{" "}
+                    <Text code style={{ fontSize: 11 }}>
+                      {health.contract_check.ok ? "通过" : `未通过 ${health.contract_check.failures.length} 项`}
+                    </Text>
+                    ——只裁数据形态，非审计结论。
+                  </Typography.Paragraph>
+                )}
               </div>
             ) : healthErr ? (
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>

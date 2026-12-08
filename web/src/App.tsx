@@ -63,7 +63,7 @@ function Shell() {
                 fontFamily: "JetBrains Mono, monospace",
               }}
             >
-              v1.16.0
+              v1.17.0
             </span>
           </div>
         </div>

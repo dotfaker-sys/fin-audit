@@ -687,7 +687,11 @@ def create_app() -> FastAPI:
         if not ret_path.is_file():
             raise HTTPException(404, "该 run 未存档 returns 数据")
         df = pd.read_csv(ret_path, dtype={"asset_id": str})
-        return data_health(df)
+        out = data_health(df)
+        # round-34：读时 pandera 契约校验（只报告不阻断渲染——老 run 形态差异如实呈现）
+        from .contracts import validate_contract_long
+        out["contract_check"] = validate_contract_long(df)
+        return out
 
     @app.get("/api/v1/runs/{rid}/html-report")
     def html_report(rid: str):

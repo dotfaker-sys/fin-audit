@@ -149,6 +149,7 @@ export const api = {
         identical_consecutive: number; min_ret: number; max_ret: number;
       }>;
       overall: { total_obs: number; zero_return_pct: number; extreme_gt_10pct_count: number; verdict: string };
+      contract_check?: { ok: boolean; schema: string; failures: Array<{ column: string | null; check: string; failure_count: number; examples: string[] }> };
     }>(`/runs/${id}/data-health`),
   deleteRun: (id: string) =>
     req<{ deleted: string }>(`/runs/${id}`, { method: "DELETE" }),

@@ -19,6 +19,11 @@ __all__ = ["export_run_to_mlflow"]
 def export_run_to_mlflow(exec_dir: str | Path, *, tracking_uri: str | None = None,
                          experiment_name: str = "fin-audit") -> str:
     """导出单个执行记录 → MLflow run_id。mlflow 未安装 → FetchError（如实）。"""
+    import os
+    # mlflow 3.x 把文件后端改成 opt-in：我们的证据模型就是可移植目录
+    # （runs 目录 + 哈希账目），file store 是诚实选择，显式声明而非静默。
+    os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
+    os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
     try:
         import mlflow                                          # 可选依赖，懒加载
     except ImportError as ex:
